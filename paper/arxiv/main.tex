@@ -1,0 +1,519 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,longtable,array,multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\journal{Journal of Economic Behavior \& Organization}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{assumption}{Axiom}[section]
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}{Corollary}[section]
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\leanid}[1]{\texttt{\small #1}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Business Gravity Field Theory: A Metzler Dynamical and Institutional Framework for Ecosystem Lock-In, Conditional Revenue Ceilings, and Formal Verification in Lean 4}
+
+\author[aff1]{Qingyuan Shan\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
+\ead{shanqingyuan@manifold-s.com}
+
+\affiliation[aff1]{organization={Maniphys Inc.}, country={United States}}
+
+\begin{abstract}
+Why do apparently comparable firms experience qualitatively different long-run revenue regimes---some hitting subcritical plateaus despite strong network traffic, others compounding until physical or regulatory capacity binds, and still others collapsing when complementary inputs become free? We formulate \emph{Business Gravity Field Theory}, a coupled dynamical and institutional framework modeling firm revenue flow $Q(t)$ and deposited ecosystem mass $M(t)$ as a continuous-time $2\times 2$ Metzler cooperative system governed by the dimensionless gravity threshold $G_0 = \kappa g_M / (\delta \mu_0) = R_0^2$. Disentangling price compression from cost pass-through reveals a dual-layer Jevons condition under which automated unit-cost declines expand gross profit while simultaneously shrinking total revenue. Customer retention requires strictly asymmetric boundary friction ($\Phi_{\mathrm{out}} - \Phi_{\mathrm{in}} > \Delta p$), preventing competitive undercutting without price wars. Across coupled competitive dynamics, we formalize five structural results (\textbf{T1--T5}), including exact conditions under which logistic congestion yields an anti-Matthew dilution law versus Lotka-Volterra market-share concentration, Binmore--Rubinstein--Wolinsky (BRW) bilateral bargaining splits over vertical bottlenecks, and an impossibility result (\textbf{T5}) showing why strictly $2\times 2$ Metzler dynamics possess real eigenvalues and exclude oscillatory or arbitrary game-theoretic regimes. Under explicit Axioms \textbf{A0--A7}, we derive five closed-form and bracketed conditional revenue ceilings (\textbf{C1--C5}), all verified 1-to-1 against 59 domain theorems and constructible rational witnesses in standalone Lean 4.36.0 with zero \texttt{Classical.choice} across parametric proofs. Empirically, seasonal AR(2) models with Newey--West covariance and exact Fieller (1954) intervals across 12 SEC EDGAR firms and 2 continuous business segments distinguish nonstationary supercritical compounders ($\hat{\phi}_1+\hat{\phi}_2 > 1$) from congested mature utilities (Dropbox annualized ceiling \$2,792.4M, 95\% CI [\$2,485.1M, \$3,518.5M]), confirm Archetype I vs.\ II separation on 4-year CAGR via exact permutation tests ($p = 0.0333$), and identify Holm-corrected Andrews (1993) structural breaks in Chegg ($\sup W = 27.04$, $p_{\mathrm{Holm}} = 0.029$) and Intel ($\sup W = 24.85$, $p_{\mathrm{Holm}} = 0.029$).
+\end{abstract}
+
+\begin{keyword}
+Business gravity field \sep Metzler dynamical systems \sep Ecosystem lock-in \sep Vertical foreclosure \sep Conditional revenue ceilings \sep Lean 4 formal verification \sep SEC EDGAR econometrics
+\end{keyword}
+
+\end{frontmatter}
+
+\section{Introduction and Conceptual Disambiguation}
+\label{sec:intro}
+
+Understanding the determinants of durable firm scale, competitive moats, and vertical value capture sits at the intersection of industrial organization, transaction-cost economics, and dynamic competitive strategy \citep{coase1937,tirole1988,sutton1991,dockner2000}. Standard analyses frequently isolate one mechanism at a time: demand-side network externalities \citep{katz1985,arthur1989}, consumer switching costs \citep{klemperer1987}, transaction-specific hold-up \citep{williamson1985}, property-rights integration \citep{grossman1986,hart1990}, or two-sided pricing \citep{caillaud2003,armstrong2006}. In practice, however, empirical firm outcomes often defy single-mechanism intuition. High-traffic consumer tools burn capital on subcritical revenue ceilings, dominant platforms with entrenched user bases lose vertical bargaining power when replication costs collapse, and diversified conglomerates cross a phase threshold where management drag reverses positive self-reinforcement.
+
+We address this gap by uniting four interacting mechanisms inside a single, falsifiable mathematical structure: (1) a \emph{dual-layer Jevons elasticity identity} distinguishing gross-margin expansion from top-line revenue expansion; (2) \emph{Coase boundary asymmetry}, separating internal coordination friction $\Phi_{\mathrm{in}}$ from external reconstruction friction $\Phi_{\mathrm{out}}$; (3) a \emph{coupled state--flow Metzler dynamical system} in deposited ecosystem mass $M(t)$ and recurring revenue flow $Q(t)$ with quadratic own-congestion $\gamma Q^2$ and cross-rival crowding $\beta Q_i Q_j$; and (4) \emph{bilateral supply-chain deterrence and BRW bargaining} governing bottleneck rent division when upstream foundations comoditize intermediate layers.
+
+Two immediate disambiguations prevent terminological confusion at the outset. First, our framework is unrelated to \citet{anderson1979}'s structural trade-gravity equation, which relates static bilateral trade volumes $X_{ij}$ to partner economic masses divided by geodesic trade distance; in Business Gravity Field Theory, ``mass'' $M(t)$ is an \emph{endogenous firm-specific stock} deposited cumulatively out of historical engagement (codebases, installed tooling, spatial digital twins, compliance workflows, and supplier specificity) that recursively amplifies future flow $Q(t)$. Second, our dimensionless bifurcation threshold,
+\begin{equation}
+\label{eq:G0_def}
+G_0 \equiv \frac{\kappa g_M}{\delta \mu_0} = R_0^2,
+\end{equation}
+coincides mathematically with the squared basic reproduction number $R_0 = \sqrt{G_0}$ derived from next-generation operator decompositions of Metzler compartment systems \citep{vdw2002,roberts2003}. Here $G_0 = 1$ marks the exact sign reversal of the unforced Jacobian determinant ($\det J_0 = \delta\mu_0(1 - G_0)$) between subcritical decay ($G_0 < 1$) and supercritical self-sustaining growth ($G_0 > 1$).
+
+Three methodological contributions distinguish this paper from informal strategy typologies and unchecked economic prose:
+\begin{enumerate}
+  \item \textbf{Axiomatic transparency and exact scope boundaries.} Section~\ref{sec:axioms} states eight explicit primitives (\textbf{A0--A7}) and proves formally in Theorem \textbf{T5} why a monotone $2\times 2$ Metzler dynamical system strictly excludes oscillatory dynamics, mixed-strategy cycles, and universal game-theoretic generality. Game theory is \emph{not} a subset of our model; rather, the framework specializes dynamic differential-game IO \citep{dockner2000} and asymmetric BRW bargaining \citep{binmore1986} into analytically solvable regime corridors.
+  \item \textbf{Machine-checked Lean 4 verification.} Section~\ref{sec:lean} pairs every theorem, comparative-static bound, conditional ceiling (\textbf{C1--C5}), and negative axiom-independence counter-model 1-to-1 with 59 audited domain theorems (plus constructive \texttt{Rat} consistency) verified in standalone Lean 4.36.0 \citep{demoura2021}. All parametric ordered-field proofs require zero \texttt{Classical.choice}, zero \texttt{sorry}, and zero \texttt{native\_decide}.
+  \item \textbf{Preregistered SEC EDGAR econometrics and reproducible ceiling predictor.} Sections~\ref{sec:ceilings} and~\ref{sec:empirical} evaluate an open-source conditional ceiling simulator and a 12-firm SEC EDGAR XBRL panel (plus 2 audited business segments and 690 continuous quarterly observations), enforcing stationarity and \citet{fieller1954} interval guards so nonstationary platform compounders never receive spurious finite ceilings, while congested utilities and \citet{andrews1993} structural breaks are rigorously separated.
+\end{enumerate}
+
+\section{Primitive Axioms (A0--A7) and Epistemic Limits}
+\label{sec:axioms}
+
+To satisfy formal axiomatic standards and avoid hidden sign assumptions, every mathematical claim in Sections~\ref{sec:core}--\ref{sec:ceilings} rests explicitly on Axioms \textbf{A0--A7}, encoded verbatim in our Lean structure \leanid{BGFModel} over a typeclass \leanid{BGFOrderedField}.
+
+\begin{assumption}[Axiom A0: Ordered-Field Primitives]
+\label{ax:a0}
+All economic quantities, elasticities, friction wedges, and state-equation coefficients take values in an abstract linearly ordered field $(F, +, \cdot, <)$ supporting decidable positivity and subtraction without invoking unguarded real-analytic completeness. Parametric comparative statics hold universally over any ordered field $F$, including $\Q$ and $\R$.
+\end{assumption}
+
+\begin{assumption}[Axiom A1: Coupled Flow--Mass Law and Non-Negative Positivity]
+\label{ax:a1}
+A focal firm's durable institutional mass $M(t) \in F_{\ge 0}$ and recurring revenue flow $Q(t) \in F_{\ge 0}$ evolve according to the continuous-time autonomous differential system
+\begin{equation}
+\label{eq:bgf_ode}
+\frac{dM}{dt} = \kappa Q - \delta M, \qquad
+\frac{dQ}{dt} = F_0 + g_M M - \mu_0 Q - \gamma Q^2,
+\end{equation}
+where intrinsic flow decay satisfies $\mu_0 > 0$, mass depreciation satisfies $\delta > 0$, deposition rate $\kappa \ge 0$, mass-to-flow feedback $g_M \ge 0$, autonomous baseline demand $F_0 \ge 0$, and own-congestion coefficient $\gamma \ge 0$. Parameter necessity is irreducible: violating $g_M \ge 0$ breaks Metzler cooperativity and can produce negative Jacobian discriminants (\leanid{independence\_neg\_gM\_breaks\_discriminant}).
+\end{assumption}
+
+\begin{assumption}[Axiom A2: Dual-Layer Accounting Identity]
+\label{ax:a2}
+Over differentiable or discrete intervals, gross revenue is $R = p Q$ and gross profit is $\Pi = (p - c) Q$, with strictly positive unit margin $p - c > 0$ on viable operating lines. Revenue-rate expansion and gross-profit expansion do not coincide whenever unit price $p(t)$ and unit cost $c(t)$ adjust asymmetrically.
+\end{assumption}
+
+\begin{assumption}[Axiom A3: Asymmetric Boundary Friction]
+\label{ax:a3}
+Transacting internally through the firm's integrated workflow imposes coordination friction $\Phi_{\mathrm{in}} \ge 0$, whereas replicating comparable execution externally on a rival's interface imposes migration and reconstruction friction $\Phi_{\mathrm{out}} \ge 0$. A rational buyer remains retained under a rival price cut $\Delta p \ge 0$ if and only if total internalized cost satisfies $p + \Phi_{\mathrm{in}} \le (p - \Delta p) + \Phi_{\mathrm{out}}$.
+\end{assumption}
+
+\begin{assumption}[Axiom A4: Own-Congestion and Duopoly Cross-Rivalry]
+\label{ax:a4}
+When competing firms $i \in \{1, 2\}$ contest a shared buyer budget under total saturation capacity, per-firm net flow evolves with own-congestion $\gamma \ge 0$ and rival cross-drag $\beta \ge 0$:
+\begin{equation}
+\label{eq:duopoly_ode}
+\frac{dQ_i}{dt} = b + Q_i (a_i - \gamma Q_i - \beta Q_j), \qquad i \neq j,
+\end{equation}
+where $b \ge 0$ denotes shared exogenous baseline forcing and $a_i = \kappa_i g_{M,i} - \delta_i \mu_{0,i}$ denotes reduced-form net self-amplification drift.
+\end{assumption}
+
+\begin{assumption}[Axiom A5: Vertical Deterrence and Bargaining Bounds]
+\label{ax:a5}
+In a multi-layer value chain comprising an upstream foundation provider, a focal bottleneck intermediary, and downstream users, normalize total bilateral surplus to $1$. Outside options satisfy $o_{\mathrm{up}} \ge 0$, $o_{\mathrm{mid}} \ge 0$, and $o_{\mathrm{up}} + o_{\mathrm{mid}} \le 1$, with upstream competition / focal bargaining weight $\rho \in [0, 1]$. An upstream firm integrates forward iff net incremental integration payoff exceeds total replication, customer-switching, and order-loss frictions ($\Pi_{\mathrm{fwd}} - \Pi_{\mathrm{sup}} > C_{\mathrm{rep}} + C_{\mathrm{switch}} + L_{\mathrm{order}}$).
+\end{assumption}
+
+\begin{assumption}[Axiom A6: Regime Stationarity Outside Discrete Shocks]
+\label{ax:a6}
+Between structural breaks (architectural substitutions, regulatory shifts, or major mergers), structural parameters $(\kappa, \delta, F_0, g_M, \mu_0, \gamma)$ remain piecewise constant over estimation windows. Conditional revenue ceilings \textbf{C1--C5} hold strictly conditional on parameter stability (\textbf{A6}) and fail endogenously when outside options shift discontinuously, triggering structural breaks tested via \citet{andrews1993}.
+\end{assumption}
+
+\begin{assumption}[Axiom A7: Monotone-Deterministic Restriction]
+\label{ax:a7}
+The unforced $2\times 2$ ecosystem--revenue subsystem restricts cross-state interactions to monotone Metzler off-diagonals ($\kappa \ge 0, g_M \ge 0$) without pure transmission time delays or cyclical predator-prey feedback. Consequently, eigenvalues near any steady state are strictly real (Theorem \textbf{T5}), intentionally trading away endogenous cycles and mixed-strategy equilibria in favor of global monotonicity and analytic tractability.
+\end{assumption}
+
+\begin{remark}[Epistemic Boundaries and Empirical Falsifiability]
+\label{rem:limits}
+By Axioms \textbf{A6} and \textbf{A7}, Business Gravity Field Theory is neither a deterministic crystal ball nor an all-encompassing unification of non-cooperative game theory. The framework yields three sharp falsification criteria: (i) a genuine subcritical firm ($G_0 < 1$) cannot sustain positive $Q$ if baseline demand vanishes ($F_0 = 0$) unless structural parameters change; (ii) unconditional AR(2) revenue dynamics with stationary root moduli strictly below $1$ must be bounded by finite \citet{fieller1954} confidence limits; and (iii) discontinuous collapse of $C_{\mathrm{rep}}$ via open-source or zero-cost complementary substitution must register econometrically as a persistent structural break in $(\alpha_0, \phi)$ rather than smooth logistic convergence.
+\end{remark}
+
+\section{Related Literature and Theoretical Positioning}
+\label{sec:literature}
+
+Business Gravity Field Theory synthesizes arguments spanning transaction-cost institutionalism, network-effect industrial organization, dynamic capability accumulation, cooperative value-based strategy, and monotone dynamical systems. Rather than claiming priority over established results in those fields, Table~\ref{tab:lit_matrix} clarifies what existing traditions explain and what mathematical bridges our framework adds.
+
+\paragraph{Transaction-Cost and Property-Rights Boundaries}
+Following \citet{coase1937} and \citet{williamson1975,williamson1985}, firm boundaries arise where market transaction costs exceed hierarchical governance costs, particularly under relationship-specific investments that create appropriable quasi-rents \citep{klein1978}. The formal property-rights tradition \citep{grossman1986,hart1990} pins residual control rights to ex-post investment incentives, while vertical foreclosure theory \citep{harttirole1990,ordover1990,rey2007} studies when an upstream monopolist restricts downstream rivals. Axiom \textbf{A3} reframes this classic wedge dynamically: durability hinges not on absolute internal efficiency, nor merely on ex-ante asset ownership, but on the \emph{asymmetry} $\Phi_{\mathrm{out}} - \Phi_{\mathrm{in}} > \Delta p$ sustained by continuous state deposition $M(t)$.
+
+\paragraph{Network Externalities, Platform Envelopment, and Systems Competition}
+\citet{katz1985,katz1994}, \citet{farrell1985}, \citet{arthur1989}, and \citet{shapiro1998} established that positive demand-side feedback induces tipping, lock-in, and switching-cost inertia \citep{klemperer1987,spence1977}. Two-sided market theory \citep{caillaud2003,armstrong2006,eisenmann2006} derives cross-side subsidy rules, while platform strategy scholarship examines envelopment \citep{eisenmann2011}, complementor entry \citep{gawer2007,gawer2014,zhu2018}, and modular competition \citep{bresnahan1999}. Crucially, static network arguments routinely mistake high interaction frequency $Q$ or marginal user count for durable pricing power. Our threshold decomposition~\eqref{eq:G0_def} proves mathematically why aggressive network effects ($g_M > 0$) fail to prevent convergence to subcritical ceilings whenever engagement decay $\mu_0$ exceeds coupled deposition ($\kappa g_M < \delta \mu_0$).
+
+\paragraph{Dynamic Industrial Organization, Value-Based Strategy, and Monotone Systems}
+Multi-period industry models \citep{ericson1995,besanko2010,halaburda2020,dockner2000} analyze Markov-perfect capacity and learning dynamics \citep{arrow1962}, endogenous sunk costs \citep{sutton1991,sutton1997}, S-curve diffusion \citep{bass1969,christensen1997}, and complementary asset clusters \citep{milgrom1990,porter1980}. On the cooperative side, \citet{brandenburger1996,brandenburger2007} formulate value-based biform games around \citet{nash1950} bargaining, extending non-cooperative alternating-offer foundations \citep{shaked1984,binmore1986}. Our bargaining share (\textbf{T4}) directly adopts the asymmetric outside-option BRW solution \citep{binmore1986} over vertical bottlenecks. Dynamically, our ($M,Q$) law inherits classical spectral properties of Metzler matrices \citep{metzler1945,berman1994} and monotone cooperative ODEs \citep{hirsch1982,smith1995}, aligning threshold tipping with next-generation reproduction operators \citep{vdw2002,roberts2003}.
+
+\begin{table}[t!]
+\centering
+\caption{Comparison Matrix Positioning Business Gravity Field Theory Across Economic Literature.}
+\label{tab:lit_matrix}
+\scriptsize
+\begin{tabular}{p{3.0cm}p{2.9cm}p{3.4cm}p{3.8cm}}
+\toprule
+\textbf{Literature Stream} & \textbf{Primary State / Equilibrium} & \textbf{What It Explains Well} & \textbf{BGF Value Added} \\
+\midrule
+Transaction Costs \& Property Rights \citep{coase1937,williamson1985,grossman1986} & Hold-up contracts \& ownership rights & Make-vs-buy under static asset specificity & Dynamic asymmetric wedge $\Phi_{\mathrm{out}}-\Phi_{\mathrm{in}}$ fed by cumulative mass $M(t)$ \\
+Two-Sided \& Network Markets \citep{katz1985,armstrong2006,eisenmann2011} & Cross-group prices & Chicken--egg subsidies, tipping, envelopment & Exact threshold $G_0 = \kappa g_M/(\delta\mu_0)$ proving network effects fail when $G_0<1$ \\
+Dynamic IO \& Learning \citep{arrow1962,besanko2010,sutton1991} & Markov-perfect investment & Industry shakeouts \& Sunk R\&D bounds & Closed-form subcritical/congested ceilings (\textbf{C1--C4}) with Lean 4 proofs \\
+Value-Based / Biform Games \citep{brandenburger2007,binmore1986} & Cooperative core \& BRW outside-option split & Value capture under supplier/buyer competition & Links $b_{\mathrm{BRW}}$ directly to vertical deterrence shocks (\textbf{C5}, SEC break tests) \\
+Monotone / Metzler ODEs \citep{metzler1945,smith1995,vdw2002} & Cooperative $M$-matrix / $R_0$ & Global order preservation \& $R_0$ threshold & Economic microfoundations linking Jevons elasticity, Coase friction, and $G_0 = R_0^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why Game Theory Is Not a Subset of Business Gravity Field Theory}
+A candidate unified theory must state its negative scope candidly. Game theory encompasses finite normal-form games, mixed-strategy Nash equilibria, incomplete-information Bayesian signaling, and zero-sum pursuit--evasion dynamics that routinely generate cyclical best responses (such as matching pennies or Rock--Paper--Scissors) and discontinuous jumps across payoff matrices. As formalized constructively in Theorem~\textbf{T5} (\leanid{metzler\_2x2\_excludes\_oscillatory\_linearization}), the $2\times 2$ Jacobian of any Business Gravity Field system with $\kappa \ge 0, g_M \ge 0$ possesses non-negative discriminant $(\mu_{\mathrm{eff}} - \delta)^2 + 4\kappa g_M \ge 0$, guaranteeing strictly real eigenvalues everywhere and prohibiting oscillatory linearization spirals. Consequently, general non-cooperative game theory is \emph{strictly wider} than Business Gravity Field Theory; our model is best understood as a coupled Metzler--BRW specialization within dynamic IO.
+
+\section{Core Microfoundations and Structural Theorems (T1--T5)}
+\label{sec:core}
+
+We now summarize the formal propositions verified in \texttt{BusinessGravityField.lean}. Every named declaration matches an audited Lean identifier verified without \texttt{Classical.choice} across all parametric fields $F$.
+
+\subsection{Dual-Layer Jevons Elasticity and Coase Boundary Asymmetry}
+
+For differentiable revenue $R(t)=p(t)Q(t)$ and gross profit $\Pi(t)=(p(t)-c(t))Q(t)$, exact sign equivalences govern when volume acceleration compensates for price deflation.
+
+\begin{proposition}[Dual-Layer Jevons Equivalence]
+\label{prop:jevons}
+Assume $p>0$, $Q>0$, and $p-c>0$. Then:
+\begin{enumerate}
+  \item Total revenue expands ($\dot{p}Q + p\dot{Q} > 0$) if and only if $\dot{Q}/Q > -\dot{p}/p$ (\leanid{revenue\_rate\_elasticity\_iff}), with discrete analog $(p(1+\rho_p))(Q(1+\rho_Q)) > pQ$ (\leanid{discrete\_revenue\_elasticity\_iff}).
+  \item Gross profit expands ($(\dot{p}-\dot{c})Q + (p-c)\dot{Q} > 0$) if and only if $\dot{Q}/Q > (-\dot{p}+\dot{c})/(p-c)$ (\leanid{margin\_rate\_pass\_through\_iff}; discrete counterpart \leanid{discrete\_margin\_pass\_through\_iff}).
+  \item Rigid unit costs ($\dot{c}=0$) with positive margin compress gross profit strictly faster than top-line revenue when $p$ falls (\leanid{sticky\_cost\_margin\_erosion}), whereas cost reduction ($\dot{c}<0$) strictly lowers the required volume hurdle (\leanid{cost\_reduction\_relaxes\_hurdle}).
+\end{enumerate}
+\end{proposition}
+
+Proposition~\ref{prop:jevons} resolves the common strategic paradox in software and AI inference: cutting unit prices by $40\%$ while expanding unit usage by $50\%$ shrinks top-line revenue to $0.90\times$, yet if automation cuts marginal compute cost faster than price compression, gross profit rises strictly inside the unlocked green corridor of Figure~\ref{fig:jevons_coase}(A). However, Jevons expansion cannot by itself lock in buyers without Coase asymmetry.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_jevons_coase_boundary.pdf}
+\caption{\textbf{(A)} Dual-layer Jevons boundary separating revenue expansion from gross-profit expansion under rigid vs.\ automated unit costs (\leanid{cost\_reduction\_relaxes\_hurdle}). \textbf{(B)} Coase boundary asymmetry ($\Phi_{\mathrm{out}} - \Phi_{\mathrm{in}} > \Delta p$) creating a retention wedge immune to rival price cuts.}
+\label{fig:jevons_coase}
+\end{figure}
+
+\begin{proposition}[Coase Boundary Asymmetry Necessity]
+\label{prop:coase}
+Under Axiom \textbf{A3}, symmetric friction ($\Phi_{\mathrm{in}} = \Phi_{\mathrm{out}}$, including zero-friction benchmarks) always satisfies $(p-\Delta p) + \Phi_{\mathrm{out}} < p + \Phi_{\mathrm{in}}$ whenever $\Delta p > 0$, rendering the firm vulnerable to customer defection (\leanid{symmetric\_friction\_vulnerable}, \leanid{symmetric\_zero\_friction\_vulnerable}). Conversely, retaining customers under positive rival discounts $\Delta p > 0$ necessitates strictly asymmetric external friction $\Phi_{\mathrm{in}} < \Phi_{\mathrm{out}}$ with exact lower bound $\Delta p \le \Phi_{\mathrm{out}} - \Phi_{\mathrm{in}}$ (\leanid{retention\_asymmetry\_necessary}, \leanid{retention\_asymmetry\_lower\_bound\_chain}).
+\end{proposition}
+
+\subsection{Metzler Phase Threshold and Structural Theorems T1--T5}
+
+Define the positive Lyapunov weighting functional $V(M,Q) \equiv \mu_0 M + g_M Q$ (\leanid{positive\_linear\_functional\_id}) and Jacobian determinant at $(M,0)$: $D \equiv \delta \mu_0 - \kappa g_M$. By Axiom \textbf{A1}, the characteristic discriminant is uniformly non-negative (\leanid{metzler\_discriminant\_nonneg}), and $D > 0 \iff G_0 < 1$ (\leanid{metzler\_det\_sign\_iff}).
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_phase_diagram.pdf}
+\caption{\textbf{(A)} Linear Metzler phase portrait illustrating global convergence to $(M^*, Q^*)$ for subcritical $G_0=0.25<1$ versus unbounded drift when $G_0=2.0>1$. \textbf{(B)} Transcritical exchange of stability under own-congestion $\gamma>0$: subcritical decay vs.\ congested supercritical equilibrium (\leanid{congested\_stability\_exchange\_algebraic}).}
+\label{fig:phase_diagram}
+\end{figure}
+
+\begin{theorem}[Metzler Subcritical vs.\ Supercritical Dichotomy]
+\label{thm:dichotomy}
+Consider system \eqref{eq:bgf_ode} with $\gamma=0$:
+\begin{enumerate}
+  \item If $g_M = 0$ (no mass feedback) or $\kappa = 0$ (no deposition), the firm collapses to a \emph{static fortress} converging globally to $Q^* = F_0 / \mu_0$ (\leanid{static\_fortress\_zero\_feedback}, \leanid{static\_fortress\_zero\_deposition}).
+  \item If $G_0 < 1$ and $F_0 > 0$, there exists a unique strictly positive finite equilibrium $(M^*, Q^*) = (\kappa F_0 / D, \delta F_0 / D)$ with $Q^* = F_0 / (\mu_0(1 - G_0))$ (\leanid{subcritical\_unique\_equilibrium}).
+  \item If $G_0 > 1$, the system admits \emph{no finite non-negative equilibrium} when $F_0 > 0$ (\leanid{supercritical\_no\_finite\_equilibrium}), and every positive trajectory exhibits strictly positive weighted drift $dV/dt > 0$ (\leanid{supercritical\_positive\_drift}).
+  \item With $\gamma > 0$ and unforced dynamics ($F_0 = 0$), subcritical regimes $G_0 \le 1$ collapse globally ($\lim Q = 0$, \leanid{congestion\_subcritical\_extinction}), whereas supercritical regimes $G_0 > 1$ possess a unique positive self-sustaining carrying capacity $Q^{**} = (\mu_0/\gamma)(G_0 - 1)$ and $M^{**} = (\kappa/\delta) Q^{**}$ (\leanid{congestion\_supercritical\_carrying\_capacity}).
+\end{enumerate}
+\end{theorem}
+
+Crucially, Theorem~\ref{thm:dichotomy} unifies classical strategic concepts cleanly inside the $G_0$ threshold: positive network feedback ($g_M > 0$) still collapses to an un-amplified linear ceiling whenever $G_0 < 1$ (\leanid{network\_effect\_insufficient\_when\_subcritical}), and pure marginal-cost or scale cuts that shift $F_0$ raise finite ceilings smoothly without crossing $G_0 = 1$ unless they alter retention or feedback (\leanid{scale\_reduction\_bifurcation\_dichotomy}). We now state our five core structural theorems \textbf{T1--T5}.
+
+\begin{theorem}[T1: Coupled Competitive Invasion Threshold]
+\label{thm:T1}
+Under duopoly competition \eqref{eq:duopoly_ode} with zero baseline drift ($b=0$) where incumbent firm 1 occupies its carrying capacity $Q_1 = a_1 / (\delta_1 \gamma) > 0$ ($\gamma > 0, \beta > 0$), rival firm 2 achieves positive marginal entry growth ($a_2 - \beta Q_1 > 0$) if and only if incumbent scale lies below the invasion threshold
+\begin{equation}
+\label{eq:Q1_crit}
+Q_1 < Q_{1,\mathrm{crit}} \equiv \frac{a_2}{\beta}
+\end{equation}
+(\leanid{invasion\_threshold\_iff}). Conversely, if incumbent capacity satisfies $Q_1 > Q_{1,\mathrm{crit}}$, challenger entry is algebraically blockaded ($a_2 - \beta Q_1 < 0$).
+\end{theorem}
+
+\begin{theorem}[T2: Anti-Matthew Uncoupled Dilution vs.\ Lotka--Volterra Share Concentration]
+\label{thm:T2}
+Let two active firms have strictly positive flows $0 < x_2 < x_1$. Under uncoupled logistic--linear dynamics ($\dot{x}_i = b + a x_i$), the quotient derivative numerator $(b + a x_1) x_2 - x_1 (b + a x_2)$ equals $b(x_2 - x_1)$: strictly positive baseline inflows $b > 0$ \emph{dilute} the leader's relative market share (anti-Matthew convergence, even as the absolute gap $|x_1 - x_2|$ diverges under \leanid{absolute\_gap\_divergence\_iff}), while $b=0$ preserves relative shares identically. Under coupled congestion--rivalry \eqref{eq:duopoly_ode}, the quotient numerator equals $(x_1 - x_2)\big((\beta - \gamma) x_1 x_2 - b\big)$; thus relative concentration toward the leader occurs if and only if cross-rivalry dominance strictly exceeds own-congestion relative to shared demand:
+\begin{equation}
+(\beta - \gamma) x_1 x_2 > b
+\end{equation}
+as established in \leanid{share\_dynamics\_uncoupled\_vs\_coupled}.
+\end{theorem}
+
+Theorem~\textbf{T2} corrects naive claims that self-reinforcing growth automatically concentrates relative market shares: uncoupled exponential growth preserves shares when $b=0$ and dilutes leader shares when $b>0$; relative share concentration strictly requires coupled cross-crowding $\beta > \gamma$ large enough to dominate baseline entry flow $b$.
+
+\begin{theorem}[T3: Algebraic Exchange of Stability Under Congestion]
+\label{thm:T3}
+Along the unforced branch at origin $(0,0)$, the linearized trace $-\delta - \mu_0 < 0$ is invariant, while determinant sign $\delta\mu_0 - \kappa g_M$ changes sign at $G_0 = 1$. At any positive congested root $Q > 0$ satisfying the equilibrium quadratic $\delta \gamma Q^2 = a Q + \delta F_0$ with $\gamma > 0 \lor F_0 > 0$, the exact trace $-(\delta + \mu_0 + 2\gamma Q) < 0$ remains negative and the equilibrium determinant $\delta(\mu_0 + 2\gamma Q) - \kappa g_M = \delta\gamma Q + (\delta F_0 / Q) > 0$ is strictly positive, confirming local linear stability reversal (\leanid{congested\_stability\_exchange\_algebraic}).
+\end{theorem}
+
+\begin{theorem}[T4: Vertical Deterrence Corridor and Asymmetric BRW Bargaining]
+\label{thm:T4}
+Under Axiom \textbf{A5}:
+\begin{enumerate}
+  \item Forward integration is strictly deterred if and only if replication, switching, and order frictions cover incremental integration rent: $\Pi_{\mathrm{fwd}} - \Pi_{\mathrm{sup}} \le C_{\mathrm{rep}} + C_{\mathrm{switch}} + L_{\mathrm{order}}$ (\leanid{integration\_deterrence\_iff}), whereas an exogenous replication shock $dC$ flips deterrence strictly once $dC$ crosses the existing margin (\leanid{complement\_shock\_flips\_deterrence}).
+  \item Mutual downstream/upstream non-foreclosure holds across the exact bilateral core corridor (\leanid{bilateral\_core\_corridor\_iff}).
+  \item Maximizing the weighted asymmetric Nash product $(u - o_{\mathrm{mid}})^\rho (1 - u - o_{\mathrm{up}})^{1-\rho}$ solves the linear first-order condition $((1-\rho)(u - o_{\mathrm{mid}}) = \rho(1 - o_{\mathrm{up}} - u))$ uniquely inside the bargaining set $[o_{\mathrm{mid}}, 1 - o_{\mathrm{up}}] \subseteq [0, 1]$ at the relational Binmore--Rubinstein--Wolinsky share
+  \begin{equation}
+  \label{eq:brw_share}
+  b_{\mathrm{BRW}} = o_{\mathrm{mid}} + \rho(1 - o_{\mathrm{up}} - o_{\mathrm{mid}})
+  \end{equation}
+  (\leanid{threat\_point\_nash\_unique\_and\_bounds}, \leanid{brw\_share\_exists\_unique\_bounds}). Whenever either focal competition drives leverage to zero ($\rho = 0$) or full bypass competition saturates outside options ($o_{\mathrm{up}} + o_{\mathrm{mid}} = 1$), bargaining surplus collapses cleanly to the reservation floor (\leanid{bargaining\_collapse\_corollaries}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[T5: Real-Spectrum Obstruction Excluding Game-Theoretic Oscillations]
+\label{thm:T5}
+At any point $(M, Q)$ with $\kappa \ge 0, g_M \ge 0, \gamma \ge 0$, the linearized Metzler Jacobian trace $-\delta - (\mu_0 + 2\gamma Q)$ and determinant $\delta(\mu_0 + 2\gamma Q) - \kappa g_M$ satisfy $\mathrm{tr}(J)^2 - 4\det(J) = (\mu_0 + 2\gamma Q - \delta)^2 + 4\kappa g_M \ge 0$ (\leanid{metzler\_2x2\_excludes\_oscillatory\_linearization}). Hence complex conjugate oscillatory eigenvalues are mathematically impossible across all parameterizations, proving that general cyclic and mixed-strategy game theory cannot sit as a subset of Business Gravity Field Theory.
+\end{theorem}
+
+Figure~\ref{fig:bargaining_deterrence} illustrates \textbf{T4} in vertical value chains: a thin wrapper lacking proprietary state ($o_{\mathrm{mid}} \approx 0.05$, high upstream bypass $o_{\mathrm{up}} \to 0.9$) loses leverage toward $o_{\mathrm{mid}}$, while an exogenous drop $dC = 50$ in replication costs flips forward deterrence instantaneously (Witness 7D). Additional ecosystem allocation corollaries prove when shared ecosystem mass confers cost advantages in adjacent expansion (\leanid{adjacent\_expansion\_cost\_advantage}) versus pseudo-diversification fragmentation traps that dilute $\kappa$ or raise $\mu_0$ enough to reverse $G_0 > 1$ backward across the phase boundary (\leanid{diversification\_trap}, \leanid{diversification\_degrades\_gravity\_number}, \leanid{diversification\_can\_reverse\_phase\_transition}).
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_bargaining_deterrence.pdf}
+\caption{\textbf{(A)} Asymmetric BRW vertical bargaining equilibrium $b_{\mathrm{BRW}} = o_{\mathrm{mid}} + \rho(1 - o_{\mathrm{up}} - o_{\mathrm{mid}})$ (\leanid{brw\_share\_exists\_unique\_bounds}). \textbf{(B)} Kernel-checked Witness 7D showing how a discrete $dC=50$ drop in replication cost flips forward integration deterrence from deterred ($85 \ge 80$) to un-deterred ($35 < 80$).}
+\label{fig:bargaining_deterrence}
+\end{figure}
+
+\section{Conditional Revenue Ceilings (C1--C5) and Simulator}
+\label{sec:ceilings}
+
+To translate dynamics into falsifiable firm-level predictions, we characterize five closed-form and bracketed revenue/profit ceilings (\textbf{C1--C5}) under Axioms \textbf{A0--A7}, all proven constructively in Lean 4 and implemented in our open-source simulator \texttt{ceiling\_predictor.py}.
+
+\begin{theorem}[C1: Subcritical Linear Revenue Ceiling and Near-Critical Sensitivity]
+\label{thm:C1}
+When $G_0 < 1$, $\gamma = 0$, and $F_0 > 0$, steady-state annualized revenue equals $Q^* = F_0 / (\mu_0(1 - G_0))$. This ceiling increases strictly with baseline demand $F_0$ (\leanid{subcritical\_ceiling\_comparative\_statics\_F0}) and with coupled feedback $\kappa g_M$ (\leanid{subcritical\_ceiling\_comparative\_statics\_feedback}), decreases strictly with flow attrition $\mu_0$ (\leanid{subcritical\_ceiling\_comparative\_statics\_mu0}) and mass depreciation $\delta$ whenever $\kappa g_M > 0$ (\leanid{subcritical\_ceiling\_comparative\_statics\_delta}), and obeys the exact near-critical amplification ratio $Q^*(G_2)/Q^*(G_1) = (1-G_1)/(1-G_2)$ (\leanid{subcritical\_ceiling\_sensitivity\_ratio}).
+\end{theorem}
+
+\begin{theorem}[C2: Congested Steady-State Ceiling, Uniqueness, and Supercritical Bracket]
+\label{thm:C2}
+Whenever own-congestion is active ($\gamma > 0$), any positive steady-state revenue $Q > 0$ satisfying $\delta\gamma Q^2 = aQ + \delta F_0$ is unique (\leanid{congested\_ceiling\_unique}). Furthermore:
+\begin{enumerate}
+  \item $Q$ increases strictly in baseline demand $F_0$ (\leanid{congested\_ceiling\_monotone\_F0}) and feedback $\kappa g_M$ (\leanid{congested\_ceiling\_monotone\_feedback}), and decreases strictly in churn $\mu_0$ (\leanid{congested\_ceiling\_monotone\_mu0}) and congestion intensity $\gamma$ (\leanid{congested\_ceiling\_monotone\_gamma}).
+  \item \textbf{(C2c Supercritical Bracket)}: When $G_0 > 1$ and $F_0 > 0$, the positive congested ceiling is tightly sandwiched above the unforced carrying capacity and at most a linear baseline buffer above it:
+  \begin{equation}
+  \label{eq:C2c_bracket}
+  \frac{\mu_0}{\gamma}(G_0 - 1) < Q < \frac{\mu_0}{\gamma}(G_0 - 1) + \frac{\delta F_0}{a}
+  \end{equation}
+  (\leanid{congested\_ceiling\_supercritical\_bracket}).
+  \item \textbf{(C2d Subcritical Compression)}: When $G_0 < 1$ and $\gamma > 0$, congestion strictly compresses steady-state revenue below the linear subcritical limit: $Q < F_0/(\mu_0(1-G_0))$ (\leanid{congested\_ceiling\_subcritical\_compression}).
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[C3--C5: Bifurcation Separation, Competitive Shock Drop, and Vertical Profit Limit]
+\label{thm:C345}
+Under Axioms \textbf{A1--A5}:
+\begin{enumerate}
+  \item \textbf{(C3)}: The unforced origin $(0,0)$ is an equilibrium if and only if $F_0 = 0$ (\leanid{trivial\_branch\_iff\_zero\_F0}).
+  \item \textbf{(C4)}: Introducing a rival attrition drag ($\mu_{\mathrm{rival}} > \mu_0$) or exogenous quality shock ($F_{\mathrm{qual}} < F_0$) strictly compresses both subcritical and positive congested revenue ceilings (\leanid{competitive\_shock\_ceiling\_drop}, assuming symmetric-rival uniqueness $\beta \le \gamma$).
+  \item \textbf{(C5)}: Over a vertical gross profit pool $\Pi_{\mathrm{gross}} \ge 0$, focal equilibrium profit ceiling $\Pi_{\mathrm{focal}} = b_{\mathrm{BRW}}\Pi_{\mathrm{gross}}$ increases weakly in own outside option $o_{\mathrm{mid}}$ and bargaining weight $\rho$, and declines monotonically in upstream bypass $o_{\mathrm{up}}$ (\leanid{vertical\_profit\_ceiling\_monotone}).
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Exact Rational Certification and Causal SEC Estimator}
+Our companion open-source predictor \texttt{business-gravity-field/simulator/ceiling\_predictor.py} avoids floating-point rounding drift in structural mode by operating strictly in Python exact \texttt{fractions.Fraction} arithmetic. Given parameters $(\kappa,\delta,F_0,g_M,\mu_0,\gamma,\beta,o_{\mathrm{up}},o_{\mathrm{mid}},\rho)$, the engine certifies the **C2** quadratic root within tolerance $10^{-6}$ via exact rational bisection returning $[l, h]$ with polynomial sign certificate $f(l) < 0 < f(h)$ mirroring Witness 7C, flags near-critical instability whenever $G_0 \in [0.85, 1)$ (where \textbf{C1} multiplier $1/(1-G_0) \ge 6.67\times$), and estimates empirical quarterly seasonal AR(2) + \citet{fieller1954} confidence intervals with causal rolling-origin backtesting directly on audited SEC filings. Seven automated \texttt{unittest} invariants confirm every exact bound.
+
+\section{Formal Verification Architecture in Lean 4.36.0}
+\label{sec:lean}
+
+To preclude algebraic transcription slips or unverified sign claims, the complete theoretical core is formalized in a standalone 2,871-line Lean 4.36.0 module (\texttt{lean/BusinessGravityField.lean}) requiring zero external dependencies (\texttt{Mathlib}-free). Three architectural design decisions ensure both proof cleanliness and foundational transparency:
+\begin{enumerate}
+  \item \textbf{Typeclass generality via \leanid{BGFOrderedField} and \leanid{BGFModel}.} All general theorems quantify over an explicit ordered field $F$ equipped with typeclass instance $\mathrm{OF} : \mathrm{BGFOrderedField}(F)$ containing primitives \leanid{two} $=1+1$ and \leanid{four} $=2+2$. System axioms (\textbf{A1}) are packaged inside \leanid{BGFModel} so positivity hypotheses are never omitted silently.
+  \item \textbf{Constructive zero-choice discipline.} Standard real-number libraries import Dedekind/Cauchy quotients and classical choice everywhere. By proving all 52 domain theorems plus all 5 parametric ordered-field witnesses (\leanid{rat\_subcritical\_ceiling\_witness}, \leanid{rat\_congested\_root\_bracket\_witness} certifying $[7/5, 3/2]$ for irrational $Q^2=2$, \leanid{rat\_deterrence\_flip\_witness}, \leanid{rat\_deterrence\_flip\_concrete\_witness}, and \leanid{rat\_share\_concentration\_vs\_uncoupled\_witness}) and our negative axiom-independence witness (\leanid{independence\_neg\_gM\_breaks\_discriminant}) constructively over \leanid{BGFOrderedField}, \emph{zero} parametric theorems invoke \texttt{Classical.choice}, \texttt{sorry}, or \texttt{native\_decide}.
+  \item \textbf{Transparent \texttt{Rat} ($\Q$) specialization.} Concrete rational consistency is demonstrated by instantiating \leanid{instBGFOrderedFieldRat} ($\Q$) and \leanid{rat\_model\_applied\_witness}. Lean 4's core \texttt{Init.Data.Rat} order lemmas internally invoke \texttt{Quot.sound} and \texttt{Classical.choice}; our \texttt{\#print axioms} ledger reports those two $\Q$-instantiation declarations honestly alongside the pure parametric proofs.
+\end{enumerate}
+
+\begin{longtable}{p{1.9cm}p{5.5cm}p{4.3cm}p{2.0cm}}
+\caption{1-to-1 Formal Correspondence Between Paper Claims and Lean 4.36.0 Declarations (All 60 Audited Entries in \texttt{verification\_output.txt}).}\label{tab:lean_ledger}\\
+\toprule
+\textbf{Ref} & \textbf{Lean 4 Declaration} & \textbf{Economic / Dynamical Claim} & \textbf{Axioms} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Ref} & \textbf{Lean 4 Declaration} & \textbf{Economic / Dynamical Claim} & \textbf{Axioms} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Prop 4.1(1) & \leanid{revenue\_rate\_elasticity\_iff} & Continuous Jevons revenue elasticity & Kernel only \\
+Prop 4.1(1d) & \leanid{discrete\_revenue\_elasticity\_iff} & Discrete revenue elasticity condition & Kernel only \\
+Prop 4.1(2) & \leanid{margin\_rate\_pass\_through\_iff} & Gross-margin expansion condition & \texttt{propext} \\
+Prop 4.1(2d) & \leanid{discrete\_margin\_pass\_through\_iff} & Discrete margin pass-through identity & Kernel only \\
+Prop 4.1(3a) & \leanid{sticky\_cost\_margin\_erosion} & Rigid cost erodes margin faster than rev. & \texttt{propext} \\
+Prop 4.1(3b) & \leanid{cost\_reduction\_relaxes\_hurdle} & Automation relaxes margin hurdle & Kernel only \\
+Prop 4.2(1a) & \leanid{symmetric\_friction\_vulnerable} & Symmetric friction breaks on price cut & Kernel only \\
+Prop 4.2(1b) & \leanid{symmetric\_zero\_friction\_vulnerable} & Zero friction breaks on price cut & Kernel only \\
+Prop 4.2(2a) & \leanid{retention\_asymmetry\_necessary} & Retention needs $\Phi_{\mathrm{in}} < \Phi_{\mathrm{out}}$ & Kernel only \\
+Prop 4.2(2b) & \leanid{retention\_asymmetry\_lower\_bound\_chain} & Exact wedge lower bound $\Delta p \le \Phi_{\mathrm{out}}-\Phi_{\mathrm{in}}$ & \texttt{propext} \\
+Sec 4.2 & \leanid{positive\_linear\_functional\_id} & Positive weighted drift identity $dV/dt$ & Kernel only \\
+Sec 4.2 & \leanid{metzler\_discriminant\_nonneg} & Characteristic discriminant $\ge 0$ & \texttt{propext} \\
+Eq (1) & \leanid{metzler\_det\_sign\_iff} & $\det J_0 > 0 \iff G_0 < 1$ equivalence & \texttt{propext} \\
+Thm 4.1(1a) & \leanid{static\_fortress\_zero\_feedback} & $g_M=0 \implies$ linear ceiling $F_0/\mu_0$ & Kernel only \\
+Thm 4.1(1b) & \leanid{static\_fortress\_zero\_deposition} & $\kappa=0 \implies$ linear ceiling $F_0/\mu_0$ & Kernel only \\
+Thm 4.1(2) & \leanid{subcritical\_unique\_equilibrium} & Unique equilibrium iff $G_0 < 1$ & \texttt{propext} \\
+Thm 4.1(3a) & \leanid{supercritical\_positive\_drift} & $G_0>1 \implies dV/dt>0$ drift & \texttt{propext} \\
+Thm 4.1(3b) & \leanid{supercritical\_no\_finite\_equilibrium} & $G_0>1, F_0>0, \gamma=0 \implies \nexists$ finite eq. & \texttt{propext} \\
+Thm 4.1(4a) & \leanid{congestion\_subcritical\_extinction} & Unforced congestion extincts if $G_0 \le 1$ & \texttt{propext} \\
+Thm 4.1(4b) & \leanid{congestion\_supercritical\_carrying\_capacity} & Unique positive branch $(\mu_0/\gamma)(G_0-1)$ & \texttt{propext} \\
+Sec 4.2 & \leanid{network\_effect\_insufficient\_when\_subcritical} & Network traffic fails when $G_0 < 1$ & \texttt{propext} \\
+Sec 4.2 & \leanid{scale\_reduction\_bifurcation\_dichotomy} & Cost scale shifts ceiling, not threshold & \texttt{propext} \\
+Sec 4.2 & \leanid{absolute\_gap\_divergence\_iff} & Absolute gap growth under $a>0$ & \texttt{propext} \\
+Thm T1 & \leanid{invasion\_threshold\_iff} & Duopoly invasion threshold $Q_1 < a_2/\beta$ & \texttt{propext} \\
+Thm T2 & \leanid{share\_dynamics\_uncoupled\_vs\_coupled} & Anti-Matthew $b>0$ vs.\ LV $(\beta-\gamma)x_1x_2>b$ & \texttt{propext} \\
+Thm T3 & \leanid{congested\_stability\_exchange\_algebraic} & Local trace $<0$ \& det $>0$ at $Q^{**}$ & \texttt{propext} \\
+Thm T4(1a) & \leanid{integration\_deterrence\_iff} & Exact vertical deterrence condition & \texttt{propext} \\
+Thm T4(1b) & \leanid{complement\_shock\_flips\_deterrence} & Replication drop flips deterrence & Kernel only \\
+Thm T4(2) & \leanid{bilateral\_core\_corridor\_iff} & Bilateral non-foreclosure core corridor & \texttt{propext} \\
+Thm T4(3a) & \leanid{threat\_point\_nash\_unique\_and\_bounds} & Unique linear FOC solution in $[o_{\mathrm{mid}}, 1-o_{\mathrm{up}}]$ & \texttt{propext} \\
+Thm T4(3b) & \leanid{brw\_share\_exists\_unique\_bounds} & Relational BRW bargaining split $b_{\mathrm{BRW}}$ & \texttt{propext} \\
+Thm T4(3c) & \leanid{bargaining\_collapse\_corollaries} & Share collapse as $\rho=0$ or bypass $=1$ & \texttt{propext} \\
+Thm T5 & \leanid{metzler\_2x2\_excludes\_oscillatory\_linearization} & Real eigenvalues exclude oscillatory game cycles & \texttt{propext} \\
+Thm C1(a) & \leanid{subcritical\_ceiling\_comparative\_statics\_F0} & $Q^*$ strictly increasing in $F_0$ & \texttt{propext} \\
+Thm C1(b) & \leanid{subcritical\_ceiling\_comparative\_statics\_feedback} & $Q^*$ strictly increasing in $\kappa g_M$ & \texttt{propext} \\
+Thm C1(c) & \leanid{subcritical\_ceiling\_comparative\_statics\_mu0} & $Q^*$ strictly decreasing in $\mu_0$ & \texttt{propext} \\
+Thm C1(d) & \leanid{subcritical\_ceiling\_comparative\_statics\_delta} & $Q^*$ strictly decreasing in $\delta$ & \texttt{propext} \\
+Thm C1(e) & \leanid{subcritical\_ceiling\_sensitivity\_ratio} & Exact multiplier ratio $(1-G_1)/(1-G_2)$ & Kernel only \\
+Thm C2 & \leanid{congested\_ceiling\_unique} & Unique positive congested root $Q$ & \texttt{propext} \\
+Thm C2(1a) & \leanid{congested\_ceiling\_monotone\_F0} & Congested $Q$ strictly increasing in $F_0$ & \texttt{propext} \\
+Thm C2(1b) & \leanid{congested\_ceiling\_monotone\_feedback} & Congested $Q$ strictly increasing in $\kappa g_M$ & \texttt{propext} \\
+Thm C2(1c) & \leanid{congested\_ceiling\_monotone\_mu0} & Congested $Q$ strictly decreasing in $\mu_0$ & \texttt{propext} \\
+Thm C2(1d) & \leanid{congested\_ceiling\_monotone\_gamma} & Congested $Q$ strictly decreasing in $\gamma$ & \texttt{propext} \\
+Thm C2c & \leanid{congested\_ceiling\_supercritical\_bracket} & Exact bracket $(\mu_0/\gamma)(G_0-1) < Q \le +\delta F_0/a$ & \texttt{propext} \\
+Thm C2d & \leanid{congested\_ceiling\_subcritical\_compression} & Congestion compresses subcritical limit & \texttt{propext} \\
+Thm C3 & \leanid{trivial\_branch\_iff\_zero\_F0} & Origin is equilibrium iff $F_0=0$ & Kernel only \\
+Thm C4 & \leanid{competitive\_shock\_ceiling\_drop} & Rival drag or quality drop reduces ceiling & \texttt{propext} \\
+Thm C5 & \leanid{vertical\_profit\_ceiling\_monotone} & $\Pi_{\mathrm{focal}} = b_{\mathrm{BRW}}\Pi_{\mathrm{gross}}$ monotone & \texttt{propext} \\
+Sec 4 & \leanid{adjacent\_expansion\_cost\_advantage} & Shared ecosystem mass lowers marginal CAC & \texttt{propext} \\
+Sec 4 & \leanid{diversification\_trap} & Fragmentation erodes $G$ when weights add drag & \texttt{propext} \\
+Sec 4 & \leanid{diversification\_degrades\_gravity\_number} & Exact $G$ reduction identity & \texttt{propext} \\
+Sec 4 & \leanid{diversification\_can\_reverse\_phase\_transition} & Diversification reverses $G_0>1 \to G'<1$ & \texttt{propext} \\
+Model $\Q$ & \leanid{instBGFOrderedFieldRat} & Ordered-field instantiation for Lean 4 \texttt{Rat} & \texttt{propext,choice,Quot} \\
+Sec 6 & \leanid{independence\_neg\_gM\_breaks\_discriminant} & Counter-model: $g_M<0 \implies$ negative discr. & \texttt{propext} \\
+Witness 7B & \leanid{rat\_subcritical\_ceiling\_witness} & Subcritical $G_0=1/4, Q^*=2$ over any $F$ & \texttt{propext} \\
+Witness 7C & \leanid{rat\_congested\_root\_bracket\_witness} & Bracket $[7/5, 3/2]$ for $Q^2=2$ over any $F$ & \texttt{propext} \\
+Witness 7D & \leanid{rat\_deterrence\_flip\_witness} & Deterrence flip witness over any $F$ & \texttt{propext} \\
+Witness 7Dc & \leanid{rat\_deterrence\_flip\_concrete\_witness} & Pure \texttt{decide} integer verification & Kernel only \\
+Witness 7E & \leanid{rat\_share\_concentration\_vs\_uncoupled\_witness} & Uncoupled dilution vs.\ LV concentration & \texttt{propext} \\
+Witness 7F & \leanid{rat\_model\_applied\_witness} & Concrete \leanid{BGFModel Rat} verification & \texttt{propext,choice,Quot} \\
+\end{longtable}
+
+\section{Empirical Validation on 12 Audited SEC EDGAR Firms}
+\label{sec:empirical}
+
+We test the regime classifications and ceiling identification rules across an audited SEC EDGAR XBRL panel covering 12 public technology and industrial firms ($210$ annual filing records and $690$ continuous standalone quarterly observations retrieved directly from \texttt{companyfacts} and \texttt{FilingSummary.xml} exhibits), plus two continuous business segments (\textbf{Apple Services} and \textbf{Amazon AWS}). Following SEC Form 10-K/10-Q boundaries strictly, missing standalone fourth quarters are derived algebraically as $\text{FY (10-K)} - \text{9M YTD (10-Q)}$ and stamped with both accession numbers; TSMC Form 20-F FY2025 ($NT\$3,809.1$B / $\$121.42$B USD) is extracted directly from Exhibit \texttt{R4.htm} \citep{sec_tsm}; Microsoft's consolidated GAAP series is modeled continuously through FY2027 Q1 because its reporting segment structure reorganized in FY2027 Q1 \citep{sec_msft}; and ANSYS terminates cleanly after Q1 2025 prior to closing its July 2025 acquisition by Synopsys \citep{sec_anss}. All econometric series operate strictly in native audited GAAP currencies without cross-currency FX smoothing.
+
+\paragraph{1. Quarterly Seasonal AR(2) + Fieller (1954) Identification}
+For each continuous quarterly series ($n_{\mathrm{raw}} \in [27, 77]$), we estimate the demeaned seasonal AR(2) specification:
+\begin{equation}
+\label{eq:sar2}
+Q_t = \alpha_0 + \phi_1 Q_{t-1} + \phi_2 Q_{t-2} + \sum_{q=2}^4 s_q \tilde{D}_{q,t} + \varepsilon_t,
+\qquad \tilde{D}_{q,t} = \mathbf{1}[q(t)=q] - \frac{1}{4},
+\end{equation}
+computing Bartlett Newey--West HAC covariances ($\mathrm{lag}=4$) and exact \citet{fieller1954} 95\% intervals for $Q^*_{\mathrm{ann}} = 4 \alpha_0 / (1 - \phi_1 - \phi_2)$. Crucially, we enforce an automated identification guard: whenever the companion polynomial $z^2 - \phi_1 z - \phi_2 = 0$ exhibits maximum root modulus $\max|r| \ge 1$, persistence $\hat{\phi}_1+\hat{\phi}_2 \ge 1$, or Fieller denominator $\hat{d}^2 - t_{0.975}^2 \widehat{\mathrm{Var}}(\hat{d}) \le 0$, the estimator returns \emph{``No identifiable finite ceiling''} rather than extrapolating an artificial finite plateau. Table~\ref{tab:sec_ar2} summarizes all 12 quarterly series.
+
+Every nonstationary supercritical platform and segment in our panel---\textbf{NVDA} ($\hat{\phi}_1+\hat{\phi}_2=1.108$, $\max|r|=1.176$), \textbf{MSFT} ($1.052$), \textbf{AAPL\_SERVICES} ($1.014$), \textbf{AMZN} ($1.036$), \textbf{AMZN\_AWS} ($1.025$), and \textbf{META} ($1.062$)---triggers the nonstationary/unit-root guard cleanly. By contrast, mature subcritical \textbf{Dropbox (DBX)} exhibits strictly stationary dynamics ($\hat{\phi}_1+\hat{\phi}_2=0.9694 < 1$, $\max|r|=0.9449 < 1$) and yields a tightly identified annualized revenue ceiling of \textbf{\$2,792.4M/yr} with 95\% Fieller interval \textbf{[\$2,485.1M, \$3,518.5M]}, sitting $+10.2\%$ above current TTM revenue (\$2,534.5M). Zoom (\textbf{ZM}, $\max|r|=0.8805$) remains stationary but displays elevated HAC uncertainty from its 2020--2021 pandemic surge, triggering the conservative Fieller-denominator guard.
+
+\begin{table}[t!]
+\centering
+\caption{Quarterly Seasonal AR(2) Persistence, Root Moduli, and Exact Fieller (1954) 95\% Ceiling Intervals Across 10 US GAAP Consolidated Firms and 2 Continuous Segments.}
+\label{tab:sec_ar2}
+\scriptsize
+\begin{tabular}{llrrrrrl}
+\toprule
+\textbf{Series} & \textbf{Arch.} & \textbf{$n_{\mathrm{eff}}$} & \textbf{$\hat{\phi}_1+\hat{\phi}_2$} & \textbf{$\max|r|$} & \textbf{TTM (\$M)} & \textbf{Ceiling (\$M)} & \textbf{95\% Fieller CI / Guard} \\
+\midrule
+NVDA \citep{sec_nvda} & I & 71 & 1.1079 & 1.1757 & 302,969 & --- & Guard: Nonstationary ($\max|r|>1$) \\
+MSFT \citep{sec_msft} & I & 75 & 1.0515 & 1.0478 & 346,445 & --- & Guard: Nonstationary ($\max|r|>1$) \\
+AAPL \citep{sec_aapl} & I & 72 & 0.9813 & 0.9852 & 478,834 & --- & Guard: Fieller denom.\ unbounded \\
+AAPL\_SERVICES & I & 34 & 1.0144 & 1.0132 & 123,301 & --- & Guard: Nonstationary ($\max|r|>1$) \\
+AMZN \citep{sec_amzn} & I & 72 & 1.0363 & 1.0246 & 797,455 & --- & Guard: Nonstationary ($\max|r|>1$) \\
+AMZN\_AWS & I & 25 & 1.0252 & 1.0910 & 161,382 & --- & Guard: Nonstationary ($\max|r|>1$) \\
+META \citep{sec_meta} & I & 60 & 1.0615 & 1.0445 & 241,606 & --- & Guard: Nonstationary ($\max|r|>1$) \\
+INTC \citep{sec_intc} & III & 72 & 0.9250 & 0.9090 & 59,892 & --- & Guard: Fieller denom.\ unbounded \\
+ZM \citep{sec_zm} & II & 33 & 0.9610 & 0.8805 & 5,054 & --- & Guard: Fieller denom.\ unbounded \\
+\textbf{DBX \citep{sec_dbx}} & \textbf{II} & \textbf{37} & \textbf{0.9694} & \textbf{0.9449} & \textbf{2,535} & \textbf{2,792.4} & \textbf{[\$2,485.1M, \$3,518.5M]} \\
+CHGG \citep{sec_chgg} & III & 53 & 0.9683 & 0.9724 & 234 & --- & Guard: Fieller denom.\ unbounded \\
+ANSS \citep{sec_anss} & II & 62 & 0.9866 & 0.9921 & 2,583 & --- & Guard: Fieller denom.\ unbounded \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{2. Same-Scale Annual Level NLS, Exact Permutation Tests, and Andrews Structural Breaks}
+Fitting multi-start Linear ($k=3$), Exponential ($k=3$), and Congested-Saturating Logistic ($k=4$) curves strictly on identical annual GAAP level scales via small-sample $\mathrm{AICc}$ (Table~\ref{tab:sec_nls}) shows pure Exponential dominance for \textbf{NVDA}, \textbf{MSFT}, \textbf{TSM}, and \textbf{ASML} ($\Delta\mathrm{AICc}(\mathrm{Log}-\mathrm{Exp}) \in [+3.35, +5.56]$), whereas congested \textbf{ZM} ($\Delta\mathrm{AICc} = -28.47$) and \textbf{DBX} ($\Delta\mathrm{AICc} = -31.77$) strongly favor saturating Logistic dynamics.
+
+To evaluate cross-archetype growth and profitability divergence without contamination from broken Archetype III firms, we run exact permutation enumeration across all $\binom{10}{3} = 120$ partitions strictly comparing Archetype I ($n_1=7$: NVDA, MSFT, AAPL, AMZN, META, TSM, ASML) against Archetype II ($n_2=3$: ZM, DBX, ANSS), excluding Archetype III (INTC, CHGG). Trailing 4-year CAGR averages $21.71\%$ (median $14.26\%$) in Archetype I versus $6.42\%$ (median $4.39\%$) in Archetype II ($+15.29$~pp gap; one-sided exact mean $p = 0.0167$, two-sided exact Mann--Whitney $U = 20.0$, $p = 0.0333$). Latest operating margins average $39.74\%$ (median $41.44\%$) versus $26.21\%$ (median $27.33\%$; one-sided Mann--Whitney $p = 0.0583$).
+
+\begin{table}[t!]
+\centering
+\caption{Annual Audited GAAP Level NLS Model Selection (AICc), 4-Year CAGR, Operating Margin, and Structural Break Results Across All 12 Consolidated Firms + 2 Continuous Segments.}
+\label{tab:sec_nls}
+\scriptsize
+\begin{tabular}{lclrrrrl}
+\toprule
+\textbf{Series} & \textbf{Arch.} & \textbf{Ccy} & \textbf{$n_{\mathrm{yr}}$} & \textbf{4Y CAGR (\%)} & \textbf{Op.\ Mgn (\%)} & \textbf{$\Delta\mathrm{AICc}$ (Log$-$Exp)} & \textbf{Best AICc / Break Test} \\
+\midrule
+NVDA \citep{sec_nvda} & I & USD & 19 & 68.30 & 60.38 & $+3.37$ & Exponential ($\hat{\phi}=1.11$) \\
+MSFT \citep{sec_msft} & I & USD & 19 & 13.74 & 46.78 & $+4.23$ & Exponential ($\hat{\phi}=1.05$) \\
+AAPL \citep{sec_aapl} & I & USD & 20 & 4.97 & 33.01 & $-10.25$ & Linear (Hardware cycle) \\
+AAPL\_SERVICES & I & USD & 10 & 12.08 & --- & $-4.85$ & Logistic / Exp growth \\
+AMZN \citep{sec_amzn} & I & USD & 19 & 11.14 & 11.16 & $-36.23$ & Logistic (Retail + AWS mix) \\
+AMZN\_AWS & I & USD & 8 & 19.94 & 35.43 & $-2.29$ & Linear (Near-linear \$129B ramp) \\
+META \citep{sec_meta} & I & USD & 16 & 14.26 & 41.44 & $-8.41$ & Logistic (2022 reset + rebound) \\
+TSM \citep{sec_tsm} & I & TWD & 11 & 24.46 & 50.83 & $+5.56$ & Exponential (Foundry moat) \\
+ASML \citep{sec_asml} & I & EUR & 19 & 15.10 & 34.60 & $+3.35$ & Exponential (EUV monopoly) \\
+INTC \citep{sec_intc} & III & USD & 19 & $-9.57$ & $-4.19$ & $-6.43$ & \textbf{Break 2022Q3} ($\sup W=24.85, p_H=0.029$) \\
+ZM \citep{sec_zm} & II & USD & 9 & 4.39 & 23.08 & $-28.47$ & Logistic (Post-COVID congestion) \\
+DBX \citep{sec_dbx} & II & USD & 10 & 3.96 & 27.33 & $-31.77$ & Logistic / Plateau ($\sup W=50.96$ slow-down) \\
+CHGG \citep{sec_chgg} & III & USD & 12 & $-16.52$ & $-31.00$ & $+0.59$ & \textbf{Break 2024Q3} ($\sup W=27.04, p_H=0.029$) \\
+ANSS \citep{sec_anss} & II & USD & 17 & 10.92 & 28.21 & $+4.00$ & Exponential / Linear pre-merger \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Finally, heteroskedasticity-robust \citet{andrews1993} $\sup W$ structural-break tests (15\% trimming, $p=2$ break parameters for joint intercept and persistence shift $\phi$) confirm sharp parameter regime collapses in both Archetype III firms (Figure~\ref{fig:sec_validation}(D)): \textbf{CHGG} peaks at $\sup W = 27.04$ in \texttt{2024-09-30} as cumulative AI-complement substitution drives AR(1) persistence down ($0.963 \to 0.885$, wild-bootstrap $p=0.0145$, Holm--Bonferroni $p_{\mathrm{Holm}} = 0.0290$), while \textbf{INTC} breaks at $\sup W = 24.85$ in \texttt{2022-07-02} with persistence collapsing from $\hat{\phi}=0.964 \to 0.437$ ($p=0.0245$, $p_{\mathrm{Holm}} = 0.0290$). Both exceed Andrews's asymptotic 1\% critical value ($16.45$). As an informative negative check, \textbf{DBX} also registers a parameter transition ($\sup W = 50.96$ in \texttt{2022-03-31}, $p=0.0125$) reflecting its deceleration onto its mature stationary plateau rather than negative revenue decay—confirming why structural-break tests must be paired with drift direction when diagnosing \textbf{A6} breaks.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_empirical_sec_validation.pdf}
+\caption{Audited 12-firm SEC EDGAR XBRL validation: \textbf{(A)} Multi-year revenue multiples across Archetypes I--III; \textbf{(B)} 4Y CAGR vs.\ operating margin separation with exact permutation test ($C(10,3)=120$); \textbf{(C)} Dropbox (DBX) quarterly AR(2) + Fieller 95\% revenue ceiling; \textbf{(D)} Andrews (1993) $\sup W$ profiles for Chegg and Intel.}
+\label{fig:sec_validation}
+\end{figure}
+
+\section{Historical Validity Domain, AI Supply-Chain Endgame, and 2026--2030 Predictions}
+\label{sec:predictions}
+
+\paragraph{Historical Validity Domain Beyond Modern Software}
+Are Business Gravity Field mechanisms valid solely for recent digital ecosystems, or do they describe enduring commercial structures across eras? Because Axioms \textbf{A0--A5} rely strictly on recurring revenue flow $Q$, deposited institutional mass $M$, Coase boundary friction $\Phi_{\mathrm{out}} - \Phi_{\mathrm{in}}$, and bargaining outside options, the mathematical structure is \emph{institutionally invariant across technological eras} whenever repeated counterparty commerce accumulates specialized state. Merchant banking clearinghouses in Renaissance Europe, merchant-guild shipping hubs along Hanseatic routes, nineteenth-century regional rail gauges and coal-powered steam expansion \citep{jevons1865}, twentieth-century telecommunications exchanges, and modern cloud/semiconductor ecosystems all map cleanly onto \eqref{eq:bgf_ode}--\eqref{eq:brw_share}. What changes historically is not the algebraic threshold $G_0 = \kappa g_M / (\delta\mu_0)$, but the physical speed of state deposition ($\kappa$) and replication cost ($\Phi_{\mathrm{out}}, C_{\mathrm{rep}}$): digital infrastructure accelerates clock speed by orders of magnitude while compressing replication costs through open-source weights and shared compilers. Conversely, the theory explicitly \emph{does not apply} to one-shot non-recurring spot auctions ($\kappa=0, \Phi_{\mathrm{out}}=0$), strictly price-capped statutory monopolies lacking competitive entry, or discontinuous regulatory confiscation events violating \textbf{A6}.
+
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_ai_supply_chain_endgame.pdf}
+\caption{\textbf{(A)} Structural endgame corridor $(o_{\mathrm{up}}, G_0)$ mapping compute bottlenecks, stateful enterprise workflows, cross-monetized consumer graphs, and thin wrappers. \textbf{(B)} Conditional revenue ceilings \textbf{C1}, \textbf{C2}, and \textbf{C4} shock contractions across $G_0$.}
+\label{fig:ai_endgame}
+\end{figure}
+
+\paragraph{Falsifiable Predictions for AI Industry Structure (2026--2030)}
+Applying Figure~\ref{fig:ai_endgame} and Theorems \textbf{T1--T4}, \textbf{C1--C5}, we register four testable medium-term predictions:
+\begin{enumerate}
+  \item \textbf{P1 (Wrapper Compression, T4/C5):} Purely stateless LLM/agent wrappers lacking proprietary state ($M \approx 0$) or compliance lock-in ($o_{\mathrm{up}} \ge 0.6$) will suffer gross-margin compression toward commoditized reservation levels ($b_{\mathrm{BRW}} \to o_{\mathrm{mid}}$) as frontier model labs expand native tool integration ($dC \gg 0$).
+  \item \textbf{P2 (Congested SaaS Convergence, C2/C4):} Mature single-function cloud utilities without new coupled mass engines ($G_0 < 1, \gamma > 0$) whose revenue lies inside their stationary Fieller corridor (e.g.\ Dropbox \textbf{C1/C2}) will exhibit single-digit or flat real revenue growth through 2028 absent M\&A restructuring.
+  \item \textbf{P3 (Physical \& Verification Bottleneck Persistence, A3/C2c):} Bottlenecks protected by irreproducible physical capital or formal ecosystem standards (EUV lithography, CoWoS advanced packaging, CUDA kernel/compiler toolchains, and mission-critical verification state) will maintain supercritical persistence ($\hat{\phi}_1 + \hat{\phi}_2 > 1$) and operating margins exceeding $30\%$ until alternative stacks match total reconstruction friction $\Phi_{\mathrm{out}}$.
+  \item \textbf{P4 (Multi-Agent Congestion Filtering, T2):} Autonomous agent marketplaces lacking differentiated verification mass will experience rapid share dilution ($(\beta-\gamma)x_1 x_2 < b$) rather than durable winner-take-all monopoly, shifting surplus upstream to foundry silicon and stateful enterprise data fabrics.
+\end{enumerate}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+Business Gravity Field Theory integrates dual-layer Jevons elasticity, Coase boundary asymmetry, Metzler threshold dynamics, and asymmetric BRW supply-chain bargaining into a single falsifiable economic framework. Machine-checked across 59 Lean 4.36.0 domain theorems with zero \texttt{Classical.choice} in parametric proofs, grounded in exact rational bisection certificates (\texttt{ceiling\_predictor.py}), and evaluated on 12 audited SEC EDGAR firms plus 2 continuous segments, the model cleanly separates unbounded supercritical compounders from congested mature plateaus and structurally broken incumbents. Future extensions will relax Assumption \textbf{A7} toward delayed heterogeneous multi-agent networks where non-Metzler feedback can induce endogenous cyclical competition.
+
+\section*{Declaration of Generative AI and AI-Assisted Technologies in the Writing Process}
+During the preparation of this work, the author utilized Antigravity and Gemini 4 Neon as engineering and writing-assistance tools to automate SEC EDGAR XBRL ingestion pipelines, construct Matplotlib figure scripts, format \LaTeX\ tables, and assist with Lean 4 tactic engineering, and utilized Claude Opus 5.5 High for adversarial mathematical, econometric, and citation auditing. After using these tools, the author independently reviewed, executed, and verified every Lean proof, econometric computation, historical claim, and SEC filing source, and takes full responsibility for the content of the published manuscript.
+
+\section*{Acknowledgments}
+The author gratefully acknowledges technical assistance from Antigravity and Gemini 4 Neon in Lean 4 proof mechanization, SEC EDGAR data engineering, and software infrastructure, as well as structured adversarial referee feedback from Claude Opus 5.5 High that sharpened the axiomatic boundaries, exact game-theory non-subset theorem (\textbf{T5}), Fieller interval identification guards, and structural break econometrics. Any remaining errors are solely the author's responsibility.
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

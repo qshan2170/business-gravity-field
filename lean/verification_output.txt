@@ -1,0 +1,60 @@
+'BusinessGravityField.revenue_rate_elasticity_iff' does not depend on any axioms
+'BusinessGravityField.discrete_revenue_elasticity_iff' does not depend on any axioms
+'BusinessGravityField.margin_rate_pass_through_iff' depends on axioms: [propext]
+'BusinessGravityField.discrete_margin_pass_through_iff' does not depend on any axioms
+'BusinessGravityField.sticky_cost_margin_erosion' depends on axioms: [propext]
+'BusinessGravityField.cost_reduction_relaxes_hurdle' does not depend on any axioms
+'BusinessGravityField.symmetric_friction_vulnerable' does not depend on any axioms
+'BusinessGravityField.symmetric_zero_friction_vulnerable' does not depend on any axioms
+'BusinessGravityField.retention_asymmetry_necessary' does not depend on any axioms
+'BusinessGravityField.retention_asymmetry_lower_bound_chain' depends on axioms: [propext]
+'BusinessGravityField.positive_linear_functional_id' does not depend on any axioms
+'BusinessGravityField.metzler_discriminant_nonneg' depends on axioms: [propext]
+'BusinessGravityField.metzler_det_sign_iff' depends on axioms: [propext]
+'BusinessGravityField.static_fortress_zero_feedback' does not depend on any axioms
+'BusinessGravityField.static_fortress_zero_deposition' does not depend on any axioms
+'BusinessGravityField.subcritical_unique_equilibrium' depends on axioms: [propext]
+'BusinessGravityField.supercritical_positive_drift' depends on axioms: [propext]
+'BusinessGravityField.supercritical_no_finite_equilibrium' depends on axioms: [propext]
+'BusinessGravityField.congestion_subcritical_extinction' depends on axioms: [propext]
+'BusinessGravityField.congestion_supercritical_carrying_capacity' depends on axioms: [propext]
+'BusinessGravityField.network_effect_insufficient_when_subcritical' depends on axioms: [propext]
+'BusinessGravityField.scale_reduction_bifurcation_dichotomy' depends on axioms: [propext]
+'BusinessGravityField.absolute_gap_divergence_iff' depends on axioms: [propext]
+'BusinessGravityField.invasion_threshold_iff' depends on axioms: [propext]
+'BusinessGravityField.share_dynamics_uncoupled_vs_coupled' depends on axioms: [propext]
+'BusinessGravityField.congested_stability_exchange_algebraic' depends on axioms: [propext]
+'BusinessGravityField.integration_deterrence_iff' depends on axioms: [propext]
+'BusinessGravityField.complement_shock_flips_deterrence' does not depend on any axioms
+'BusinessGravityField.bilateral_core_corridor_iff' depends on axioms: [propext]
+'BusinessGravityField.threat_point_nash_unique_and_bounds' depends on axioms: [propext]
+'BusinessGravityField.brw_share_exists_unique_bounds' depends on axioms: [propext]
+'BusinessGravityField.bargaining_collapse_corollaries' depends on axioms: [propext]
+'BusinessGravityField.metzler_2x2_excludes_oscillatory_linearization' depends on axioms: [propext]
+'BusinessGravityField.subcritical_ceiling_comparative_statics_F0' depends on axioms: [propext]
+'BusinessGravityField.subcritical_ceiling_comparative_statics_feedback' depends on axioms: [propext]
+'BusinessGravityField.subcritical_ceiling_comparative_statics_mu0' depends on axioms: [propext]
+'BusinessGravityField.subcritical_ceiling_comparative_statics_delta' depends on axioms: [propext]
+'BusinessGravityField.subcritical_ceiling_sensitivity_ratio' does not depend on any axioms
+'BusinessGravityField.congested_ceiling_unique' depends on axioms: [propext]
+'BusinessGravityField.congested_ceiling_monotone_F0' depends on axioms: [propext]
+'BusinessGravityField.congested_ceiling_monotone_feedback' depends on axioms: [propext]
+'BusinessGravityField.congested_ceiling_monotone_mu0' depends on axioms: [propext]
+'BusinessGravityField.congested_ceiling_monotone_gamma' depends on axioms: [propext]
+'BusinessGravityField.congested_ceiling_supercritical_bracket' depends on axioms: [propext]
+'BusinessGravityField.congested_ceiling_subcritical_compression' depends on axioms: [propext]
+'BusinessGravityField.trivial_branch_iff_zero_F0' does not depend on any axioms
+'BusinessGravityField.competitive_shock_ceiling_drop' depends on axioms: [propext]
+'BusinessGravityField.vertical_profit_ceiling_monotone' does not depend on any axioms
+'BusinessGravityField.adjacent_expansion_cost_advantage' depends on axioms: [propext]
+'BusinessGravityField.diversification_trap' does not depend on any axioms
+'BusinessGravityField.diversification_degrades_gravity_number' depends on axioms: [propext]
+'BusinessGravityField.diversification_can_reverse_phase_transition' depends on axioms: [propext]
+'BusinessGravityField.instBGFOrderedFieldRat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'BusinessGravityField.independence_neg_gM_breaks_discriminant' depends on axioms: [propext]
+'BusinessGravityField.rat_subcritical_ceiling_witness' depends on axioms: [propext]
+'BusinessGravityField.rat_congested_root_bracket_witness' depends on axioms: [propext]
+'BusinessGravityField.rat_deterrence_flip_witness' depends on axioms: [propext]
+'BusinessGravityField.rat_deterrence_flip_concrete_witness' does not depend on any axioms
+'BusinessGravityField.rat_share_concentration_vs_uncoupled_witness' depends on axioms: [propext]
+'BusinessGravityField.rat_model_applied_witness' depends on axioms: [propext, Classical.choice, Quot.sound]

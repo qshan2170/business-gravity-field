@@ -1,0 +1,1467 @@
+{
+  "metadata": {
+    "source": "SEC EDGAR XBRL companyfacts + 10-K/10-Q/20-F schedules",
+    "n_consolidated_firms": 12,
+    "n_continuous_segments": 2,
+    "quarterly_hac_lag": 4,
+    "bootstrap_draws": 2000
+  },
+  "quarterly_ar2_fieller": [
+    {
+      "series_id": "NVDA",
+      "ticker": "NVDA",
+      "scope": "Consolidated",
+      "archetype": "I_Supercritical",
+      "currency": "USD",
+      "n_quarters_raw": 73,
+      "n_eff": 71,
+      "span": "2008-07-27..2026-07-26",
+      "latest_ttm_m": 302969.0,
+      "alpha0_m": -125.19,
+      "alpha0_se_hac": 121.24,
+      "phi1": 1.5619,
+      "phi2": -0.454,
+      "persistence_sum": 1.1079,
+      "one_minus_persistence": -0.1079,
+      "d_se_hac": 0.0325,
+      "max_root_modulus": 1.1757,
+      "r2": 0.9971,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "nonstationary_or_unit_root",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "MSFT",
+      "ticker": "MSFT",
+      "scope": "Consolidated",
+      "archetype": "I_Supercritical",
+      "currency": "USD",
+      "n_quarters_raw": 77,
+      "n_eff": 75,
+      "span": "2007-09-30..2026-09-30",
+      "latest_ttm_m": 346445.0,
+      "alpha0_m": -627.74,
+      "alpha0_se_hac": 227.55,
+      "phi1": 0.9705,
+      "phi2": 0.081,
+      "persistence_sum": 1.0515,
+      "one_minus_persistence": -0.0515,
+      "d_se_hac": 0.0077,
+      "max_root_modulus": 1.0478,
+      "r2": 0.9964,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "nonstationary_or_unit_root",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "AAPL",
+      "ticker": "AAPL",
+      "scope": "Consolidated",
+      "archetype": "I_Supercritical",
+      "currency": "USD",
+      "n_quarters_raw": 74,
+      "n_eff": 72,
+      "span": "2008-06-28..2026-09-26",
+      "latest_ttm_m": 478834.0,
+      "alpha0_m": 2954.83,
+      "alpha0_se_hac": 1785.36,
+      "phi1": 0.721,
+      "phi2": 0.2603,
+      "persistence_sum": 0.9813,
+      "one_minus_persistence": 0.0187,
+      "d_se_hac": 0.025,
+      "max_root_modulus": 0.9852,
+      "r2": 0.9341,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "fieller_denominator_unbounded",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "AAPL_SERVICES",
+      "ticker": "AAPL",
+      "scope": "Segment:Services",
+      "archetype": "I_Supercritical",
+      "currency": "USD",
+      "n_quarters_raw": 36,
+      "n_eff": 34,
+      "span": "2017-12-30..2026-09-26",
+      "latest_ttm_m": 123301.0,
+      "alpha0_m": 428.1,
+      "alpha0_se_hac": 206.65,
+      "phi1": 0.9214,
+      "phi2": 0.0931,
+      "persistence_sum": 1.0144,
+      "one_minus_persistence": -0.0144,
+      "d_se_hac": 0.0108,
+      "max_root_modulus": 1.0132,
+      "r2": 0.9959,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "nonstationary_or_unit_root",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "AMZN",
+      "ticker": "AMZN",
+      "scope": "Consolidated",
+      "archetype": "I_Supercritical",
+      "currency": "USD",
+      "n_quarters_raw": 74,
+      "n_eff": 72,
+      "span": "2008-06-30..2026-09-30",
+      "latest_ttm_m": 797455.0,
+      "alpha0_m": 1566.87,
+      "alpha0_se_hac": 709.14,
+      "phi1": 0.5507,
+      "phi2": 0.4856,
+      "persistence_sum": 1.0363,
+      "one_minus_persistence": -0.0363,
+      "d_se_hac": 0.0089,
+      "max_root_modulus": 1.0246,
+      "r2": 0.9884,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "nonstationary_or_unit_root",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "AMZN_AWS",
+      "ticker": "AMZN",
+      "scope": "Segment:AWS",
+      "archetype": "I_Supercritical",
+      "currency": "USD",
+      "n_quarters_raw": 27,
+      "n_eff": 25,
+      "span": "2020-03-31..2026-09-30",
+      "latest_ttm_m": 161382.0,
+      "alpha0_m": -185.95,
+      "alpha0_se_hac": 338.82,
+      "phi1": 1.8135,
+      "phi2": -0.7882,
+      "persistence_sum": 1.0252,
+      "one_minus_persistence": -0.0252,
+      "d_se_hac": 0.0195,
+      "max_root_modulus": 1.091,
+      "r2": 0.9976,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "nonstationary_or_unit_root",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "META",
+      "ticker": "META",
+      "scope": "Consolidated",
+      "archetype": "I_Supercritical",
+      "currency": "USD",
+      "n_quarters_raw": 62,
+      "n_eff": 60,
+      "span": "2011-06-30..2026-09-30",
+      "latest_ttm_m": 241606.0,
+      "alpha0_m": 251.72,
+      "alpha0_se_hac": 196.86,
+      "phi1": 0.6626,
+      "phi2": 0.3989,
+      "persistence_sum": 1.0615,
+      "one_minus_persistence": -0.0615,
+      "d_se_hac": 0.0143,
+      "max_root_modulus": 1.0445,
+      "r2": 0.9909,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "nonstationary_or_unit_root",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "INTC",
+      "ticker": "INTC",
+      "scope": "Consolidated",
+      "archetype": "III_Structural_Break",
+      "currency": "USD",
+      "n_quarters_raw": 74,
+      "n_eff": 72,
+      "span": "2008-06-28..2026-09-26",
+      "latest_ttm_m": 59892.0,
+      "alpha0_m": 1159.04,
+      "alpha0_se_hac": 538.45,
+      "phi1": 1.0852,
+      "phi2": -0.1602,
+      "persistence_sum": 0.925,
+      "one_minus_persistence": 0.075,
+      "d_se_hac": 0.0396,
+      "max_root_modulus": 0.909,
+      "r2": 0.9004,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "fieller_denominator_unbounded",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "ZM",
+      "ticker": "ZM",
+      "scope": "Consolidated",
+      "archetype": "II_Subcritical_Congested",
+      "currency": "USD",
+      "n_quarters_raw": 35,
+      "n_eff": 33,
+      "span": "2018-04-30..2026-10-31",
+      "latest_ttm_m": 5053.86,
+      "alpha0_m": 49.74,
+      "alpha0_se_hac": 33.86,
+      "phi1": 1.554,
+      "phi2": -0.593,
+      "persistence_sum": 0.961,
+      "one_minus_persistence": 0.039,
+      "d_se_hac": 0.0292,
+      "max_root_modulus": 0.8805,
+      "r2": 0.9892,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "fieller_denominator_unbounded",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "DBX",
+      "ticker": "DBX",
+      "scope": "Consolidated",
+      "archetype": "II_Subcritical_Congested",
+      "currency": "USD",
+      "n_quarters_raw": 39,
+      "n_eff": 37,
+      "span": "2017-03-31..2026-09-30",
+      "latest_ttm_m": 2534.5,
+      "alpha0_m": 21.34,
+      "alpha0_se_hac": 4.44,
+      "phi1": 1.3899,
+      "phi2": -0.4204,
+      "persistence_sum": 0.9694,
+      "one_minus_persistence": 0.0306,
+      "d_se_hac": 0.0078,
+      "max_root_modulus": 0.9449,
+      "r2": 0.9985,
+      "ceiling_status": "Identified finite ceiling",
+      "guard_reason": null,
+      "ceiling_ann_m": 2792.37,
+      "fieller_95_low_m": 2485.09,
+      "fieller_95_high_m": 3518.48,
+      "implied_headroom_pct": 10.17
+    },
+    {
+      "series_id": "CHGG",
+      "ticker": "CHGG",
+      "scope": "Consolidated",
+      "archetype": "III_Structural_Break",
+      "currency": "USD",
+      "n_quarters_raw": 55,
+      "n_eff": 53,
+      "span": "2013-03-31..2026-09-30",
+      "latest_ttm_m": 234.24,
+      "alpha0_m": 3.55,
+      "alpha0_se_hac": 3.81,
+      "phi1": 0.8233,
+      "phi2": 0.1449,
+      "persistence_sum": 0.9683,
+      "one_minus_persistence": 0.0317,
+      "d_se_hac": 0.0324,
+      "max_root_modulus": 0.9724,
+      "r2": 0.9267,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "fieller_denominator_unbounded",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    },
+    {
+      "series_id": "ANSS",
+      "ticker": "ANSS",
+      "scope": "Consolidated",
+      "archetype": "II_Subcritical_Congested",
+      "currency": "USD",
+      "n_quarters_raw": 64,
+      "n_eff": 62,
+      "span": "2009-06-30..2025-03-31",
+      "latest_ttm_m": 2583.09,
+      "alpha0_m": 18.27,
+      "alpha0_se_hac": 11.39,
+      "phi1": 0.2949,
+      "phi2": 0.6917,
+      "persistence_sum": 0.9866,
+      "one_minus_persistence": 0.0134,
+      "d_se_hac": 0.0399,
+      "max_root_modulus": 0.9921,
+      "r2": 0.8442,
+      "ceiling_status": "No identifiable finite ceiling",
+      "guard_reason": "fieller_denominator_unbounded",
+      "ceiling_ann_m": null,
+      "fieller_95_low_m": null,
+      "fieller_95_high_m": null,
+      "implied_headroom_pct": null
+    }
+  ],
+  "annual_nls_aicc": [
+    {
+      "series_id": "NVDA",
+      "ticker": "NVDA",
+      "company": "NVIDIA Corp.",
+      "archetype": "I_Supercritical",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 19,
+      "span": "2008..2026",
+      "latest_rev_m": 215938.0,
+      "cagr_4y_pct": 68.3,
+      "latest_op_margin_pct": 60.38,
+      "latest_rd_pct_rev": 8.57,
+      "linear": {
+        "rmse_m": 39658.39,
+        "aicc": 409.95
+      },
+      "exponential": {
+        "rmse_m": 5704.76,
+        "aicc": 336.26,
+        "rate": 0.5764
+      },
+      "logistic_congested": {
+        "rmse_m": 5721.87,
+        "aicc": 339.64,
+        "K_m": 5398450.0,
+        "r": 0.59
+      },
+      "best_aicc_model": "exponential",
+      "delta_aicc_logistic_vs_exp": 3.37,
+      "delta_aicc_logistic_vs_lin": -70.31
+    },
+    {
+      "series_id": "MSFT",
+      "ticker": "MSFT",
+      "company": "Microsoft Corp.",
+      "archetype": "I_Supercritical",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 19,
+      "span": "2008..2026",
+      "latest_rev_m": 331839.0,
+      "cagr_4y_pct": 13.74,
+      "latest_op_margin_pct": 46.78,
+      "latest_rd_pct_rev": 10.72,
+      "linear": {
+        "rmse_m": 31039.62,
+        "aicc": 400.63
+      },
+      "exponential": {
+        "rmse_m": 11894.81,
+        "aicc": 364.19,
+        "rate": 0.1146
+      },
+      "logistic_congested": {
+        "rmse_m": 12203.02,
+        "aicc": 368.42,
+        "K_m": 8295975.0,
+        "r": 0.1169
+      },
+      "best_aicc_model": "exponential",
+      "delta_aicc_logistic_vs_exp": 4.23,
+      "delta_aicc_logistic_vs_lin": -32.22
+    },
+    {
+      "series_id": "AAPL",
+      "ticker": "AAPL",
+      "company": "Apple Inc.",
+      "archetype": "I_Supercritical",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 20,
+      "span": "2007..2026",
+      "latest_rev_m": 478834.0,
+      "cagr_4y_pct": 4.97,
+      "latest_op_margin_pct": 33.01,
+      "latest_rd_pct_rev": 9.56,
+      "linear": {
+        "rmse_m": 21131.54,
+        "aicc": 405.84
+      },
+      "exponential": {
+        "rmse_m": 36268.12,
+        "aicc": 427.45,
+        "rate": 0.0924
+      },
+      "logistic_congested": {
+        "rmse_m": 25932.45,
+        "aicc": 417.2,
+        "K_m": 534465.65,
+        "r": 0.2015
+      },
+      "best_aicc_model": "linear",
+      "delta_aicc_logistic_vs_exp": -10.25,
+      "delta_aicc_logistic_vs_lin": 11.36
+    },
+    {
+      "series_id": "AAPL_SERVICES",
+      "ticker": "AAPL",
+      "company": "Apple Inc. (Services Segment)",
+      "archetype": "I_Supercritical",
+      "scope": "Segment:Services",
+      "currency": "USD",
+      "n_years": 10,
+      "span": "2017..2026",
+      "latest_rev_m": 123301.0,
+      "cagr_4y_pct": 12.08,
+      "latest_op_margin_pct": null,
+      "latest_rd_pct_rev": null,
+      "linear": {
+        "rmse_m": 2930.98,
+        "aicc": 169.66
+      },
+      "exponential": {
+        "rmse_m": 3017.52,
+        "aicc": 170.24,
+        "rate": 0.1367
+      },
+      "logistic_congested": {
+        "rmse_m": 1754.1,
+        "aicc": 165.39,
+        "K_m": 218967.14,
+        "r": 0.2172
+      },
+      "best_aicc_model": "logistic_congested",
+      "delta_aicc_logistic_vs_exp": -4.85,
+      "delta_aicc_logistic_vs_lin": -4.27
+    },
+    {
+      "series_id": "AMZN",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc.",
+      "archetype": "I_Supercritical",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 19,
+      "span": "2007..2025",
+      "latest_rev_m": 716924.0,
+      "cagr_4y_pct": 11.14,
+      "latest_op_margin_pct": 11.16,
+      "latest_rd_pct_rev": null,
+      "linear": {
+        "rmse_m": 75844.49,
+        "aicc": 434.58
+      },
+      "exponential": {
+        "rmse_m": 34993.51,
+        "aicc": 405.19,
+        "rate": 0.1718
+      },
+      "logistic_congested": {
+        "rmse_m": 12378.59,
+        "aicc": 368.96,
+        "K_m": 947746.59,
+        "r": 0.3094
+      },
+      "best_aicc_model": "logistic_congested",
+      "delta_aicc_logistic_vs_exp": -36.23,
+      "delta_aicc_logistic_vs_lin": -65.63
+    },
+    {
+      "series_id": "AMZN_AWS",
+      "ticker": "AMZN",
+      "company": "Amazon.com, Inc. (AWS Segment)",
+      "archetype": "I_Supercritical",
+      "scope": "Segment:AWS",
+      "currency": "USD",
+      "n_years": 8,
+      "span": "2018..2025",
+      "latest_rev_m": 128725.0,
+      "cagr_4y_pct": 19.94,
+      "latest_op_margin_pct": 35.43,
+      "latest_rd_pct_rev": null,
+      "linear": {
+        "rmse_m": 3420.83,
+        "aicc": 142.2
+      },
+      "exponential": {
+        "rmse_m": 4487.67,
+        "aicc": 146.55,
+        "rate": 0.2032
+      },
+      "logistic_congested": {
+        "rmse_m": 2170.06,
+        "aicc": 144.25,
+        "K_m": 194596.89,
+        "r": 0.3547
+      },
+      "best_aicc_model": "linear",
+      "delta_aicc_logistic_vs_exp": -2.29,
+      "delta_aicc_logistic_vs_lin": 2.05
+    },
+    {
+      "series_id": "META",
+      "ticker": "META",
+      "company": "Meta Platforms, Inc.",
+      "archetype": "I_Supercritical",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 16,
+      "span": "2010..2025",
+      "latest_rev_m": 200966.0,
+      "cagr_4y_pct": 14.26,
+      "latest_op_margin_pct": 41.44,
+      "latest_rd_pct_rev": 28.55,
+      "linear": {
+        "rmse_m": 17835.72,
+        "aicc": 321.25
+      },
+      "exponential": {
+        "rmse_m": 9751.55,
+        "aicc": 301.93,
+        "rate": 0.1984
+      },
+      "logistic_congested": {
+        "rmse_m": 6692.07,
+        "aicc": 293.51,
+        "K_m": 285522.58,
+        "r": 0.3171
+      },
+      "best_aicc_model": "logistic_congested",
+      "delta_aicc_logistic_vs_exp": -8.41,
+      "delta_aicc_logistic_vs_lin": -27.73
+    },
+    {
+      "series_id": "TSM",
+      "ticker": "TSM",
+      "company": "TSMC (ADR 20-F)",
+      "archetype": "I_Supercritical",
+      "scope": "Consolidated",
+      "currency": "TWD",
+      "n_years": 11,
+      "span": "2015..2025",
+      "latest_rev_m": 3809054.3,
+      "cagr_4y_pct": 24.46,
+      "latest_op_margin_pct": 50.83,
+      "latest_rd_pct_rev": 6.47,
+      "linear": {
+        "rmse_m": 367429.3,
+        "aicc": 291.34
+      },
+      "exponential": {
+        "rmse_m": 191064.23,
+        "aicc": 276.96,
+        "rate": 0.178
+      },
+      "logistic_congested": {
+        "rmse_m": 193914.8,
+        "aicc": 282.52,
+        "K_m": 95226357.5,
+        "r": 0.1817
+      },
+      "best_aicc_model": "exponential",
+      "delta_aicc_logistic_vs_exp": 5.56,
+      "delta_aicc_logistic_vs_lin": -8.82
+    },
+    {
+      "series_id": "ASML",
+      "ticker": "ASML",
+      "company": "ASML Holding N.V.",
+      "archetype": "I_Supercritical",
+      "scope": "Consolidated",
+      "currency": "EUR",
+      "n_years": 19,
+      "span": "2007..2025",
+      "latest_rev_m": 32667.3,
+      "cagr_4y_pct": 15.1,
+      "latest_op_margin_pct": 34.6,
+      "latest_rd_pct_rev": 14.38,
+      "linear": {
+        "rmse_m": 3759.18,
+        "aicc": 320.41
+      },
+      "exponential": {
+        "rmse_m": 1195.4,
+        "aicc": 276.88,
+        "rate": 0.1568
+      },
+      "logistic_congested": {
+        "rmse_m": 1198.27,
+        "aicc": 280.23,
+        "K_m": 816682.5,
+        "r": 0.1602
+      },
+      "best_aicc_model": "exponential",
+      "delta_aicc_logistic_vs_exp": 3.35,
+      "delta_aicc_logistic_vs_lin": -40.19
+    },
+    {
+      "series_id": "INTC",
+      "ticker": "INTC",
+      "company": "Intel Corp.",
+      "archetype": "III_Structural_Break",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 19,
+      "span": "2007..2025",
+      "latest_rev_m": 52853.0,
+      "cagr_4y_pct": -9.57,
+      "latest_op_margin_pct": -4.19,
+      "latest_rd_pct_rev": 26.06,
+      "linear": {
+        "rmse_m": 9409.39,
+        "aicc": 355.28
+      },
+      "exponential": {
+        "rmse_m": 9749.31,
+        "aicc": 356.63,
+        "rate": 0.0229
+      },
+      "logistic_congested": {
+        "rmse_m": 7555.96,
+        "aicc": 350.2,
+        "K_m": 65152.73,
+        "r": 0.3003
+      },
+      "best_aicc_model": "logistic_congested",
+      "delta_aicc_logistic_vs_exp": -6.43,
+      "delta_aicc_logistic_vs_lin": -5.08
+    },
+    {
+      "series_id": "ZM",
+      "ticker": "ZM",
+      "company": "Zoom Communications, Inc.",
+      "archetype": "II_Subcritical_Congested",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 9,
+      "span": "2018..2026",
+      "latest_rev_m": 4868.77,
+      "cagr_4y_pct": 4.39,
+      "latest_op_margin_pct": 23.08,
+      "latest_rd_pct_rev": 17.35,
+      "linear": {
+        "rmse_m": 675.69,
+        "aicc": 128.08
+      },
+      "exponential": {
+        "rmse_m": 984.79,
+        "aicc": 134.86,
+        "rate": 0.1932
+      },
+      "logistic_congested": {
+        "rmse_m": 135.72,
+        "aicc": 106.39,
+        "K_m": 4647.54,
+        "r": 1.8189
+      },
+      "best_aicc_model": "logistic_congested",
+      "delta_aicc_logistic_vs_exp": -28.47,
+      "delta_aicc_logistic_vs_lin": -21.69
+    },
+    {
+      "series_id": "DBX",
+      "ticker": "DBX",
+      "company": "Dropbox, Inc.",
+      "archetype": "II_Subcritical_Congested",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 10,
+      "span": "2016..2025",
+      "latest_rev_m": 2521.0,
+      "cagr_4y_pct": 3.96,
+      "latest_op_margin_pct": 27.33,
+      "latest_rd_pct_rev": 29.04,
+      "linear": {
+        "rmse_m": 134.49,
+        "aicc": 108.03
+      },
+      "exponential": {
+        "rmse_m": 203.72,
+        "aicc": 116.33,
+        "rate": 0.0975
+      },
+      "logistic_congested": {
+        "rmse_m": 30.83,
+        "aicc": 84.57,
+        "K_m": 2699.23,
+        "r": 0.4362
+      },
+      "best_aicc_model": "logistic_congested",
+      "delta_aicc_logistic_vs_exp": -31.77,
+      "delta_aicc_logistic_vs_lin": -23.46
+    },
+    {
+      "series_id": "CHGG",
+      "ticker": "CHGG",
+      "company": "Chegg, Inc.",
+      "archetype": "III_Structural_Break",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 14,
+      "span": "2012..2025",
+      "latest_rev_m": 376.91,
+      "cagr_4y_pct": -16.52,
+      "latest_op_margin_pct": -31.0,
+      "latest_rd_pct_rev": 24.79,
+      "linear": {
+        "rmse_m": 137.49,
+        "aicc": 146.26
+      },
+      "exponential": {
+        "rmse_m": 145.35,
+        "aicc": 147.82,
+        "rate": 0.0746
+      },
+      "logistic_congested": {
+        "rmse_m": 128.5,
+        "aicc": 148.41,
+        "K_m": 691.54,
+        "r": 0.3137
+      },
+      "best_aicc_model": "linear",
+      "delta_aicc_logistic_vs_exp": 0.59,
+      "delta_aicc_logistic_vs_lin": 2.15
+    },
+    {
+      "series_id": "ANSS",
+      "ticker": "ANSS",
+      "company": "ANSYS, Inc.",
+      "archetype": "II_Subcritical_Congested",
+      "scope": "Consolidated",
+      "currency": "USD",
+      "n_years": 17,
+      "span": "2008..2024",
+      "latest_rev_m": 2544.81,
+      "cagr_4y_pct": 10.92,
+      "latest_op_margin_pct": 28.21,
+      "latest_rd_pct_rev": 20.75,
+      "linear": {
+        "rmse_m": 160.86,
+        "aicc": 180.58
+      },
+      "exponential": {
+        "rmse_m": 53.86,
+        "aicc": 143.38,
+        "rate": 0.1053
+      },
+      "logistic_congested": {
+        "rmse_m": 54.68,
+        "aicc": 147.38,
+        "K_m": 63620.25,
+        "r": 0.1077
+      },
+      "best_aicc_model": "exponential",
+      "delta_aicc_logistic_vs_exp": 4.0,
+      "delta_aicc_logistic_vs_lin": -33.2
+    }
+  ],
+  "exact_permutation_I_vs_II": {
+    "note": "Exact C(10,3)=120 enumeration strictly comparing Archetype I (7 firms) vs Archetype II (3 firms); Archetype III (INTC, CHGG) explicitly excluded.",
+    "archetype_I": [
+      "NVDA",
+      "MSFT",
+      "AAPL",
+      "AMZN",
+      "META",
+      "TSM",
+      "ASML"
+    ],
+    "archetype_II": [
+      "ZM",
+      "DBX",
+      "ANSS"
+    ],
+    "excluded_archetype_III": [
+      "INTC",
+      "CHGG"
+    ],
+    "trailing_4y_cagr_pct": {
+      "n1": 7,
+      "n2": 3,
+      "n_permutations": 120,
+      "mean_arch_I": 21.71,
+      "mean_arch_II": 6.42,
+      "median_arch_I": 14.26,
+      "median_arch_II": 4.39,
+      "obs_diff": 15.29,
+      "exact_p_one_sided": 0.0167,
+      "exact_p_two_sided": 0.275,
+      "mann_whitney_u": 20.0,
+      "mw_exact_p_one_sided": 0.0167,
+      "mw_exact_p_two_sided": 0.0333
+    },
+    "latest_op_margin_pct": {
+      "n1": 7,
+      "n2": 3,
+      "n_permutations": 120,
+      "mean_arch_I": 39.74,
+      "mean_arch_II": 26.21,
+      "median_arch_I": 41.44,
+      "median_arch_II": 27.33,
+      "obs_diff": 13.54,
+      "exact_p_one_sided": 0.0917,
+      "exact_p_two_sided": 0.1833,
+      "mann_whitney_u": 18.0,
+      "mw_exact_p_one_sided": 0.0583,
+      "mw_exact_p_two_sided": 0.1167
+    }
+  },
+  "andrews_structural_breaks": {
+    "archetype_III_family_holm": [
+      {
+        "series_id": "CHGG",
+        "n_eff": 54,
+        "trim": 0.15,
+        "sup_wald": 27.042,
+        "break_date": "2024-09-30",
+        "andrews_cv_q2_15pct": {
+          "10%": 9.75,
+          "5%": 11.79,
+          "1%": 16.45
+        },
+        "exceeds_1pct_asymptotic": true,
+        "wild_bootstrap_p": 0.0145,
+        "n_boot": 2000,
+        "pre_break_phi": 0.963,
+        "post_break_phi": 0.8846,
+        "wald_profile": [
+          {
+            "idx": 9,
+            "period_end": "2015-09-30",
+            "wald": 4.061
+          },
+          {
+            "idx": 10,
+            "period_end": "2015-12-31",
+            "wald": 4.551
+          },
+          {
+            "idx": 11,
+            "period_end": "2016-03-31",
+            "wald": 5.753
+          },
+          {
+            "idx": 12,
+            "period_end": "2016-06-30",
+            "wald": 5.786
+          },
+          {
+            "idx": 13,
+            "period_end": "2016-09-30",
+            "wald": 5.487
+          },
+          {
+            "idx": 14,
+            "period_end": "2016-12-31",
+            "wald": 9.342
+          },
+          {
+            "idx": 15,
+            "period_end": "2017-03-31",
+            "wald": 9.05
+          },
+          {
+            "idx": 16,
+            "period_end": "2017-06-30",
+            "wald": 8.831
+          },
+          {
+            "idx": 17,
+            "period_end": "2017-09-30",
+            "wald": 8.545
+          },
+          {
+            "idx": 18,
+            "period_end": "2017-12-31",
+            "wald": 9.974
+          },
+          {
+            "idx": 19,
+            "period_end": "2018-03-31",
+            "wald": 8.75
+          },
+          {
+            "idx": 20,
+            "period_end": "2018-06-30",
+            "wald": 8.85
+          },
+          {
+            "idx": 21,
+            "period_end": "2018-09-30",
+            "wald": 8.515
+          },
+          {
+            "idx": 22,
+            "period_end": "2018-12-31",
+            "wald": 8.208
+          },
+          {
+            "idx": 23,
+            "period_end": "2019-03-31",
+            "wald": 8.015
+          },
+          {
+            "idx": 24,
+            "period_end": "2019-06-30",
+            "wald": 3.603
+          },
+          {
+            "idx": 25,
+            "period_end": "2019-09-30",
+            "wald": 2.982
+          },
+          {
+            "idx": 26,
+            "period_end": "2019-12-31",
+            "wald": 2.429
+          },
+          {
+            "idx": 27,
+            "period_end": "2020-03-31",
+            "wald": 2.0
+          },
+          {
+            "idx": 28,
+            "period_end": "2020-06-30",
+            "wald": 1.372
+          },
+          {
+            "idx": 29,
+            "period_end": "2020-09-30",
+            "wald": 4.553
+          },
+          {
+            "idx": 30,
+            "period_end": "2020-12-31",
+            "wald": 5.566
+          },
+          {
+            "idx": 31,
+            "period_end": "2021-03-31",
+            "wald": 11.697
+          },
+          {
+            "idx": 32,
+            "period_end": "2021-06-30",
+            "wald": 8.631
+          },
+          {
+            "idx": 33,
+            "period_end": "2021-09-30",
+            "wald": 9.856
+          },
+          {
+            "idx": 34,
+            "period_end": "2021-12-31",
+            "wald": 6.826
+          },
+          {
+            "idx": 35,
+            "period_end": "2022-03-31",
+            "wald": 8.905
+          },
+          {
+            "idx": 36,
+            "period_end": "2022-06-30",
+            "wald": 9.072
+          },
+          {
+            "idx": 37,
+            "period_end": "2022-09-30",
+            "wald": 9.261
+          },
+          {
+            "idx": 38,
+            "period_end": "2022-12-31",
+            "wald": 7.646
+          },
+          {
+            "idx": 39,
+            "period_end": "2023-03-31",
+            "wald": 11.702
+          },
+          {
+            "idx": 40,
+            "period_end": "2023-06-30",
+            "wald": 10.933
+          },
+          {
+            "idx": 41,
+            "period_end": "2023-09-30",
+            "wald": 11.83
+          },
+          {
+            "idx": 42,
+            "period_end": "2023-12-31",
+            "wald": 10.101
+          },
+          {
+            "idx": 43,
+            "period_end": "2024-03-31",
+            "wald": 19.441
+          },
+          {
+            "idx": 44,
+            "period_end": "2024-06-30",
+            "wald": 18.934
+          },
+          {
+            "idx": 45,
+            "period_end": "2024-09-30",
+            "wald": 27.042
+          }
+        ],
+        "holm_bonferroni_p": 0.029
+      },
+      {
+        "series_id": "INTC",
+        "n_eff": 73,
+        "trim": 0.15,
+        "sup_wald": 24.853,
+        "break_date": "2022-07-02",
+        "andrews_cv_q2_15pct": {
+          "10%": 9.75,
+          "5%": 11.79,
+          "1%": 16.45
+        },
+        "exceeds_1pct_asymptotic": true,
+        "wild_bootstrap_p": 0.0245,
+        "n_boot": 2000,
+        "pre_break_phi": 0.9636,
+        "post_break_phi": 0.4366,
+        "wald_profile": [
+          {
+            "idx": 11,
+            "period_end": "2011-07-02",
+            "wald": 0.708
+          },
+          {
+            "idx": 12,
+            "period_end": "2011-10-01",
+            "wald": 0.629
+          },
+          {
+            "idx": 13,
+            "period_end": "2011-12-31",
+            "wald": 0.767
+          },
+          {
+            "idx": 14,
+            "period_end": "2012-03-31",
+            "wald": 0.411
+          },
+          {
+            "idx": 15,
+            "period_end": "2012-06-30",
+            "wald": 0.399
+          },
+          {
+            "idx": 16,
+            "period_end": "2012-09-29",
+            "wald": 0.364
+          },
+          {
+            "idx": 17,
+            "period_end": "2012-12-29",
+            "wald": 0.721
+          },
+          {
+            "idx": 18,
+            "period_end": "2013-03-30",
+            "wald": 1.126
+          },
+          {
+            "idx": 19,
+            "period_end": "2013-06-29",
+            "wald": 1.014
+          },
+          {
+            "idx": 20,
+            "period_end": "2013-09-28",
+            "wald": 1.192
+          },
+          {
+            "idx": 21,
+            "period_end": "2013-12-28",
+            "wald": 1.476
+          },
+          {
+            "idx": 22,
+            "period_end": "2014-03-29",
+            "wald": 1.591
+          },
+          {
+            "idx": 23,
+            "period_end": "2014-06-28",
+            "wald": 1.614
+          },
+          {
+            "idx": 24,
+            "period_end": "2014-09-27",
+            "wald": 0.848
+          },
+          {
+            "idx": 25,
+            "period_end": "2014-12-27",
+            "wald": 0.948
+          },
+          {
+            "idx": 26,
+            "period_end": "2015-03-28",
+            "wald": 1.129
+          },
+          {
+            "idx": 27,
+            "period_end": "2015-06-27",
+            "wald": 2.124
+          },
+          {
+            "idx": 28,
+            "period_end": "2015-09-26",
+            "wald": 2.049
+          },
+          {
+            "idx": 29,
+            "period_end": "2015-12-26",
+            "wald": 1.498
+          },
+          {
+            "idx": 30,
+            "period_end": "2016-04-02",
+            "wald": 1.344
+          },
+          {
+            "idx": 31,
+            "period_end": "2016-07-02",
+            "wald": 1.382
+          },
+          {
+            "idx": 32,
+            "period_end": "2016-10-01",
+            "wald": 1.895
+          },
+          {
+            "idx": 33,
+            "period_end": "2016-12-31",
+            "wald": 0.639
+          },
+          {
+            "idx": 34,
+            "period_end": "2017-04-01",
+            "wald": 0.524
+          },
+          {
+            "idx": 35,
+            "period_end": "2017-07-01",
+            "wald": 0.623
+          },
+          {
+            "idx": 36,
+            "period_end": "2017-09-30",
+            "wald": 0.763
+          },
+          {
+            "idx": 37,
+            "period_end": "2017-12-30",
+            "wald": 0.486
+          },
+          {
+            "idx": 38,
+            "period_end": "2018-03-31",
+            "wald": 0.431
+          },
+          {
+            "idx": 39,
+            "period_end": "2018-06-30",
+            "wald": 0.491
+          },
+          {
+            "idx": 40,
+            "period_end": "2018-09-29",
+            "wald": 0.657
+          },
+          {
+            "idx": 41,
+            "period_end": "2018-12-29",
+            "wald": 1.576
+          },
+          {
+            "idx": 42,
+            "period_end": "2019-03-30",
+            "wald": 0.689
+          },
+          {
+            "idx": 43,
+            "period_end": "2019-06-29",
+            "wald": 0.12
+          },
+          {
+            "idx": 44,
+            "period_end": "2019-09-28",
+            "wald": 0.13
+          },
+          {
+            "idx": 45,
+            "period_end": "2019-12-28",
+            "wald": 0.594
+          },
+          {
+            "idx": 46,
+            "period_end": "2020-03-28",
+            "wald": 1.208
+          },
+          {
+            "idx": 47,
+            "period_end": "2020-06-27",
+            "wald": 2.431
+          },
+          {
+            "idx": 48,
+            "period_end": "2020-09-26",
+            "wald": 2.094
+          },
+          {
+            "idx": 49,
+            "period_end": "2020-12-26",
+            "wald": 0.533
+          },
+          {
+            "idx": 50,
+            "period_end": "2021-03-27",
+            "wald": 1.454
+          },
+          {
+            "idx": 51,
+            "period_end": "2021-06-26",
+            "wald": 3.189
+          },
+          {
+            "idx": 52,
+            "period_end": "2021-09-25",
+            "wald": 3.053
+          },
+          {
+            "idx": 53,
+            "period_end": "2021-12-25",
+            "wald": 1.894
+          },
+          {
+            "idx": 54,
+            "period_end": "2022-04-02",
+            "wald": 5.86
+          },
+          {
+            "idx": 55,
+            "period_end": "2022-07-02",
+            "wald": 24.853
+          },
+          {
+            "idx": 56,
+            "period_end": "2022-10-01",
+            "wald": 8.23
+          },
+          {
+            "idx": 57,
+            "period_end": "2022-12-31",
+            "wald": 6.298
+          },
+          {
+            "idx": 58,
+            "period_end": "2023-04-01",
+            "wald": 4.315
+          },
+          {
+            "idx": 59,
+            "period_end": "2023-07-01",
+            "wald": 4.214
+          },
+          {
+            "idx": 60,
+            "period_end": "2023-09-30",
+            "wald": 1.856
+          },
+          {
+            "idx": 61,
+            "period_end": "2023-12-30",
+            "wald": 1.476
+          },
+          {
+            "idx": 62,
+            "period_end": "2024-03-30",
+            "wald": 1.82
+          }
+        ],
+        "holm_bonferroni_p": 0.029
+      }
+    ],
+    "mature_congested_benchmark": {
+      "series_id": "DBX",
+      "n_eff": 38,
+      "trim": 0.15,
+      "sup_wald": 50.957,
+      "break_date": "2022-03-31",
+      "andrews_cv_q2_15pct": {
+        "10%": 9.75,
+        "5%": 11.79,
+        "1%": 16.45
+      },
+      "exceeds_1pct_asymptotic": true,
+      "wild_bootstrap_p": 0.0125,
+      "n_boot": 2000,
+      "pre_break_phi": 0.9897,
+      "post_break_phi": 0.8399,
+      "wald_profile": [
+        {
+          "idx": 6,
+          "period_end": "2018-12-31",
+          "wald": 11.681
+        },
+        {
+          "idx": 7,
+          "period_end": "2019-03-31",
+          "wald": 13.712
+        },
+        {
+          "idx": 8,
+          "period_end": "2019-06-30",
+          "wald": 14.869
+        },
+        {
+          "idx": 9,
+          "period_end": "2019-09-30",
+          "wald": 22.668
+        },
+        {
+          "idx": 10,
+          "period_end": "2019-12-31",
+          "wald": 18.683
+        },
+        {
+          "idx": 11,
+          "period_end": "2020-03-31",
+          "wald": 20.138
+        },
+        {
+          "idx": 12,
+          "period_end": "2020-06-30",
+          "wald": 18.659
+        },
+        {
+          "idx": 13,
+          "period_end": "2020-09-30",
+          "wald": 23.007
+        },
+        {
+          "idx": 14,
+          "period_end": "2020-12-31",
+          "wald": 31.937
+        },
+        {
+          "idx": 15,
+          "period_end": "2021-03-31",
+          "wald": 37.11
+        },
+        {
+          "idx": 16,
+          "period_end": "2021-06-30",
+          "wald": 42.213
+        },
+        {
+          "idx": 17,
+          "period_end": "2021-09-30",
+          "wald": 38.82
+        },
+        {
+          "idx": 18,
+          "period_end": "2021-12-31",
+          "wald": 43.075
+        },
+        {
+          "idx": 19,
+          "period_end": "2022-03-31",
+          "wald": 50.957
+        },
+        {
+          "idx": 20,
+          "period_end": "2022-06-30",
+          "wald": 17.245
+        },
+        {
+          "idx": 21,
+          "period_end": "2022-09-30",
+          "wald": 19.855
+        },
+        {
+          "idx": 22,
+          "period_end": "2022-12-31",
+          "wald": 21.891
+        },
+        {
+          "idx": 23,
+          "period_end": "2023-03-31",
+          "wald": 43.461
+        },
+        {
+          "idx": 24,
+          "period_end": "2023-06-30",
+          "wald": 21.219
+        },
+        {
+          "idx": 25,
+          "period_end": "2023-09-30",
+          "wald": 28.241
+        },
+        {
+          "idx": 26,
+          "period_end": "2023-12-31",
+          "wald": 25.111
+        },
+        {
+          "idx": 27,
+          "period_end": "2024-03-31",
+          "wald": 17.541
+        },
+        {
+          "idx": 28,
+          "period_end": "2024-06-30",
+          "wald": 19.693
+        },
+        {
+          "idx": 29,
+          "period_end": "2024-09-30",
+          "wald": 17.399
+        },
+        {
+          "idx": 30,
+          "period_end": "2024-12-31",
+          "wald": 11.896
+        },
+        {
+          "idx": 31,
+          "period_end": "2025-03-31",
+          "wald": 17.123
+        },
+        {
+          "idx": 32,
+          "period_end": "2025-06-30",
+          "wald": 7.153
+        }
+      ]
+    }
+  }
+}

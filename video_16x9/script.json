@@ -1,0 +1,130 @@
+{
+  "title": "Business Gravity Field Theory: Spectral Phase Transitions, Supply-Chain Deterrence & Lean 4 Verification",
+  "scenes": [
+    {
+      "id": "01_hook",
+      "title": "The Compounding Paradox",
+      "beats": [
+        "Why do some platforms compound indefinitely while technical fortresses hit a finite ceiling?",
+        "Formally verified Business Gravity Field Theory proves standalone quality cannot build a flywheel.",
+        "Outcomes hinge on the dimensionless Gravity Number and vertical supply-chain deterrence."
+      ],
+      "clauses": [
+        ["Why do some platforms compound indefinitely while technical fortresses hit a finite ceiling?"],
+        ["Formally verified Business Gravity Field Theory proves standalone quality cannot build a flywheel."],
+        ["Outcomes hinge on the dimensionless Gravity Number and vertical supply-chain deterrence."]
+      ],
+      "has_ending_hold": false
+    },
+    {
+      "id": "02_formula_G",
+      "title": "Axiom I: The Gravity Number G & Transcritical Threshold",
+      "beats": [
+        "Our coupled Metzler system tracks ecosystem mass M and transaction flow Q.",
+        "The Gravity Number G equals kappa g_M divided by delta mu_eff.",
+        "Numerator terms kappa and g_M measure cross-customer sedimentation and mass feedback.",
+        "Denominator terms delta and mu_eff capture obsolescence decay and delivery friction.",
+        "With zero sedimentation or feedback, elite quality F_0 caps at a finite ceiling.",
+        "Only crossing G equal to one triggers a self-reinforcing transcritical phase transition."
+      ],
+      "clauses": [
+        ["Our coupled Metzler system tracks ecosystem mass M and transaction flow Q."],
+        ["The Gravity Number G equals kappa g_M divided by delta mu_eff."],
+        ["Numerator terms kappa and g_M measure cross-customer sedimentation and mass feedback."],
+        ["Denominator terms delta and mu_eff capture obsolescence decay and delivery friction."],
+        ["With zero sedimentation or feedback, elite quality F_0 caps at a finite ceiling."],
+        ["Only crossing G equal to one triggers a self-reinforcing transcritical phase transition."]
+      ],
+      "has_ending_hold": false
+    },
+    {
+      "id": "03_engines_and_deterrence",
+      "title": "Axiom II: Coase Boundary, Jevons Margin & Nash Deterrence",
+      "beats": [
+        "Sustaining retention requires asymmetric Coase friction, keeping inside cost below outside reconstruction friction.",
+        "Gross-profit Jevons growth demands faster cost cuts alongside price drops, funded by multi-layer returns.",
+        "Deterrence holds when entry barriers outweigh direct supplier profit.",
+        "Nash bargaining sets middleware share equal to one minus bypass times substitutability.",
+        "Without proprietary state lock-in keeping bypass below one, middleware margin collapses toward zero."
+      ],
+      "clauses": [
+        ["Sustaining retention requires asymmetric Coase friction, keeping inside cost below outside reconstruction friction."],
+        ["Gross-profit Jevons growth demands faster cost cuts alongside price drops, funded by multi-layer returns."],
+        ["Deterrence holds when entry barriers outweigh direct supplier profit."],
+        ["Nash bargaining sets middleware share equal to one minus bypass times substitutability."],
+        ["Without proprietary state lock-in keeping bypass below one, middleware margin collapses toward zero."]
+      ],
+      "has_ending_hold": false
+    },
+    {
+      "id": "04_cases_bytedance_ai_coding",
+      "title": "Cases 1 & 2: Multi-Layer Outbidding vs. AI Coding Squeeze",
+      "beats": [
+        "ByteDance's commerce cash flows outbid single-layer software.",
+        "AI coding wrappers face the opposite squeeze as labs ship native agents downstream.",
+        "Because code repositories stay local, switching friction nears zero, driving upstream bypass toward one.",
+        "Multi-model routing adds zero leverage, transferring subscription revenue straight to model inference."
+      ],
+      "clauses": [
+        ["ByteDance's commerce cash flows outbid single-layer software."],
+        ["AI coding wrappers face the opposite squeeze as labs ship native agents downstream."],
+        ["Because code repositories stay local, switching friction nears zero, driving upstream bypass toward one."],
+        ["Multi-model routing adds zero leverage, transferring subscription revenue straight to model inference."]
+      ],
+      "has_ending_hold": false
+    },
+    {
+      "id": "05_cases_nvidia_apple_video",
+      "title": "Cases 3 & 4: Compute Monopolies, Deterrence Flip & World Models",
+      "beats": [
+        "NVIDIA pairs shrinking compute cost per flop with software ecosystem lock-in.",
+        "Over ten years, NVIDIA compounded gross profit 32-fold across software stacks.",
+        "Apple anchors hardware deterrence on active devices, whereas open-source Android cut replication costs.",
+        "That 2009 shock flipped deterrence, letting component-rich Samsung capture global handset leadership.",
+        "In AI video and world models, stateless wrappers compress while persistent state hubs dominate."
+      ],
+      "clauses": [
+        ["NVIDIA pairs shrinking compute cost per flop with software ecosystem lock-in."],
+        ["Over ten years, NVIDIA compounded gross profit 32-fold across software stacks."],
+        ["Apple anchors hardware deterrence on active devices, whereas open-source Android cut replication costs."],
+        ["That 2009 shock flipped deterrence, letting component-rich Samsung capture global handset leadership."],
+        ["In AI video and world models, stateless wrappers compress while persistent state hubs dominate."]
+      ],
+      "has_ending_hold": false
+    },
+    {
+      "id": "06_classic_effects_unified",
+      "title": "Unification of Network, Scale & Matthew Effects",
+      "beats": [
+        "Classical strategic heuristics reduce to exact algebraic special cases of one threshold.",
+        "Network effects boost numerator kappa g_M, yet plateau whenever churn keeps G below one.",
+        "Economies of scale lower mu_eff, lifting ceilings without crossing G above one.",
+        "Relative leader share concentration requires coupled cross-rivalry to outpace own-congestion and baseline inflow."
+      ],
+      "clauses": [
+        ["Classical strategic heuristics reduce to exact algebraic special cases of one threshold."],
+        ["Network effects boost numerator kappa g_M, yet plateau whenever churn keeps G below one."],
+        ["Economies of scale lower mu_eff, lifting ceilings without crossing G above one."],
+        ["Relative leader share concentration requires coupled cross-rivalry to outpace own-congestion and baseline inflow."]
+      ],
+      "has_ending_hold": false
+    },
+    {
+      "id": "07_lean_verdict",
+      "title": "Mechanized Lean 4 Proof & 12-Firm SEC Validation",
+      "beats": [
+        "All fifty-nine Lean theorems verify axioms A0 to A7 and ceilings C1 to C5.",
+        "Parametric proofs skip Classical choice, while T5 rules out oscillatory games.",
+        "Twelve SEC filings verify Dropbox's ceiling plus Chegg and Intel breaks.",
+        "Durable moats require clearing G above one and anchoring persistent cross-customer state."
+      ],
+      "clauses": [
+        ["All fifty-nine Lean theorems verify axioms A0 to A7 and ceilings C1 to C5."],
+        ["Parametric proofs skip Classical choice, while T5 rules out oscillatory games."],
+        ["Twelve SEC filings verify Dropbox's ceiling plus Chegg and Intel breaks."],
+        ["Durable moats require clearing G above one and anchoring persistent cross-customer state."]
+      ],
+      "has_ending_hold": true
+    }
+  ]
+}
