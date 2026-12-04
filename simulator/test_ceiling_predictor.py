@@ -11,6 +11,9 @@ from ceiling_predictor import (
     StructuralScenario,
     eval_congested_poly,
     evaluate_structural_scenario,
+    evaluate_two_layer_allocation,
+    evaluate_haircut_resolvent,
+    diagnose_billings_waterfall,
     load_firm_quarterly,
     estimate_ar2_fieller_from_series,
     rolling_origin_backtest,
@@ -114,6 +117,35 @@ class TestSECEmpiricalPipeline(unittest.TestCase):
         nvda_est = estimate_ar2_fieller_from_series(nvda_y, nvda_q)
         self.assertEqual(nvda_est["ceiling_status"], "No identifiable finite ceiling")
         self.assertEqual(nvda_est["guard_reason"], "nonstationary_or_unit_root")
+
+    def test_theorem3_two_layer_witness_and_corner_focus(self) -> None:
+        # Lean 4 rational witness: g1=1, g2=0.5, s=2 -> theta1*=3/5=0.6, rho*=7/5=1.4
+        res = evaluate_two_layer_allocation(1.0, 0.5, 2.0, 2.0)
+        self.assertAlmostEqual(res["theta_1_star"], 0.6, places=6)
+        self.assertAlmostEqual(res["optimal_spectral_radius_rho_star"], 1.4, places=6)
+        self.assertEqual(res["optimal_regime"], "interior_synergy")
+
+        # Subcritical corner focus: s <= max(g1, g2)
+        res_c = evaluate_two_layer_allocation(0.70, 0.40, 0.35, 0.35)
+        self.assertEqual(res_c["optimal_regime"], "corner_focus")
+        self.assertAlmostEqual(res_c["theta_1_star"], 1.0, places=6)
+        self.assertAlmostEqual(res_c["optimal_spectral_radius_rho_star"], 0.70, places=6)
+
+        # Diversified ignition from subcritical layers: g1=0.70, g2=0.40, s=1.65 -> rho* >= 1
+        res_ig = evaluate_two_layer_allocation(0.70, 0.40, 1.65, 1.65)
+        self.assertEqual(res_ig["optimal_regime"], "diversified_ignition")
+        self.assertTrue(res_ig["ignites_supercriticality_from_subcritical_layers"])
+        self.assertGreaterEqual(res_ig["optimal_spectral_radius_rho_star"], 1.0)
+
+    def test_theorem2_haircut_resolvent_and_sec_billings_diagnostic(self) -> None:
+        hr = evaluate_haircut_resolvent(eta=0.20, theta_M=0.0, theta_Q=0.5)
+        self.assertTrue(hr["theorem2b_moat_only_ge_total_exit"])
+        self.assertTrue(hr["bistable_penetration_plausible"])
+
+        chgg = diagnose_billings_waterfall("CHGG")
+        crwd = diagnose_billings_waterfall("CRWD")
+        self.assertEqual(chgg["exit_status"], "distressed")
+        self.assertGreater(crwd["pre_2022_median_MQ_buffer"], chgg["pre_2022_median_MQ_buffer"])
 
 
 if __name__ == "__main__":

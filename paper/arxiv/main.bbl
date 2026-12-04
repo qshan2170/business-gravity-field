@@ -1,0 +1,261 @@
+\begin{thebibliography}{41}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Amir(1996)]{amir1996}
+Rabah Amir.
+\newblock Sensitivity analysis of multisector optimal economic dynamics.
+\newblock \emph{Journal of Mathematical Economics}, 25\penalty0 (1):\penalty0
+  123--141, 1996.
+
+\bibitem[Armstrong(2006)]{armstrong2006}
+Mark Armstrong.
+\newblock Competition in two-sided markets.
+\newblock \emph{The RAND Journal of Economics}, 37\penalty0 (3):\penalty0
+  668--691, 2006.
+
+\bibitem[Arthur(1989)]{arthur1989}
+W.~Brian Arthur.
+\newblock Competing technologies, increasing returns, and lock-in by historical
+  events.
+\newblock \emph{The Economic Journal}, 99\penalty0 (394):\penalty0 116--131,
+  1989.
+
+\bibitem[Barles and Imbert(2008)]{barlesimbert2008}
+Guy Barles and Cyril Imbert.
+\newblock Second-order elliptic integro-differential equations: Viscosity
+  solutions' theory revisited.
+\newblock \emph{Annales de l'Institut Henri Poincar{\'e} C, Analyse non
+  lin{\'e}aire}, 25\penalty0 (3):\penalty0 567--585, 2008.
+
+\bibitem[Barles and Souganidis(1991)]{barlessouganidis1991}
+Guy Barles and Panagiotis~E. Souganidis.
+\newblock Convergence of approximation schemes for fully nonlinear second order
+  equations.
+\newblock \emph{Asymptotic Analysis}, 4\penalty0 (3):\penalty0 271--283, 1991.
+
+\bibitem[Bass(1969)]{bass1969}
+Frank~M. Bass.
+\newblock A new product growth for model consumer durables.
+\newblock \emph{Management Science}, 15\penalty0 (5):\penalty0 215--227, 1969.
+
+\bibitem[Beggs and Klemperer(1992)]{beggsklemperer1992}
+Alan Beggs and Paul Klemperer.
+\newblock Multi-period competition with switching costs.
+\newblock \emph{Econometrica}, 60\penalty0 (3):\penalty0 651--666, 1992.
+
+\bibitem[Benjamini and Hochberg(1995)]{benjamini1995}
+Yoav Benjamini and Yosef Hochberg.
+\newblock Controlling the false discovery rate: A practical and powerful
+  approach to multiple testing.
+\newblock \emph{Journal of the Royal Statistical Society: Series B
+  (Methodological)}, 57\penalty0 (1):\penalty0 289--300, 1995.
+
+\bibitem[Cameron et~al.(2008)Cameron, Gelbach, and Miller]{cameron2008}
+A.~Colin Cameron, Jonah~B. Gelbach, and Douglas~L. Miller.
+\newblock Bootstrap-based improvements for inference with clustered errors.
+\newblock \emph{The Review of Economics and Statistics}, 90\penalty0
+  (3):\penalty0 414--427, 2008.
+
+\bibitem[Caputo(2005)]{caputo2005}
+Michael~R. Caputo.
+\newblock \emph{Foundations of Dynamic Economic Analysis: Optimal Control
+  Theory and Applications}.
+\newblock Cambridge University Press, Cambridge, 2005.
+
+\bibitem[Clark and West(2007)]{clarkwest2007}
+Todd~E. Clark and Kenneth~D. West.
+\newblock Approximately normal tests for equal predictive accuracy in nested
+  models.
+\newblock \emph{Journal of Econometrics}, 138\penalty0 (1):\penalty0 291--311,
+  2007.
+
+\bibitem[Coase(1937)]{coase1937}
+Ronald~H. Coase.
+\newblock The nature of the firm.
+\newblock \emph{Economica}, 4\penalty0 (16):\penalty0 386--405, 1937.
+
+\bibitem[de~Moura and Ullrich(2021)]{demoura2021}
+Leonardo de~Moura and Sebastian Ullrich.
+\newblock The {Lean 4} theorem prover and programming language.
+\newblock In \emph{Automated Deduction -- CADE 28}, volume 12699 of
+  \emph{Lecture Notes in Computer Science}, pages 625--635. Springer, 2021.
+
+\bibitem[Dechert and Nishimura(1983)]{dechertnishimura1983}
+W.~Davis Dechert and Kazuo Nishimura.
+\newblock A complete characterization of optimal growth paths in an aggregated
+  model with a non-concave production function.
+\newblock \emph{Journal of Economic Theory}, 31\penalty0 (2):\penalty0
+  332--354, 1983.
+
+\bibitem[Dhaene and Jochmans(2015)]{dhaene2015}
+Geert Dhaene and Koen Jochmans.
+\newblock Split-panel jackknife estimation of fixed-effect models.
+\newblock \emph{The Review of Economic Studies}, 82\penalty0 (3):\penalty0
+  991--1030, 2015.
+
+\bibitem[Farrell and Klemperer(2007)]{farrellklemperer2007}
+Joseph Farrell and Paul Klemperer.
+\newblock Coordination and lock-in: Competition with switching costs and
+  network effects.
+\newblock In Mark Armstrong and Robert Porter, editors, \emph{Handbook of
+  Industrial Organization}, volume~3, pages 1967--2072. Elsevier, 2007.
+
+\bibitem[Gelman and Stern(2006)]{gelmanstern2006}
+Andrew Gelman and Hal Stern.
+\newblock The difference between ``significant'' and ``not significant'' is not
+  itself statistically significant.
+\newblock \emph{The American Statistician}, 60\penalty0 (4):\penalty0 328--331,
+  2006.
+
+\bibitem[Grossman and Hart(1986)]{grossman1986}
+Sanford~J. Grossman and Oliver~D. Hart.
+\newblock The costs and benefits of ownership: A theory of vertical and lateral
+  integration.
+\newblock \emph{Journal of Political Economy}, 94\penalty0 (4):\penalty0
+  691--719, 1986.
+
+\bibitem[Hart and Moore(1990)]{hart1990}
+Oliver Hart and John Moore.
+\newblock Property rights and the nature of the firm.
+\newblock \emph{Journal of Political Economy}, 98\penalty0 (6):\penalty0
+  1119--1158, 1990.
+
+\bibitem[Hart and Tirole(1990)]{harttirole1990}
+Oliver Hart and Jean Tirole.
+\newblock Vertical integration and market foreclosure.
+\newblock \emph{Brookings Papers on Economic Activity: Microeconomics}, pages
+  205--286, 1990.
+
+\bibitem[Hartl(1987)]{hartl1987}
+Richard~F. Hartl.
+\newblock A simple proof of the monotonicity of the state trajectories in
+  autonomous control problems.
+\newblock \emph{Journal of Economic Theory}, 41\penalty0 (1):\penalty0
+  211--215, 1987.
+
+\bibitem[Hill(1910)]{hill1910}
+Archibald~Vivian Hill.
+\newblock The possible effects of the aggregation of the molecules of
+  haemoglobin on its dissociation curves.
+\newblock \emph{The Journal of Physiology}, 40:\penalty0 iv--vii, 1910.
+
+\bibitem[Hirsch(1985)]{hirsch1985}
+Morris~W. Hirsch.
+\newblock Systems of differential equations that are competitive or cooperative
+  {II}: Convergence almost everywhere.
+\newblock \emph{SIAM Journal on Mathematical Analysis}, 16\penalty0
+  (3):\penalty0 423--439, 1985.
+
+\bibitem[Jevons(1865)]{jevons1865}
+William~Stanley Jevons.
+\newblock \emph{The Coal Question: An Inquiry Concerning the Progress of the
+  Nation, and the Probable Exhaustion of Our Coal-Mines}.
+\newblock Macmillan, London, 1865.
+
+\bibitem[Kamke(1932)]{kamke1932}
+Erich Kamke.
+\newblock Zur theorie der systeme gew{\"o}hnlicher differentialgleichungen.
+  {II}.
+\newblock \emph{Acta Mathematica}, 58:\penalty0 57--85, 1932.
+
+\bibitem[Katz and Shapiro(1985)]{katz1985}
+Michael~L. Katz and Carl Shapiro.
+\newblock Network externalities, competition, and compatibility.
+\newblock \emph{American Economic Review}, 75\penalty0 (3):\penalty0 424--440,
+  1985.
+
+\bibitem[Ordover et~al.(1990)Ordover, Saloner, and Salop]{ordover1990}
+Janusz~A. Ordover, Garth Saloner, and Steven~C. Salop.
+\newblock Equilibrium vertical foreclosure.
+\newblock \emph{American Economic Review}, 80\penalty0 (1):\penalty0 127--142,
+  1990.
+
+\bibitem[Phillips et~al.(2015)Phillips, Shi, and Yu]{phillips2015}
+Peter C.~B. Phillips, Shuping Shi, and Jun Yu.
+\newblock Testing for multiple bubbles: Historical episodes of exuberance and
+  collapse in the {S\&P} 500.
+\newblock \emph{International Economic Review}, 56\penalty0 (4):\penalty0
+  1043--1078, 2015.
+
+\bibitem[Rambachan and Roth(2023)]{rambachan2023}
+Ashesh Rambachan and Jonathan Roth.
+\newblock A more credible approach to parallel trends.
+\newblock \emph{The Review of Economic Studies}, 90\penalty0 (5):\penalty0
+  2555--2591, 2023.
+
+\bibitem[Rey and Tirole(2007)]{rey2007}
+Patrick Rey and Jean Tirole.
+\newblock A primer on foreclosure.
+\newblock In Mark Armstrong and Robert Porter, editors, \emph{Handbook of
+  Industrial Organization}, volume~3, pages 2145--2220. Elsevier, 2007.
+
+\bibitem[Rochet and Tirole(2003)]{rochet2003}
+Jean-Charles Rochet and Jean Tirole.
+\newblock Platform competition in two-sided markets.
+\newblock \emph{Journal of the European Economic Association}, 1\penalty0
+  (4):\penalty0 990--1029, 2003.
+
+\bibitem[Sims et~al.(1990)Sims, Stock, and Watson]{simsstockwatson1990}
+Christopher~A. Sims, James~H. Stock, and Mark~W. Watson.
+\newblock Inference in linear time series models with some unit roots.
+\newblock \emph{Econometrica}, 58\penalty0 (1):\penalty0 113--144, 1990.
+
+\bibitem[Skiba(1978)]{skiba1978}
+A.~K. Skiba.
+\newblock Optimal growth with a convex-concave production function.
+\newblock \emph{Econometrica}, 46\penalty0 (3):\penalty0 527--539, 1978.
+
+\bibitem[Soner(1986)]{soner1986}
+Halil~Mete Soner.
+\newblock Optimal control with state-space constraint {I}.
+\newblock \emph{SIAM Journal on Control and Optimization}, 24\penalty0
+  (3):\penalty0 552--561, 1986.
+
+\bibitem[Sutton(1991)]{sutton1991}
+John Sutton.
+\newblock \emph{Sunk Costs and Market Structure: Price Competition,
+  Advertising, and the Evolution of Concentration}.
+\newblock MIT Press, Cambridge, MA, 1991.
+
+\bibitem[Toda and Yamamoto(1995)]{todayamamoto1995}
+Hiro~Y. Toda and Taku Yamamoto.
+\newblock Statistical inference in vector autoregressions with possibly
+  integrated processes.
+\newblock \emph{Journal of Econometrics}, 66\penalty0 (1--2):\penalty0
+  225--250, 1995.
+
+\bibitem[{U.S. Securities and Exchange Commission}(2026)]{sec_saas_panel_v5}
+{U.S. Securities and Exchange Commission}.
+\newblock {EDGAR} {XBRL} company facts api: Post-{ASC}~606 enterprise software
+  and cloud panel (82 issuers, 2018q1--2026q3).
+\newblock data.sec.gov/api/xbrl/companyfacts, 2026.
+\newblock Includes active and historically acquired or distressed filers
+  resolved via exact SEC CIKs.
+
+\bibitem[Webb(2023)]{webb2023}
+Matthew~D. Webb.
+\newblock Reworking wild bootstrap-based inference for clustered errors.
+\newblock \emph{Canadian Journal of Economics}, 56\penalty0 (3):\penalty0
+  839--858, 2023.
+
+\bibitem[Williamson(1975)]{williamson1975}
+Oliver~E. Williamson.
+\newblock \emph{Markets and Hierarchies: Analysis and Antitrust Implications}.
+\newblock Free Press, New York, 1975.
+
+\bibitem[Williamson(1985)]{williamson1985}
+Oliver~E. Williamson.
+\newblock \emph{The Economic Institutions of Capitalism}.
+\newblock Free Press, New York, 1985.
+
+\bibitem[Zhu and Liu(2018)]{zhu2018}
+Feng Zhu and Qihong Liu.
+\newblock Competing with complementors: An empirical look at amazon.com.
+\newblock \emph{Strategic Management Journal}, 39\penalty0 (10):\penalty0
+  2618--2642, 2018.
+
+\end{thebibliography}

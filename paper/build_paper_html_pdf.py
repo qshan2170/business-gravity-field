@@ -86,7 +86,10 @@ def convert_tex_to_html(tex: str, theorem_lines: dict[str, int], bib: dict[str, 
     if r"\end{frontmatter}" in body:
         body = body.split(r"\end{frontmatter}", 1)[1].strip()
     # Remove legacy classification lines right after abstract if present
-    body = re.sub(r"\\noindent\\textbf\{Keywords:\}.*?MSC2020:[^\n]*\n", "", body, flags=re.S)
+    body = re.sub(r"\\medskip\s*\n\\noindent\\textbf\{Keywords:\}.*?JEL Classification:[^\n]*\n", "", body, flags=re.S)
+    body = re.sub(r"\\(?:medskip|newpage|appendix)\b", "", body)
+    body = re.sub(r"\\footnote\{([^}]+)\}", r" (\1)", body)
+    body = body.replace(r"\\allowbreak ", "").replace(r"\allowbreak", "")
 
     # Track labels & numbers for sections, equations, figures, tables, theorem envs
     sec_num = 0
@@ -95,6 +98,7 @@ def convert_tex_to_html(tex: str, theorem_lines: dict[str, int], bib: dict[str, 
     fig_num = 0
     tab_num = 0
     env_counters = {
+        "axiom": ("Axiom", 0),
         "definition": ("Definition", 0),
         "assumption": ("Assumption", 0),
         "lemma": ("Lemma", 0),
@@ -153,7 +157,7 @@ def convert_tex_to_html(tex: str, theorem_lines: dict[str, int], bib: dict[str, 
         nonlocal cur_sec, cur_sub, cur_fig, cur_tab
         pos = 0
         pat = re.compile(
-            r"\\section\{([^}]+)\}|\\subsection\{([^}]+)\}|\\begin\{(definition|assumption|lemma|proposition|theorem|corollary|remark|figure|table|longtable)\}|\\label\{([^}]+)\}"
+            r"\\section\{([^}]+)\}|\\subsection\{([^}]+)\}|\\begin\{(axiom|definition|assumption|lemma|proposition|theorem|corollary|remark|figure|table|longtable)\}|\\label\{([^}]+)\}"
         )
         last_kind = ("sec", "1")
         for m in pat.finditer(t):
@@ -362,8 +366,9 @@ def convert_tex_to_html(tex: str, theorem_lines: dict[str, int], bib: dict[str, 
             )
 
         def repl_proof(m):
-            inner = m.group(1).strip()
-            return f'<div class="proof-box"><strong><em>Proof.</em></strong> {inline_format(inner)} <span class="qed">∎</span></div>'
+            title_opt = inline_format(m.group(1)) if m.group(1) else "Proof."
+            inner = m.group(2).strip()
+            return f'<div class="proof-box"><strong><em>{title_opt}</em></strong> {inline_format(inner)} <span class="qed">∎</span></div>'
 
         def paragraphs_html(raw: str) -> str:
             chunks = [c.strip() for c in re.split(r"\n\s*\n", raw) if c.strip()]
@@ -414,12 +419,12 @@ def convert_tex_to_html(tex: str, theorem_lines: dict[str, int], bib: dict[str, 
 
             # Replace theorem-like environments & proofs inside segment
             seg = re.sub(
-                r"\\begin\{(definition|assumption|lemma|proposition|theorem|corollary|remark)\}(?:\[([^\]]*)\])?(.*?)\\end\{\1\}",
+                r"\\begin\{(axiom|definition|assumption|lemma|proposition|theorem|corollary|remark)\}(?:\[([^\]]*)\])?(.*?)\\end\{\1\}",
                 repl_env,
                 part,
                 flags=re.S,
             )
-            seg = re.sub(r"\\begin\{proof\}(.*?)\\end\{proof\}", repl_proof, seg, flags=re.S)
+            seg = re.sub(r"\\begin\{proof\}(?:\[([^\]]*)\])?(.*?)\\end\{proof\}", repl_proof, seg, flags=re.S)
             # Paragraph splitting respecting HTML block elements
             for para in re.split(r"\n\s*\n", seg.strip()):
                 p = para.strip()
@@ -458,7 +463,7 @@ def convert_tex_to_html(tex: str, theorem_lines: dict[str, int], bib: dict[str, 
 
 def render_page(content_html: str, toc_items: list[tuple[str, str, int]], bibtex_raw: str, katex_rel: str, is_print: bool) -> str:
     toc_links = "\n".join(
-        f'<a class="toc-l{lvl}" href="#{html.escape(sid)}">{html.escape(label)}</a>'
+        f'<a class="toc-l{lvl}" href="#{html.escape(sid)}">{html.escape(html.unescape(re.sub(r"<[^>]+>", "", label)))}</a>'
         for sid, label, lvl in toc_items
     ) + '\n<a class="toc-l1" href="#sec-references">References</a>'
 
@@ -478,9 +483,10 @@ def render_page(content_html: str, toc_items: list[tuple[str, str, int]], bibtex
       --soft: #F3F5F8;
     }}
     * {{ box-sizing: border-box; }}
-    html {{ scroll-behavior: smooth; }}
+    html {{ scroll-behavior: smooth; overflow-x: clip; }}
     body {{
       margin: 0;
+      overflow-x: clip;
       background: var(--bg);
       color: var(--ink);
       font-family: "STIXGeneral", Georgia, "Times New Roman", serif;
@@ -557,10 +563,26 @@ def render_page(content_html: str, toc_items: list[tuple[str, str, int]], bibtex
     .toc-l2 {{ padding-left: 0.85rem; color: var(--muted); font-size: 0.79rem; }}
     .paper-sheet {{
       background: var(--paper);
+      min-width: 0;
+      overflow-wrap: break-word;
       padding: {"0" if is_print else "2.8rem 3.3rem"};
       border: {"none" if is_print else "1px solid var(--border)"};
       box-shadow: {"none" if is_print else "0 4px 24px rgba(19,23,32,0.05)"};
       border-radius: {"0" if is_print else "6px"};
+    }}
+    .katex-display {{
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+    }}
+    .katex {{ position: relative; }}
+    .katex .katex-mathml {{
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
     }}
     .arxiv-header {{
       border-bottom: 1.5px solid var(--ink);
@@ -740,9 +762,13 @@ def render_page(content_html: str, toc_items: list[tuple[str, str, int]], bibtex
       body {{ font-size: 10pt; }}
     }}
     @media (max-width: 960px) {{
-      .layout {{ grid-template-columns: 1fr; padding: 1rem; }}
+      .topbar {{ padding: 0.65rem 1rem; flex-wrap: wrap; gap: 0.4rem; }}
+      .topbar a {{ margin-left: 0; margin-right: 0.85rem; }}
+      .layout {{ display: block; padding: 0.75rem; max-width: 100%; overflow-x: hidden; }}
       .sidebar {{ display: none; }}
-      .paper-sheet {{ padding: 1.4rem; }}
+      .paper-sheet {{ padding: 1.15rem; max-width: 100%; overflow-x: hidden; overflow-wrap: anywhere; }}
+      .abstract-box, .thm-box, .proof-box {{ max-width: 100%; overflow-x: auto; }}
+      h1.paper-title {{ font-size: 1.45rem; }}
     }}
   </style>"""
 
@@ -757,6 +783,7 @@ def render_page(content_html: str, toc_items: list[tuple[str, str, int]], bibtex
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Business Gravity Field Theory — Formal ArXiv Preprint</title>
+  <link rel="icon" href="data:," />
   {css}
   <script src="{katex_rel}/katex.min.js"></script>
   <script src="{katex_rel}/auto-render.min.js"></script>
@@ -777,24 +804,24 @@ def render_page(content_html: str, toc_items: list[tuple[str, str, int]], bibtex
     </aside>
     <article class="paper-sheet">
       <div class="arxiv-header">
-        <div class="arxiv-tag">Elsevier elsarticle Preprint (Journal of Economic Behavior &amp; Organization Style) &middot; econ.TH / cs.GT / math.DS / cs.LO &middot; Lean 4.36.0 (59 Audited Theorems + Rat Model)</div>
-        <h1 class="paper-title">Business Gravity Field Theory: A Metzler Dynamical and Institutional Framework for Ecosystem Lock-In, Conditional Revenue Ceilings, and Formal Verification in Lean 4</h1>
+        <div class="arxiv-tag">arXiv Working Paper (JEDC / JEBO Target) &middot; econ.TH / math.OC / cs.GT / cs.LO &middot; Lean 4.36.0 (84 Audited Declarations)</div>
+        <h1 class="paper-title">Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence</h1>
         <div class="authors">Qingyuan Shan</div>
         <div class="meta-line"><strong>Maniphys Inc.</strong> &middot; <code>shanqingyuan@manifold-s.com</code> &middot; Archive: <a href="https://github.com/qshan2170/business-gravity-field" target="_blank" rel="noopener">github.com/qshan2170/business-gravity-field</a> &middot; December 2026</div>
-        <div class="meta-line">JEL: D21, D23, L14, C61, C62, C78 &middot; MSC2020: 91B38, 91A40, 34D20, 68V20</div>
+        <div class="meta-line">JEL: C61, C62, C63, D21, L12, L22, O33</div>
       </div>
       <div class="abstract-box">
         <div class="abstract-label">Abstract</div>
         <p>{abs_html}</p>
       </div>
       {rest_html}
-      <div class="bibtex-card">@article{{shan2026businessgravity,
+      <div class="bibtex-card">@article{{shan2026installedbase,
   author  = {{Qingyuan Shan}},
   institution = {{Maniphys Inc.}},
-  title   = {{Business Gravity Field Theory: A Metzler Dynamical and Institutional Framework for Ecosystem Lock-In, Conditional Revenue Ceilings, and Formal Verification in Lean 4}},
-  journal = {{Working Preprint (elsarticle / Journal of Economic Behavior \\& Organization format)}},
+  title   = {{Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence}},
+  journal = {{Working Paper (Business Gravity Field Repository)}},
   year    = {{2026}},
-  note    = {{Code, SEC EDGAR data, simulator, and Lean 4.36.0 proofs at https://github.com/qshan2170/business-gravity-field}}
+  note    = {{Code, SEC EDGAR 82-firm panel, HJB solver, and Lean 4.36.0 proofs at https://github.com/qshan2170/business-gravity-field}}
 }}</div>
     </article>
   </main>
@@ -809,7 +836,9 @@ def render_page(content_html: str, toc_items: list[tuple[str, str, int]], bibtex
           ],
           macros: {{
             "\\\\R": "\\\\mathbb{{R}}",
-            "\\\\Q": "\\\\mathbb{{Q}}"
+            "\\\\Q": "\\\\mathbb{{Q}}",
+            "\\\\E": "\\\\mathbb{{E}}",
+            "\\\\dd": "\\\\mathrm{{d}}"
           }},
           ignoredClasses: ["no-math"],
           throwOnError: false

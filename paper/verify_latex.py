@@ -23,8 +23,10 @@ def main() -> None:
     assert not re.search(r"[\u4e00-\u9fff]", tex), "Chinese characters found in main.tex"
     assert "Qingyuan Shan" in tex and "Maniphys Inc." in tex, "Missing author/affiliation in main.tex"
     assert "shanqingyuan@manifold-s.com" in tex and "hotmail" not in tex.lower(), "Email update incomplete in main.tex"
-    assert "elsarticle" in tex and "Journal of Economic Behavior" in tex, "Missing elsarticle JEBO format"
-    assert "Antigravity" in tex and "Gemini 4 Neon" in tex and "Claude Opus" in tex, "Missing Acknowledgments / AI statement in main.tex"
+    assert "\\documentclass[11pt]{article}" in tex and "\\pdfoutput=1" in tex[:200], "Missing arXiv article format / \\pdfoutput=1"
+    assert "Antigravity" in tex and "Gemini~4~Neon" in tex or "Gemini 4 Neon" in tex, "Missing Antigravity/Gemini 4 Neon acknowledgment"
+    assert "Claude Opus" in tex, "Missing Claude Opus acknowledgment"
+    assert "comoditize" not in tex.lower(), "Typo 'comoditize' found in main.tex"
     tex_no_affil = tex.replace("Maniphys Inc.", "")
     assert not re.search(r"maniphys", tex_no_affil, re.I), "Unexpected company reference outside affiliation in main.tex"
 
@@ -61,7 +63,7 @@ def main() -> None:
     missing_in_tex = [d for d in expected_decls if d not in tex_unescaped]
     assert not missing_in_tex, f"Lean theorems missing from main.tex: {missing_in_tex}"
 
-    print(f"LATEX VERIFY PASSED: {len(expected_decls)}/60 Lean decls matched, {len(bib_keys)} bib keys, {len(figs)} figures, {len(labels)} labels.")
+    print(f"LATEX VERIFY PASSED: {len(expected_decls)}/{len(expected_decls)} Lean decls matched, {len(bib_keys)} bib keys, {len(figs)} figures, {len(labels)} labels.")
 
 
 if __name__ == "__main__":

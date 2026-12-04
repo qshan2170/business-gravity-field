@@ -1,61 +1,63 @@
-# Business Gravity Field Theory
+# Business Gravity Field
 
-**A Metzler Dynamical and Institutional Framework for Ecosystem Lock-In, Conditional Revenue Ceilings, and Formal Verification in Lean 4**
+**Companion Open-Source Repository for *"Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence"***
 
 - **Author:** Qingyuan Shan (Maniphys Inc.) &middot; Correspondence: `shanqingyuan@manifold-s.com`
 - **Interactive Monograph Homepage & Video Player:** [https://qshan2170.github.io/business-gravity-field/](https://qshan2170.github.io/business-gravity-field/)
-- **Manuscript Formats (Elsevier `elsarticle` Preprint, *Journal of Economic Behavior & Organization* Style):**
-  [Download Journal PDF (26 Pages)](paper/business_gravity_field_paper.pdf) &middot;
+- **Manuscript Formats (21-Page Standard ArXiv Preprint):**
+  [Download ArXiv PDF (21 Pages)](paper/business_gravity_field_paper.pdf) &middot;
+  [ArXiv Submission Bundle (`arxiv_submission.tar.gz`)](paper/arxiv_submission.tar.gz) &middot;
   [Read Interactive HTML Paper (Live)](https://qshan2170.github.io/business-gravity-field/paper.html) &middot;
   [Local HTML Source](paper/business_gravity_field_paper.html) &middot;
   [LaTeX Source (`main.tex`)](paper/arxiv/main.tex)
-- **Standalone Formalization:** Lean `4.36.0` &middot; **59 audited domain theorems + constructive `OrderedField Rat` instantiation** (`0` `sorry`, `0` Mathlib dependencies, `0` `native_decide`, `0` `Classical.choice` across parametric proofs)
-- **Empirical Panel:** 12 audited SEC EDGAR firms + 2 continuous business segments (`690` continuous quarters, `210` annual 10-K/20-F records) + open-source **Conditional Revenue Ceiling Predictor** (`simulator/ceiling_predictor.py`)
+- **Standalone Formalization:** Lean `4.36.0` &middot; **171 declarations (`3,842` lines), 84 `#print axioms`-audited theorems** (`0` `sorry`, `0` Mathlib dependencies, `0` `Classical.choice` across all `82` parametric proofs)
+- **Empirical Panel:** **82 US-GAAP SEC EDGAR SaaS/cloud issuers (`2,317` firm-quarters, 2018Q1–2026Q3, incl. `19` acquired/distressed exits)** + **Upwind Viscosity HJB Solver** + **Open-Source Conditional Revenue Ceiling Predictor** (`simulator/ceiling_predictor.py`)
 
 ---
 
 ## 1. Visual Walkthrough & Video Explainer (16:9 English, 1080p)
 
-The standalone 16:9 academic explainer walks through the axiomatic core (**A0–A7**), the dual-layer Jevons & Coase boundary, conditional revenue ceilings (**C1–C5**), vertical deterrence & BRW middleware rent division (**T4**), the exact game-theory non-subset theorem (**T5**), four industry cases (NVIDIA CUDA, ByteDance, AI coding wrappers, smartphone open-source shock), and the 12-firm SEC EDGAR validation panel:
+The standalone 16:9 academic explainer walks through the axiomatic installed-base HJB core (**A0–A7**, **Lemma 1**), viscosity Skiba critical-mass shifts and partial-haircut cushioning (**Theorem 1**), $\Theta$-resolvent nonnegativity and Kamke linear majorants (**Theorem 2**), the exact two-layer budget spillover dichotomy vs. $n \ge 3$ cyclic oscillations (**Theorem 3**), dynamic BRW middleware rent division, and the 82-firm post-ASC 606 SEC EDGAR empirical panel:
 
 - **Direct Browser Stream (GitHub Pages):** [Watch 1080p Explainer Video &amp; Chapter Player](https://qshan2170.github.io/business-gravity-field/#explainer-video)
 - **Repository Video Assets:** [`video_16x9/business_gravity_field_explainer_16x9.mp4`](video_16x9/business_gravity_field_explainer_16x9.mp4) &middot; [English WebVTT Captions](video_16x9/business_gravity_field_explainer_16x9.vtt) &middot; [SRT Subtitles](video_16x9/business_gravity_field_explainer_16x9.srt)
 
-[![Business Gravity Field Theory 16:9 Explainer Preview](video_16x9/poster_16x9.png)](https://qshan2170.github.io/business-gravity-field/#explainer-video)
+[![Business Gravity Field 16:9 Explainer Preview](video_16x9/poster_16x9.png)](https://qshan2170.github.io/business-gravity-field/#explainer-video)
 
 ---
 
 ## 2. Core Governing Equations & Key Conclusions
 
-Here, *"business gravity field"* denotes a coupled planar Metzler positive-feedback system rather than a trade-gravity equation or physical analogy:
+Here, *"business gravity field"* denotes the open-source computational toolkit and a coupled installed-base feedback system over durable customer state $M_t \ge 0$ and pricing control $p_t \ge 0$ under S-shaped Hill demand feedback, quadratic congestion $\gamma Q^2$, and Poisson displacement shocks $(\eta, \theta)$ shrinking $M_\tau = \theta M_{\tau^-}$ ($\theta \in [0, 1)$):
 
-$$\dot{M} = \kappa Q - \delta M, \qquad \dot{Q} = F_0 + g_M M - \mu_0 Q - \gamma Q^2, \qquad G_0 \equiv \frac{\kappa g_M}{\delta \mu_0} = R_0^2$$
+$$\dot{M}_t = \kappa Q(p_t, M_t) - \delta M_t, \qquad (r+\eta)V(M) = \max_{p \ge 0} \Big\{ (p-c)Q(p, M) + V'(M)\big[\kappa Q(p, M) - \delta M\big] \Big\} + \eta V(\theta M)$$
 
-1. **Threshold Unification (`BGFModel`):** Classic strategic mechanisms occupy strict cross-sections of $G_0 = R_0^2$. Network effects operate on the numerator $\kappa g_M$ yet plateau finitely if churn leaves $G_0 < 1$. Economies of scale compress baseline dissipation $\mu_0$, raising linear revenue ceilings $Q^* = F_0 / \mu_0$ without inducing criticality when $\kappa g_M = 0$. Matthew-effect divergence holds strictly above criticality when $G_0 > 1$ and $\gamma = 0$.
-2. **Competition & Exact Epistemic Scope (`T1`–`T5`):** Under quadratic congestion ($\gamma Q^2$) and duopoly rivalry ($\beta Q_1 Q_2$), **Theorem T2** separates anti-Matthew dilution from Lotka–Volterra winner-take-most concentration ($(\beta-\gamma)x_1 x_2 > b$). **Theorem T5** (`metzler_2x2_excludes_oscillatory_linearization`) proves that every $2\times 2$ Metzler Jacobian enforces non-negative discriminant $(\operatorname{tr} J)^2 - 4\det J \ge 0$, formally establishing that **general non-cooperative game theory is not a subset** of our model—Business Gravity Field Theory instead isolates analytically solvable monotone corridors of dynamic differential-game IO and BRW bargaining.
-3. **Conditional Revenue Ceilings (`C1`–`C5`):** Every subcritical (`C1`: $Q^* = F_0 / (\mu_0(1-G_0))$) and quadratically congested (`C2`–`C4`) firm admits unique equilibrium brackets strictly monotone in $F_0, \kappa g_M, \mu_0, \delta, \gamma,$ and rival drag $\beta Q_{\mathrm{rival}}$, plus vertical profit split $b_{\mathrm{BRW}} = o_{\mathrm{mid}} + \rho(1 - o_{\mathrm{up}} - o_{\mathrm{mid}})$ (`C5`).
-4. **Dual-Layer Jevons & Coase Boundary (`Prop 4.1`–`4.2`):** Retaining customers against rival price cuts $\Delta p$ requires $\Phi_{\mathrm{in}} < \Phi_{\mathrm{out}} - \Delta p$. Simultaneously, automated unit-cost declines ($\dot{c} < 0$) decouple gross-profit expansion from price deflation, while flat costs ($\dot{c} = 0$) erode gross margin under elastic discounting.
-5. **Historical Validity & 2026–2030 Predictions (`P1`–`P4`):** Axioms **A0–A5** remain invariant across eras whenever repeated contracting deposits durable state $M(t)$ (from clearinghouses and coal steam expansion to EUV/CUDA stacks), explicitly excluding one-shot spot auctions and statutory price caps. For 2026–2030, the theory predicts wrapper compression toward $b_{\mathrm{BRW}} \to o_{\mathrm{mid}}$ (**P1**), congested single-function SaaS convergence toward stationary Fieller bands (**P2**), persistence of physical/compiler bottlenecks (**P3**), and congestion dilution across undifferentiated agent marketplaces (**P4**).
+1. **Dynamic Lerner–Jevons Penetration Pricing (`Lemma 1`):** Along any interior optimum, $\frac{p^* - (c - \kappa\psi)}{p^*} = \frac{1}{\varepsilon_D(p^*, M)}$. Under exponential demand $D(p)=e^{-\alpha p}$, negative-margin penetration pricing ($p^* < c$) holds if and only if $\kappa\psi > 1/\alpha$ (free-tier corner $p^*=0$ when $\kappa\psi \ge c + 1/\alpha$), while steady-state shadow value $\psi^* = \frac{(p^*/\varepsilon_D) Q_M}{r + \delta + \eta}$ declines strictly in hazard $\eta$.
+2. **Constrained Viscosity HJB, Skiba Bifurcation & Haircut Cushioning (`Theorem 1`):** For total exit ($\theta = 0$), Equation (HJB) reduces algebraically to effective discount rate $r + \eta$ up to salvage constant, proving $\partial M_S / \partial \eta > 0$ analytically via Dechert–Nishimura–Amir supermodularity and dynamic envelope identities. For partial retention ($\theta \in (0, 1)$), higher $\theta$ lifts $V$ globally ($\partial V / \partial \theta \ge 0$), while monotone Barles–Souganidis upwind finite differences with Richardson extrapolation ($N \in \{400, 800, 1600\}$, $p \approx 0.85\text{--}0.89$) verify strong critical-mass cushioning ($M_S^\infty = 0.7774$ at $\eta=0.20, \theta=0$ vs.\ $M_S^\infty = 0.3578$ at $\eta=0.24, \theta=0.5$) and strict $\partial M_S / \partial \eta > 0$ across all calibrated bistable sweeps.
+3. **$\Theta$-Resolvent & Kamke Linear Majorant (`Theorem 2`):** The discounted hazard-adjusted resolvent $[rI - A + \eta(I-\Theta)]^{-1}$ is entrywise nonnegative iff $G_{0,\mathrm{eff}}(\eta, \Theta) < 1$; moat-only destruction ($\theta_M=0, \theta_Q=1$) retains strictly higher $G_{0,\mathrm{eff}}$ than total exit ($\theta=0$); and the global Hill-congested bound $g(M) - \gamma Q^2 \le \frac{g_{\max}}{2 K_M} M$ enforces $V_{\mathrm{HJB}}(M_0) \le V_{\mathrm{Kamke}}(M_0)$ whenever price enters $\dot{M}_t$ strictly through $Q_t$.
+4. **Two-Layer Budget Spillover Dichotomy (`Theorem 3`):** Under all admissible diagonal and symmetric resource scalings ($D_\theta A$, $A D_\theta$, $D_\theta^{1/2} A D_\theta^{1/2}$) with $0 \le g_2 \le g_1$ and $s = \sqrt{c_{12} c_{21}}$, corner focus ($\theta_1^* = 1, \rho^* = g_1$) dominates diversification iff $s \le g_1$. For $s > g_1$, unique interior split $\theta_1^* = \frac{s-g_2}{2s-g_1-g_2}$ strictly raises $\rho^* > g_1$, and subcritical layers ($g_1, g_2 < 1$) ignite supercritical growth ($\rho^* \ge 1$) iff $(1-g_1)(1-g_2) \le (s-1)^2$. Whereas $n=2$ cooperative systems forbid complex roots, cyclic $3\times 3$ networks ($x^3-r^3$, discriminant $-3r^2 < 0$) mark the exact onset of oscillatory subdominant modes.
 
-| Figure 1 · Metzler Phase Diagram & Bifurcation | Figure 2 · Dual-Layer Jevons & Coase Wedge |
+| Figure 1 · Upwind Viscosity HJB, Skiba Cushioning & Kamke Majorant | Figure 2 · Theorem 3 Two-Layer Spillover Phase Diagram |
 | :---: | :---: |
-| ![Metzler Phase Diagram](paper/figures/fig1_phase_diagram.png) | ![Dual-Layer Jevons and Coase Wedge](paper/figures/fig2_jevons_coase_boundary.png) |
-
-| Figure 3 · BRW Bargaining Share & Deterrence Flip | Figure 5 · Conditional Ceilings & Endgame Corridor |
-| :---: | :---: |
-| ![BRW Bargaining and Deterrence Flip](paper/figures/fig3_bargaining_deterrence.png) | ![Conditional Ceilings and AI Supply-Chain Endgame](paper/figures/fig5_ai_supply_chain_endgame.png) |
+| ![Upwind HJB Solution and Kamke Majorant](paper/figures/fig1_hjb_skiba_haircut.png) | ![Two-Layer Budget Spillover Dichotomy](paper/figures/fig2_budget_spillover_dichotomy.png) |
 
 ---
 
-## 3. Empirical Validation Across 12 Audited SEC EDGAR Firms
+## 3. Empirical Validation Across 82 Post-ASC 606 SEC EDGAR Issuers
 
-Using standalone quarterly and annual GAAP disclosures retrieved verbatim from SEC EDGAR XBRL `companyfacts` and `FilingSummary.xml` exhibits (`690` continuous quarters, `210` annual observations; native USD/TWD/EUR without synthetic FX smoothing):
+Constructed directly from SEC EDGAR XBRL `companyfacts` (`2018Q1–2026Q3`, `2,317` quarterly filings across `82` US-GAAP software/cloud issuers including `19` acquired, taken-private, or distressed firms via resolved historical CIKs):
 
-![12-Firm Audited SEC EDGAR Empirical Validation](paper/figures/fig4_empirical_sec_validation.png)
+| Figure 3 · Module A: Growth/Toda–Yamamoto Panel VAR & Buffers | Figure 4 · Module B: Quarterly GenAI Event Study |
+| :---: | :---: |
+| ![Module A Panel VAR and Contract Liability Buffers](paper/figures/fig3_sec_panel_var_accounting_null.png) | ![Quarterly GenAI Event Study](paper/figures/fig4_genai_did_event_study.png) |
 
-- **Seasonal AR(2) + Newey–West HAC + Exact Fieller (1954) Identification Guards:** Every nonstationary platform and segment in our panel (**NVDA** $\hat{\phi}=1.1079$, **MSFT** $1.0515$, **AAPL\_SERVICES** $1.0144$, **AMZN** $1.0363$, **AMZN\_AWS** $1.0252$, **META** $1.0615$) triggers the automated unit-root guard rather than manufacturing spurious plateaus. Mature stationary **Dropbox (DBX)** ($\hat{\phi}=0.9694 < 1, \max|r|=0.9449$) identifies a tight finite annualized ceiling of **\$2,792.4M/yr** (exact 95% Fieller CI **[\$2,485.1M, \$3,518.5M]**, $+10.2\%$ above \$2,534.5M TTM).
-- **Exact $C(10,3)=120$ Permutation Separation (Archetype I vs. II, excl. III):** Trailing 4-year CAGR averages **21.71%** in Archetype I (`n=7`) versus **6.42%** in Archetype II (`n=3`, $+15.29\text{ pp}$, two-sided exact Mann–Whitney $p = 0.0333$); operating margin averages **39.74%** vs. **26.21%** (one-sided MW $p = 0.0583$).
-- **Holm-Corrected Andrews (1993) $\sup W$ Structural Breaks:** Detects regime persistence breaks exceeding the 1% asymptotic critical value (`16.45`) in **Chegg (CHGG)** ($\sup W = 27.04$ at `2024-09-30`, $\hat{\phi}: 0.963 \to 0.885$, $p_{\mathrm{Holm}} = 0.029$) and **Intel (INTC)** ($\sup W = 24.85$ at `2022-07-02`, $\hat{\phi}: 0.964 \to 0.437$, $p_{\mathrm{Holm}} = 0.029$).
+| Figure 5 · Module B 48-Spec Sensitivity & Exit Concentration | Figure 6 · Appendix C: Clark–West OOS & Log-Level PSY GSADF |
+| :---: | :---: |
+| ![Module B Sensitivity Curve and Attrition](paper/figures/fig5_chained_threshold_heterogeneity.png) | ![Clark-West OOS and Log-Level GSADF](paper/figures/fig6_lean4_architecture_and_oos.png) |
+
+- **Module A — Flow-to-Moat Deposition & ASC 606 Amortization Separation:** Constructing Implied Billings $B_t = Q_t + (M_t - M_{t-1})$ removes baseline contract-liability amortization. Stationary YoY-growth Half-Panel Jackknife (HPJ) VARs ($B=1,999$) recover strong flow-to-moat deposition ($\hat{\kappa} = +0.0777, p = 0.012$ in Billings, $N=1,773, 80$ firms; $+0.1805, p = 0.001$ in Revenue, $N=1,873, 82$ firms), unchanged in post-transition `2019Q1+` subsamples. In Toda–Yamamoto VAR(2) log-levels ($N=2,025, 81$ common firms), a paired firm-cluster bootstrap rejects equality of Revenue vs.\ Billings lagged moat feedback ($g_{\mathrm{TY}}^Q = +0.0997$ vs.\ $g_{\mathrm{TY}}^B = -0.0538$, $\Delta = +0.1534$, $p = 0.005$), while the Model-to-Data Bridge places average post-ASC 606 issuers in the globally stable subcritical regime ($\hat{\rho}_{\mathrm{HPJ}} = 0.861 [0.655, 0.966]$, $G_{\mathrm{eff}} = 0.0875 [0.000, 0.321]$).
+- **Module B — Nov 2022 GenAI Shock & Honest Causal Scope:** Over `2021Q1–2026Q2` (`80` issuers with pre-shock coverage; excluding post-Nov-2022 XBRL starters `NCNO`, `TEAM`), unconditional exposure is null ($\hat{\beta} = -0.0038$, Webb WCB $p = 0.764$). Conditioning on pre-2022 upfront contract-liability depth ($\mathrm{Exp} \times z_{\mathrm{LowMoat}} \times \mathrm{Post}$), exposed low-buffer tools decelerate by **$-2.81\text{ pp}$** per SD in Billings (Webb WCB $p = 0.0090$, BH $q = 0.0234$) and **$-2.42\text{ pp}$** in Revenue (WCB $p = 0.0305$, $q = 0.0234$), with `48/48` negative estimates across the specification curve (`32/48` $p<0.05$) and all three distressed exits (`CHGG`, `YEXT`, `VERI`) concentrated in the $+1$ cohort (`3/25` vs.\ `0/57`, Fisher $p = 0.0260$). Because business-model controls (`Usage/SMB/OpMargin`) attenuate Billings ($p_{\mathrm{WCB}} = 0.132$) and Rambachan–Roth worst-case bounds break down tightly ($\bar{M}^* \le 10^{-4}$), Module B is reported strictly as **suggestive conditional balance-sheet evidence**.
+- **Appendix C Diagnostics:** Drift-adjusted log-level PSY GSADF (`B=400`) yields pooled Fisher $\chi^2 = 23.84$ ($\mathrm{df}=20, p=0.2495$), consistent with aggregate log-level boundedness, while expanding-window Clark–West nested OOS tests reject constant growth in **`53.0%`** of `66` SEC V5 issuers ($T \ge 22$) at $p < 0.10$ (median $t = 1.53$).
 
 ---
 
@@ -63,34 +65,34 @@ Using standalone quarterly and annual GAAP disclosures retrieved verbatim from S
 
 | Directory | Contents | Purpose |
 | :--- | :--- | :--- |
-| [`lean/`](lean/) | [`BusinessGravityField.lean`](lean/BusinessGravityField.lean), [`verify.sh`](lean/verify.sh), [`verification_output.txt`](lean/verification_output.txt), [`theorem_lines.json`](lean/theorem_lines.json) | Standalone Lean `4.36.0` mechanization of Axioms **A0–A7**, Propositions `4.1–4.2`, Theorems `4.1` & `T1–T5`, Ceilings `C1–C5`, negative axiom independence, and constructive `Rat` witnesses (60 audited declarations total). |
-| [`paper/`](paper/) | [`arxiv/main.tex`](paper/arxiv/main.tex), [`arxiv/references.bib`](paper/arxiv/references.bib), [`data/fetch_sec_edgar.py`](paper/data/fetch_sec_edgar.py), [`empirical_validation.py`](paper/empirical_validation.py), [`build_figures.py`](paper/build_figures.py), [`verify_latex.py`](paper/verify_latex.py), [`business_gravity_field_paper.pdf`](paper/business_gravity_field_paper.pdf), [`business_gravity_field_paper.html`](paper/business_gravity_field_paper.html) | Full Elsevier `elsarticle` (*JEBO* format) manuscript, 12-firm SEC EDGAR XBRL fetcher & provenance log (`DATA_PROVENANCE.md`), econometric pipeline, vector figure generator, HTML/PDF build toolchain, and automated Lean-to-LaTeX parity checker. |
-| [`simulator/`](simulator/) | [`ceiling_predictor.py`](simulator/ceiling_predictor.py), [`test_ceiling_predictor.py`](simulator/test_ceiling_predictor.py), [`README.md`](simulator/README.md) | Open-source **Conditional Revenue Ceiling Predictor** combining exact IEEE/rational bracketed root certification (`Fraction` bisection implementing **C1–C5**) with empirical SEC EDGAR AR(2) + Fieller rolling backtests (`DBX` 15/15 quarterly origins). |
+| [`lean/`](lean/) | [`BusinessGravityField.lean`](lean/BusinessGravityField.lean), [`verify.sh`](lean/verify.sh), [`verification_output.txt`](lean/verification_output.txt), [`theorem_lines.json`](lean/theorem_lines.json) | Standalone Lean `4.36.0` core (`3,842` lines, `171` declarations, `84` `#print axioms`-audited theorems covering `BGFModel`, Propositions, Ceilings `C1–C5`, Lemma `1`, Theorem `2` resolvent/majorant, Theorem `3` spillover dichotomy + `3×3` cycles, and constructive `Rat` witnesses). |
+| [`paper/`](paper/) | [`arxiv/main.tex`](paper/arxiv/main.tex), [`arxiv/references.bib`](paper/arxiv/references.bib), [`hjb_skiba_solver.py`](paper/hjb_skiba_solver.py), [`data/fetch_sec_panel_v5.py`](paper/data/fetch_sec_panel_v5.py), [`empirical_validation_v5.py`](paper/empirical_validation_v5.py), [`build_figures.py`](paper/build_figures.py), [`verify_latex.py`](paper/verify_latex.py), [`arxiv_submission.tar.gz`](paper/arxiv_submission.tar.gz), [`business_gravity_field_paper.pdf`](paper/business_gravity_field_paper.pdf) | 21-page standard ArXiv manuscript + `anc/` verification bundle, monotone upwind Barles–Souganidis HJB solver (`hjb_skiba_results.json`), 82-firm survivorship-aware SEC EDGAR fetcher & provenance log (`DATA_PROVENANCE_V5.md`), HPJ/TY/DiD econometric pipeline, publication figure generator, and automated Lean-to-LaTeX parity checker. |
+| [`simulator/`](simulator/) | [`ceiling_predictor.py`](simulator/ceiling_predictor.py), [`test_ceiling_predictor.py`](simulator/test_ceiling_predictor.py), [`README.md`](simulator/README.md) | Open-source **Conditional Revenue Ceiling & Multi-Layer Allocator** implementing exact rational `Fraction` root certification (`C1–C5`), Theorem 2 $\Theta$-resolvent screening (`--eta`), Theorem 3 two-layer allocation (`--two-layer`), ASC 606 Billings waterfall (`--billings-firm`), and SEC AR(2) + Fieller backtests (`9/9` unit tests). |
 | [`video_16x9/`](video_16x9/) | [`business_gravity_field_explainer_16x9.mp4`](video_16x9/business_gravity_field_explainer_16x9.mp4), [`script.json`](video_16x9/script.json), [`frontend/`](video_16x9/frontend/), `*.vtt`, `*.srt`, [`poster_16x9.png`](video_16x9/poster_16x9.png) | English 1080p 30fps explainer video, synchronized subtitles, timeline metadata, and Chrome WebCodecs rendering bundle. |
-| [`docs/`](docs/) | `index.html`, `paper.html`, `business_gravity_field_paper.pdf`, `styles.css`, `assets/`, `vendor/katex/` | Deployed static GitHub Pages monograph site (`https://qshan2170.github.io/business-gravity-field/`), generated directly by [`site/build_site.py`](site/build_site.py). |
+| [`docs/`](docs/) | `index.html`, `paper.html`, `business_gravity_field_paper.pdf`, `styles.css`, `assets/`, `vendor/katex/` | Deployed static GitHub Pages monograph site ([live URL](https://qshan2170.github.io/business-gravity-field/)), generated directly by [`site/build_site.py`](site/build_site.py). |
 
 ---
 
-## 5. Reproducing Verification, Econometrics, Simulator & Paper Locally
+## 5. Reproducing Verification, HJB Solver, Econometrics, Simulator & Paper Locally
 
 ```bash
-# 1. Verify all 60 Lean 4.36.0 declarations and inspect #print axioms output (requires lean >= 4.36.0)
+# 1. Verify all 84 audited Lean 4.36.0 theorems (171 total decls) and inspect #print axioms output
 bash lean/verify.sh
 
-# 2. Run unit tests & CLI demos for the open-source Conditional Revenue Ceiling Predictor
+# 2. Run simulator unit tests & CLI diagnostics (two-layer Theorem 3, hazard resolvent, SEC backtest)
 PYTHONPATH=simulator python3 -m unittest discover -s simulator -v
-python3 simulator/ceiling_predictor.py --preset ai_wrapper
-python3 simulator/ceiling_predictor.py --firm DBX --backtest
+python3 simulator/ceiling_predictor.py --two-layer --g1 0.70 --g2 0.55 --c12 0.90 --c21 0.85
+python3 simulator/ceiling_predictor.py --preset ai_wrapper --eta 0.15 --theta-M 0.25 --theta-Q 0.50
+python3 simulator/ceiling_predictor.py --billings-firm DOCU
 
-# 3. Refresh SEC EDGAR panel (optional network fetch) & recompute econometrics + Figs 1–5
-# python3 paper/data/fetch_sec_edgar.py
-python3 paper/empirical_validation.py
+# 3. Recompute upwind HJB Skiba sweeps, SEC EDGAR econometrics, and Figs 1–6
+python3 paper/hjb_skiba_solver.py
+python3 paper/empirical_validation_v5.py
 python3 paper/build_figures.py
 
-# 4. Verify 1-to-1 Lean/LaTeX/SEC parity and rebuild HTML + 26-page JEBO PDF + static homepage
+# 4. Verify Lean-to-LaTeX parity and rebuild HTML + Tectonic PDF + static homepage
 python3 paper/verify_latex.py
 python3 paper/build_paper_html_pdf.py
-node paper/render_pdf.mjs
 python3 site/build_site.py
 ```
 
@@ -98,15 +100,15 @@ python3 site/build_site.py
 
 ## 6. Declaration of Generative AI, Acknowledgments & Citation
 
-- **Declaration of Generative AI and AI-Assisted Technologies:** During the preparation of this work, the author utilized **Antigravity** and **Gemini 4 Neon** as engineering and writing-assistance tools to automate SEC EDGAR XBRL ingestion pipelines, construct Matplotlib figure scripts, format LaTeX tables, and assist with Lean 4 tactic engineering, and utilized **Claude Opus 5.5 High** for adversarial mathematical, econometric, and citation auditing. After using these tools, the author independently reviewed, executed, and verified every Lean proof, econometric computation, historical claim, and SEC filing source, and takes full responsibility for the content of the published work.
-- **Acknowledgments:** The author gratefully acknowledges **Antigravity** and **Gemini 4 Neon** for technical assistance in Lean 4 proof mechanization, SEC data engineering, and site infrastructure, as well as **Claude Opus 5.5 High** for adversarial referee review spanning Axioms **A0–A7**, Theorem **T5**, Fieller interval guards, and Andrews structural break econometrics.
+- **Declaration of Generative AI and AI-Assisted Technologies:** During the preparation of this work, the author utilized **Antigravity** and **Gemini 4 Neon** for SEC EDGAR XBRL ingestion pipelines, numerical HJB and Matplotlib scripts, LaTeX formatting, and Lean 4 tactic engineering, and utilized **Claude Opus 5.5 High** for adversarial mathematical, econometric, and citation auditing. The author independently verified every Lean proof, numerical residual, econometric script, historical reference, and SEC filing source.
+- **Acknowledgments:** I thank **Antigravity** and **Gemini 4 Neon** for research engineering, numerical verification, and Lean 4 formalization assistance, and acknowledge adversarial theoretical and econometric review rounds conducted with **Claude Opus 5.5 High**.
 
 ```bibtex
 @article{shan2026businessgravity,
   author      = {Qingyuan Shan},
   institution = {Maniphys Inc.},
-  title       = {Business Gravity Field Theory: A Metzler Dynamical and Institutional Framework for Ecosystem Lock-In, Conditional Revenue Ceilings, and Formal Verification in Lean 4},
+  title       = {Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence},
   year        = {2026},
-  note        = {Mechanized proofs in Lean 4.36.0, audited 12-firm SEC EDGAR pipeline, and open-source ceiling predictor at https://github.com/qshan2170/business-gravity-field}
+  note        = {Mechanized 171-decl / 84-theorem Lean 4.36.0 core, upwind HJB solver, 82-firm SEC EDGAR pipeline, and open-source diagnostics at https://github.com/qshan2170/business-gravity-field}
 }
 ```

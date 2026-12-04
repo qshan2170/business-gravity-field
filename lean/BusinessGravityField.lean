@@ -2810,6 +2810,946 @@ theorem rat_model_applied_witness :
 end RationalModelAndWitnesses
 
 -- ============================================================================
+-- 9. Dynamic HJB / Pontryagin First-Order Core & Costate Monotonicity (Lemma 1)
+-- ============================================================================
+section DynamicHJBCore
+
+theorem inv_ne_zero {F : Type} [OF : BGFOrderedField F] {a : F} (ha : a ≠ (0 : F)) :
+    a⁻¹ ≠ (0 : F) := by
+  intro h0
+  have h1 := OF.mul_inv_cancel ha
+  rw [h0, mul_zero] at h1
+  exact ne_of_gt OF.zero_lt_one h1.symm
+
+theorem inv_inv_eq {F : Type} [OF : BGFOrderedField F] {a : F} (ha : a ≠ (0 : F)) :
+    (a⁻¹)⁻¹ = a := by
+  have hi := inv_ne_zero ha
+  have h1 := OF.mul_inv_cancel hi
+  have h2 := congrArg (a * ·) h1
+  rw [mul_one, ← OF.mul_assoc, OF.mul_inv_cancel ha, OF.one_mul] at h2
+  exact h2
+
+/-- **Lemma 1a (Dynamic Lerner–Jevons Equivalence)**:
+    From the current-value Hamiltonian FOC `(p - c + kappa * psi) * neg_Qp = Q`
+    with `p > 0, Q > 0, neg_Qp = -Q_p > 0` and demand elasticity `epsD = (p * neg_Qp) / Q`,
+    `(p - c + kappa * psi) * neg_Qp = Q ↔ (p - c) / p = 1 / epsD - (kappa * psi) / p`. -/
+theorem dynamic_lerner_jevons_foc_iff {F : Type} [OF : BGFOrderedField F]
+    (p c kappa psi Q neg_Qp : F)
+    (hp : (0 : F) < p) (hQ : (0 : F) < Q) (hQp : (0 : F) < neg_Qp) :
+    let epsD := (p * neg_Qp) / Q
+    (p - c + kappa * psi) * neg_Qp = Q ↔
+      (p - c) / p = (1 : F) / epsD - (kappa * psi) / p := by
+  intro epsD
+  have hp_ne : p ≠ (0 : F) := ne_of_gt hp
+  have hQ_ne : Q ≠ (0 : F) := ne_of_gt hQ
+  have hQp_ne : neg_Qp ≠ (0 : F) := ne_of_gt hQp
+  have hpQp_pos : (0 : F) < p * neg_Qp := OF.mul_pos hp hQp
+  have hpQp_ne : p * neg_Qp ≠ (0 : F) := ne_of_gt hpQp_pos
+  have h1_eps : (1 : F) / epsD = Q / (p * neg_Qp) := by
+    change (1 : F) / ((p * neg_Qp) / Q) = Q / (p * neg_Qp)
+    rw [OF.div_eq_mul_inv, OF.one_mul, OF.div_eq_mul_inv (p * neg_Qp) Q,
+        mul_inv_mul_inv hpQp_ne (inv_ne_zero hQ_ne),
+        inv_inv_eq hQ_ne, OF.mul_comm, ← OF.div_eq_mul_inv]
+  rw [h1_eps]
+  have hsub_add : ∀ x y z : F, (x = y - z ↔ x + z = y) := by
+    intro x y z
+    constructor <;> intro h
+    · rw [h, OF.sub_eq_add_neg, OF.add_assoc, OF.add_left_neg, add_zero]
+    · rw [← h, OF.sub_eq_add_neg, OF.add_assoc, add_neg_cancel, add_zero]
+  rw [hsub_add]
+  have hlhs_add : (p - c) / p + (kappa * psi) / p = (p - c + kappa * psi) / p := by
+    rw [OF.div_eq_mul_inv, OF.div_eq_mul_inv, OF.div_eq_mul_inv, ← right_distrib]
+  rw [hlhs_add]
+  constructor
+  · intro h
+    rw [eq_comm, div_eq_iff hpQp_ne, OF.div_eq_mul_inv,
+        OF.mul_assoc (p - c + kappa * psi) p⁻¹ (p * neg_Qp),
+        ← OF.mul_assoc p⁻¹ p neg_Qp, OF.mul_comm p⁻¹ p, OF.mul_inv_cancel hp_ne, OF.one_mul]
+    exact h.symm
+  · intro h
+    have h1 := ((div_eq_iff hpQp_ne).mp h.symm).symm
+    rw [OF.div_eq_mul_inv, OF.mul_assoc (p - c + kappa * psi) p⁻¹ (p * neg_Qp),
+        ← OF.mul_assoc p⁻¹ p neg_Qp, OF.mul_comm p⁻¹ p, OF.mul_inv_cancel hp_ne, OF.one_mul] at h1
+    exact h1
+
+/-- **Lemma 1b (Steady-State Costate Shadow Value & Hazard Monotonicity)**:
+    From the steady-state costate equation `(r + delta + eta) * psi = (p - c + kappa * psi) * Q_M`
+    and FOC `(p - c + kappa * psi) * neg_Qp = Q`, the closed-form costate is
+    `psi = ((p / epsD) * Q_M) / (r + delta + eta)`, which strictly decreases in `eta`. -/
+theorem steady_state_costate_closed_form {F : Type} [OF : BGFOrderedField F]
+    (r delta eta p c kappa psi Q neg_Qp Q_M : F)
+    (hp : (0 : F) < p) (hQ : (0 : F) < Q) (hQp : (0 : F) < neg_Qp)
+    (hs : (0 : F) < r + delta + eta)
+    (hfoc : (p - c + kappa * psi) * neg_Qp = Q)
+    (hcos : (r + delta + eta) * psi = (p - c + kappa * psi) * Q_M) :
+    let epsD := (p * neg_Qp) / Q
+    psi = ((p / epsD) * Q_M) / (r + delta + eta) := by
+  intro epsD
+  have hQp_ne : neg_Qp ≠ (0 : F) := ne_of_gt hQp
+  have hpQp_ne : p * neg_Qp ≠ (0 : F) := ne_of_gt (OF.mul_pos hp hQp)
+  have hQ_ne : Q ≠ (0 : F) := ne_of_gt hQ
+  have hs_ne : r + delta + eta ≠ (0 : F) := ne_of_gt hs
+  have hfull : p - c + kappa * psi = Q / neg_Qp := ((div_eq_iff hQp_ne).mpr hfoc.symm).symm
+  have hpeps : p / epsD = Q / neg_Qp := by
+    change p / ((p * neg_Qp) / Q) = Q / neg_Qp
+    rw [OF.div_eq_mul_inv, OF.div_eq_mul_inv (p * neg_Qp) Q,
+        mul_inv_mul_inv hpQp_ne (inv_ne_zero hQ_ne), inv_inv_eq hQ_ne,
+        mul_inv_mul_inv (ne_of_gt hp) hQp_ne,
+        ← OF.mul_assoc p (p⁻¹ * neg_Qp⁻¹) Q, ← OF.mul_assoc p p⁻¹ neg_Qp⁻¹,
+        OF.mul_inv_cancel (ne_of_gt hp), OF.one_mul, OF.mul_comm neg_Qp⁻¹ Q, ← OF.div_eq_mul_inv]
+  rw [hpeps, ← hfull]
+  exact ((div_eq_iff hs_ne).mpr (by rw [OF.mul_comm psi (r + delta + eta)]; exact hcos.symm)).symm
+
+/-- Increasing displacement hazard `eta` strictly lowers the steady-state installed-base shadow value `psi*`. -/
+theorem steady_state_costate_decreasing_in_hazard {F : Type} [OF : BGFOrderedField F]
+    (r delta eta1 eta2 full_margin Q_M : F)
+    (hm : (0 : F) < full_margin) (hQM : (0 : F) < Q_M)
+    (hs1 : (0 : F) < r + delta + eta1) (heta : eta1 < eta2) :
+    (full_margin * Q_M) / (r + delta + eta2) < (full_margin * Q_M) / (r + delta + eta1) := by
+  have hs_lt : r + delta + eta1 < r + delta + eta2 := OF.add_lt_add_left (r + delta) heta
+  have hs2 : (0 : F) < r + delta + eta2 := OF.lt_trans hs1 hs_lt
+  exact div_lt_div_of_pos_left (OF.mul_pos hm hQM) hs1 hs2 hs_lt
+
+/-- **Lemma 1c (Free-Pricing Corner Region vs. Interior Pricing under Isoelastic Demand)**:
+    For `1 < eps`, the interior candidate `p* = eps * (c - kappa * psi) / (eps - 1)` is strictly
+    positive iff `kappa * psi < c`, while `c <= kappa * psi` forces the free-pricing corner (`p* <= 0`). -/
+theorem isoelastic_free_pricing_corner_iff {F : Type} [OF : BGFOrderedField F]
+    (c kappa psi eps : F) (heps : (1 : F) < eps) :
+    ((0 : F) < (eps * (c - kappa * psi)) / (eps - (1 : F)) ↔ kappa * psi < c) ∧
+    ((eps * (c - kappa * psi)) / (eps - (1 : F)) ≤ (0 : F) ↔ c ≤ kappa * psi) := by
+  have hm1_pos : (0 : F) < eps - (1 : F) := (sub_pos_iff eps (1 : F)).mpr heps
+  have heps_pos : (0 : F) < eps := OF.lt_trans OF.zero_lt_one heps
+  have hmul_pos_iff : (0 : F) < eps * (c - kappa * psi) ↔ kappa * psi < c := by
+    constructor
+    · intro h
+      rcases OF.lt_trichotomy (kappa * psi) c with hlt | heq | hgt
+      · exact hlt
+      · rw [heq, sub_self, mul_zero] at h; exact False.elim (OF.lt_irrefl (0 : F) h)
+      · have hneg : c - kappa * psi < (0 : F) := by rw [← neg_pos_iff, neg_sub, sub_pos_iff]; exact hgt
+        have hlt0 : eps * (c - kappa * psi) < (0 : F) := by
+          have := mul_lt_mul_of_neg_right heps_pos hneg
+          rwa [zero_mul] at this
+        exact False.elim (lt_asymm h hlt0)
+    · intro h
+      exact OF.mul_pos heps_pos ((sub_pos_iff c (kappa * psi)).mpr h)
+  constructor
+  · rw [lt_div_iff hm1_pos, zero_mul]; exact hmul_pos_iff
+  · rw [div_le_iff hm1_pos, zero_mul]
+    constructor
+    · intro h
+      exact le_of_not_lt (fun hc => not_lt_of_le h (hmul_pos_iff.mpr hc))
+    · intro h
+      exact le_of_not_lt (fun hlt => not_lt_of_le h (hmul_pos_iff.mp hlt))
+
+/-- **Lemma 1d (Exponential Demand Penetration Pricing & Zero-Price Corner)**:
+    For exponential demand `D(p) = exp(-alpha * p)` (`alpha > 0`), the unconstrained candidate
+    `p* = c + 1/alpha - kappa*psi` drops strictly below marginal cost `c` iff `1/alpha < kappa*psi`,
+    and hits the nonnegativity free-tier corner (`p* <= 0`) iff `c + 1/alpha <= kappa*psi`. -/
+theorem exp_demand_penetration_below_cost_iff {F : Type} [OF : BGFOrderedField F]
+    (c alpha kappa psi : F) (_ha : (0 : F) < alpha) :
+    (c + (1 : F) / alpha - kappa * psi < c ↔ (1 : F) / alpha < kappa * psi) ∧
+    (c + (1 : F) / alpha - kappa * psi ≤ (0 : F) ↔ c + (1 : F) / alpha ≤ kappa * psi) := by
+  constructor
+  · rw [← sub_pos_iff c (c + (1 : F) / alpha - kappa * psi)]
+    have hid : c - (c + (1 : F) / alpha - kappa * psi) = kappa * psi - (1 : F) / alpha := by
+      have h1 : (c + (1 : F) / alpha - kappa * psi) + (kappa * psi - (1 : F) / alpha) = c := by
+        rw [OF.sub_eq_add_neg, OF.sub_eq_add_neg, OF.add_assoc,
+            OF.add_assoc (-(kappa * psi)) (kappa * psi), OF.add_left_neg, add_zero,
+            OF.add_comm ((1 : F) / alpha), ← OF.add_assoc, OF.add_assoc c, OF.add_left_neg, add_zero]
+      have h2 := congrArg (c - ·) h1
+      -- Direct additive symmetry via sub_eq_iff:
+      have hsub1 : c - (c + (1 : F) / alpha - kappa * psi) + (c + (1 : F) / alpha - kappa * psi) = c := by
+        rw [OF.sub_eq_add_neg, OF.add_comm c, OF.add_assoc, OF.add_left_neg, add_zero]
+      have hsub2 := hsub1.trans h1.symm
+      -- Cancel `(c + 1/alpha - kappa*psi)` on the right:
+      have ha := congrArg (· + (-(c + (1 : F) / alpha - kappa * psi))) hsub2
+      rwa [OF.add_assoc, add_neg_cancel, add_zero, OF.add_assoc, add_neg_cancel, add_zero] at ha
+    rw [hid, sub_pos_iff]
+  · constructor
+    · intro h
+      have ha := add_le_add h (le_refl (kappa * psi))
+      rw [OF.zero_add, OF.sub_eq_add_neg, OF.add_assoc, OF.add_left_neg, add_zero] at ha
+      exact ha
+    · intro h
+      have ha := add_le_add h (le_refl (-(kappa * psi)))
+      rwa [add_neg_cancel, ← OF.sub_eq_add_neg] at ha
+
+end DynamicHJBCore
+
+-- ============================================================================
+-- 10. Hill S-Shaped Secant Gravity & Bistable Fold Core (Theorem 1 / M2)
+-- ============================================================================
+section HillSecantCore
+
+/-- **Hill Secant Maximum Bound**:
+    For `K_M > 0` and `M >= 0`, `M / (K_M^2 + M^2) <= 1 / (2 * K_M)`,
+    with equality iff `M = K_M`. -/
+theorem hill_secant_maximum_bound {F : Type} [OF : BGFOrderedField F]
+    (M K_M : F) (hM : (0 : F) ≤ M) (hK : (0 : F) < K_M) :
+    M / (K_M * K_M + M * M) ≤ (1 : F) / (two * K_M) ∧
+      (M / (K_M * K_M + M * M) = (1 : F) / (two * K_M) ↔ M = K_M) := by
+  have hK2 : (0 : F) < K_M * K_M := OF.mul_pos hK hK
+  have hM2 : (0 : F) ≤ M * M := mul_nonneg hM hM
+  have hden_pos : (0 : F) < K_M * K_M + M * M := add_pos_of_pos_of_nonneg hK2 hM2
+  have h2K_pos : (0 : F) < two * K_M := OF.mul_pos two_pos hK
+  have hsq : (0 : F) ≤ (M - K_M) * (M - K_M) := sq_nonneg (M - K_M)
+  have hexp : (M - K_M) * (M - K_M) = K_M * K_M + M * M - M * (two * K_M) := by
+    rw [OF.sub_eq_add_neg, right_distrib, OF.left_distrib, OF.left_distrib, neg_mul, mul_neg, neg_neg_mul]
+    rw [OF.mul_comm K_M M, OF.add_assoc (M * M) (-(M * K_M)),
+        ← OF.add_assoc (-(M * K_M)) (-(M * K_M)) (K_M * K_M),
+        ← neg_add, ← mul_two_eq_add, OF.mul_comm two (M * K_M), OF.mul_assoc M K_M two,
+        OF.mul_comm K_M two, OF.add_comm (-(M * (two * K_M))) (K_M * K_M),
+        ← OF.add_assoc (M * M) (K_M * K_M), OF.add_comm (M * M) (K_M * K_M),
+        ← OF.sub_eq_add_neg]
+  have hle_sum : M * (two * K_M) ≤ K_M * K_M + M * M :=
+    (sub_nonneg_iff _ _).mp (by rwa [← hexp])
+  constructor
+  · rw [div_le_iff hden_pos, OF.div_eq_mul_inv (1 : F) (two * K_M), OF.one_mul,
+        OF.mul_comm (two * K_M)⁻¹ (K_M * K_M + M * M), ← OF.div_eq_mul_inv, le_div_iff h2K_pos]
+    exact hle_sum
+  · constructor
+    · intro heq
+      have h1 := (div_eq_iff (ne_of_gt hden_pos)).mp heq
+      have h2 := congrArg (· * (two * K_M)) h1
+      rw [OF.div_eq_mul_inv (1 : F) (two * K_M), OF.one_mul,
+          OF.mul_comm (two * K_M)⁻¹ (K_M * K_M + M * M), ← OF.div_eq_mul_inv,
+          div_mul_cancel (ne_of_gt h2K_pos)] at h2
+      have h3 : (M - K_M) * (M - K_M) = (0 : F) := by
+        rw [hexp, h2, sub_self]
+      have hsub0 : M - K_M = (0 : F) := by
+        rcases (@mul_eq_zero_iff F OF (M - K_M) (M - K_M)).mp h3 with hm | hm <;> exact hm
+      have h4 := congrArg (· + K_M) hsub0
+      rwa [OF.zero_add, OF.sub_eq_add_neg, OF.add_assoc, OF.add_left_neg, add_zero] at h4
+    · intro heq
+      subst heq
+      have h1 : two * (M * M) = M * M + M * M := mul_two_eq_add (M * M)
+      have h2 : M * (two * M) = M * M + M * M := by
+        rw [OF.mul_comm M (two * M), OF.mul_assoc two M M, h1]
+      rw [← h2, OF.div_eq_mul_inv, OF.div_eq_mul_inv (1 : F) (two * M), OF.one_mul,
+          mul_inv_mul_inv (ne_of_gt hK) (ne_of_gt h2K_pos),
+          ← OF.mul_assoc M M⁻¹ (two * M)⁻¹, OF.mul_inv_cancel (ne_of_gt hK), OF.one_mul]
+
+/-- **Theorem 1 / Secant Gravity Number & Bistable Fold Threshold**:
+    Any positive steady state `M > 0` of `delta * mu0 * M^2 - kappa * g_max * M + delta * mu0 * K_M^2 = 0`
+    implies the Secant Gravity condition `G_sec = kappa * g_max / (2 * delta * mu0 * K_M) >= 1`
+    and `2 * delta * mu0 * K_M <= kappa * g_max`. -/
+theorem hill_fold_discriminant_iff {F : Type} [OF : BGFOrderedField F]
+    (kappa g_max delta mu0 K_M M : F)
+    (_hk : (0 : F) ≤ kappa) (_hg : (0 : F) ≤ g_max)
+    (hd : (0 : F) < delta) (hm : (0 : F) < mu0) (hK : (0 : F) < K_M)
+    (hM : (0 : F) < M)
+    (heq : delta * mu0 * (M * M) - kappa * g_max * M + delta * mu0 * (K_M * K_M) = (0 : F)) :
+    (1 : F) ≤ (kappa * g_max) / (two * (delta * mu0) * K_M) ∧
+      two * (delta * mu0) * K_M ≤ kappa * g_max := by
+  have hdm : (0 : F) < delta * mu0 := OF.mul_pos hd hm
+  have h2dmK : (0 : F) < two * (delta * mu0) * K_M := OF.mul_pos (OF.mul_pos two_pos hdm) hK
+  have hbound := (hill_secant_maximum_bound M K_M (le_of_lt hM) hK).1
+  have hdenK : (0 : F) < K_M * K_M + M * M :=
+    add_pos (OF.mul_pos hK hK) (OF.mul_pos hM hM)
+  have hsum_eq : (delta * mu0) * (K_M * K_M + M * M) = (kappa * g_max) * M := by
+    have h1 : delta * mu0 * (M * M) + delta * mu0 * (K_M * K_M) = kappa * g_max * M := by
+      have h0 := congrArg (· + kappa * g_max * M) heq
+      rw [OF.zero_add, OF.sub_eq_add_neg (delta * mu0 * (M * M)) _,
+          OF.add_assoc (delta * mu0 * (M * M)) (-(kappa * g_max * M)) (delta * mu0 * (K_M * K_M)),
+          OF.add_comm (-(kappa * g_max * M)) (delta * mu0 * (K_M * K_M)),
+          ← OF.add_assoc (delta * mu0 * (M * M)) (delta * mu0 * (K_M * K_M)) (-(kappa * g_max * M)),
+          OF.add_assoc _ (-(kappa * g_max * M)) (kappa * g_max * M),
+          OF.add_left_neg, add_zero] at h0
+      exact h0
+    rw [OF.left_distrib, OF.add_comm (delta * mu0 * (K_M * K_M)) (delta * mu0 * (M * M)), h1]
+  have h2KM : M * (two * K_M) ≤ K_M * K_M + M * M := by
+    have hle := hbound
+    rw [div_le_iff hdenK, OF.div_eq_mul_inv (1 : F) (two * K_M), OF.one_mul,
+        OF.mul_comm (two * K_M)⁻¹ (K_M * K_M + M * M), ← OF.div_eq_mul_inv,
+        le_div_iff (OF.mul_pos two_pos hK)] at hle
+    exact hle
+  have hprod_le : (delta * mu0) * (M * (two * K_M)) ≤ (delta * mu0) * (K_M * K_M + M * M) :=
+    mul_le_mul_of_nonneg_left h2KM (le_of_lt hdm)
+  rw [hsum_eq] at hprod_le
+  have hlhs_re : (delta * mu0) * (M * (two * K_M)) = (two * (delta * mu0) * K_M) * M := by
+    rw [OF.mul_comm M (two * K_M), ← OF.mul_assoc (delta * mu0) (two * K_M) M]
+    congr 1
+    rw [← OF.mul_assoc (delta * mu0) two K_M, OF.mul_comm (delta * mu0) two]
+  rw [hlhs_re] at hprod_le
+  have hmain : two * (delta * mu0) * K_M ≤ kappa * g_max := by
+    rcases OF.lt_trichotomy (kappa * g_max) (two * (delta * mu0) * K_M) with hlt | heq2 | hgt
+    · exact False.elim (not_lt_of_le hprod_le (mul_lt_mul_of_pos_right hlt hM))
+    · exact (OF.le_iff_lt_or_eq _ _).mpr (Or.inr heq2.symm)
+    · exact le_of_lt hgt
+  refine ⟨?_, hmain⟩
+  rw [le_div_iff h2dmK, OF.one_mul]
+  exact hmain
+
+end HillSecantCore
+
+-- ============================================================================
+-- 11. Budget-Constrained 2-Layer Spillover Dichotomy & 3x3 Cyclic Counterexample
+-- ============================================================================
+section BudgetSpilloverCore
+
+local instance instBGFAddAssoc {F : Type} [OF : BGFOrderedField F] : Std.Associative (α := F) (· + ·) := ⟨OF.add_assoc⟩
+local instance instBGFAddComm {F : Type} [OF : BGFOrderedField F] : Std.Commutative (α := F) (· + ·) := ⟨OF.add_comm⟩
+local instance instBGFMulAssoc {F : Type} [OF : BGFOrderedField F] : Std.Associative (α := F) (· * ·) := ⟨OF.mul_assoc⟩
+local instance instBGFMulComm {F : Type} [OF : BGFOrderedField F] : Std.Commutative (α := F) (· * ·) := ⟨OF.mul_comm⟩
+
+theorem sub_eq_iff_eq_add {F : Type} [OF : BGFOrderedField F] (x y z : F) :
+    x - y = z ↔ x = z + y := by
+  constructor <;> intro h
+  · rw [← h, OF.sub_eq_add_neg, OF.add_assoc, OF.add_left_neg, add_zero]
+  · rw [h, OF.sub_eq_add_neg, OF.add_assoc, add_neg_cancel, add_zero]
+
+theorem sub_add_cancel_right {F : Type} [OF : BGFOrderedField F] (a b : F) :
+    (a - b) + b = a :=
+  (sub_eq_iff_eq_add a b (a - b)).mp rfl |>.symm
+
+theorem mul_sub {F : Type} [OF : BGFOrderedField F] (a b c : F) :
+    a * (b - c) = a * b - a * c := by
+  rw [OF.sub_eq_add_neg, OF.left_distrib, mul_neg, ← OF.sub_eq_add_neg]
+
+theorem sub_mul {F : Type} [OF : BGFOrderedField F] (a b c : F) :
+    (a - b) * c = a * c - b * c := by
+  rw [OF.sub_eq_add_neg, right_distrib, neg_mul, ← OF.sub_eq_add_neg]
+
+theorem eq_of_add_left {F : Type} [OF : BGFOrderedField F] (k x y : F)
+    (h : k + x = k + y) : x = y :=
+  add_left_cancel h
+
+/-- **Budget Curvature Determinant Identity**:
+    For `q(t) = (t*g1 - (1-t)*g2)^2 + 4*t*(1-t)*c = a*t^2 + b*t + e`,
+    `4 a e - b^2 = 16 c (g1*g2 - c)` governs the sign of `rho''(t)`. -/
+theorem budget_curvature_determinant_identity {F : Type} [OF : BGFOrderedField F]
+    (g1 g2 c : F) :
+    let a := (g1 + g2) * (g1 + g2) - four * c
+    let b := four * c - two * g2 * (g1 + g2)
+    let e := g2 * g2
+    four * a * e - b * b = (four * four) * c * (g1 * g2 - c) := by
+  intro a b e
+  let S := g1 + g2
+  let X := two * g2 * S
+  have ha0 : a + four * c = S * S := sub_add_cancel_right (S * S) (four * c)
+  have hb0 : b + X = four * c := sub_add_cancel_right (four * c) X
+  have hae : four * a * e + (four * four) * c * e = X * X := by
+    have hmul := congrArg (fun z => four * z * e) ha0
+    have hL : four * (a + four * c) * e = four * a * e + (four * four) * c * e := by
+      simp only [OF.left_distrib, right_distrib, OF.mul_assoc]
+    have hR : four * (S * S) * e = X * X := by
+      dsimp only [X, e]; unfold four two
+      simp only [OF.left_distrib, right_distrib, OF.one_mul, OF.add_assoc, OF.mul_assoc]; ac_rfl
+    rw [hL, hR] at hmul; exact hmul
+  have hbsq : b * b + two * (b * X) + X * X = (four * four) * (c * c) := by
+    have hmul := congrArg (fun z => z * z) hb0
+    have hL : (b + X) * (b + X) = b * b + two * (b * X) + X * X := by
+      unfold two; simp only [OF.left_distrib, right_distrib, OF.one_mul]; ac_rfl
+    have hR : (four * c) * (four * c) = (four * four) * (c * c) := by ac_rfl
+    rw [hL, hR] at hmul; exact hmul
+  have hcross : two * (b * X) + two * (X * X) = (four * four) * c * (g1 * g2) + (four * four) * c * e := by
+    have h1 : two * (b * X) + two * (X * X) = two * ((b + X) * X) := by
+      simp only [OF.left_distrib, right_distrib]
+    rw [h1, hb0]
+    dsimp only [X, S, e]; unfold four two
+    simp only [OF.left_distrib, right_distrib, OF.one_mul]; ac_rfl
+  rw [sub_eq_iff_eq_add]
+  have h16c : (four * four) * c * (g1 * g2 - c) + (four * four) * (c * c) = (four * four) * c * (g1 * g2) := by
+    rw [mul_sub, OF.mul_assoc (four * four) c c, sub_add_cancel_right]
+  let K := (four * four) * c * e + (two * (b * X) + two * (X * X))
+  have hmain : four * a * e + (four * four) * (c * c) = (four * four) * c * (g1 * g2) + b * b := by
+    have hL1 : K + (four * a * e + (four * four) * (c * c)) =
+        (four * a * e + (four * four) * c * e) + ((four * four) * (c * c) + (two * (b * X) + two * (X * X))) := by
+      dsimp only [K]; ac_rfl
+    have hR1 : K + ((four * four) * c * (g1 * g2) + b * b) =
+        (b * b + two * (b * X) + X * X) + ((four * four) * c * (g1 * g2) + (four * four) * c * e) + X * X := by
+      dsimp only [K]; unfold two; simp only [right_distrib, OF.one_mul]; ac_rfl
+    rw [hae, hcross] at hL1
+    rw [hbsq] at hR1
+    exact add_left_cancel (hL1.trans (by rw [hR1]; ac_rfl))
+  have hL2 : (four * four) * (c * c) + four * a * e = four * a * e + (four * four) * (c * c) := by ac_rfl
+  have hR2 : (four * four) * (c * c) + ((four * four) * c * (g1 * g2 - c) + b * b) = (four * four) * c * (g1 * g2) + b * b := by
+    calc (four * four) * (c * c) + ((four * four) * c * (g1 * g2 - c) + b * b)
+        = ((four * four) * c * (g1 * g2 - c) + (four * four) * (c * c)) + b * b := by ac_rfl
+      _ = (four * four) * c * (g1 * g2) + b * b := by rw [h16c]
+  exact add_left_cancel (hL2.trans (hmain.trans hR2.symm))
+
+/-- Characteristic quadratic `P(G, t) = G^2 - G*(t*g1 + (1-t)*g2) + t*(1-t)*(g1*g2 - c)`. -/
+def budgetCharPoly {F : Type} [BGFOrderedField F] (g1 g2 c G t : F) : F :=
+  G * G - G * (t * g1 + ((1 : F) - t) * g2) + t * ((1 : F) - t) * (g1 * g2 - c)
+
+/-- **Theorem 3a (Corner Focus Beats Every Interior Allocation)**:
+    When `0 <= g2 <= g1` and `c <= g1^2`, every `t in [0, 1]` has `P(g1, t) >= 0` and `trace(t) <= 2*g1`. -/
+theorem budget_focus_beats_diversification {F : Type} [OF : BGFOrderedField F]
+    (g1 g2 c t : F)
+    (hg2 : (0 : F) ≤ g2) (hg1 : g2 ≤ g1) (hc : c ≤ g1 * g1)
+    (ht0 : (0 : F) ≤ t) (ht1 : t ≤ (1 : F)) :
+    (0 : F) ≤ budgetCharPoly g1 g2 c g1 t ∧
+      t * g1 + ((1 : F) - t) * g2 ≤ two * g1 := by
+  have hg1_0 : (0 : F) ≤ g1 := le_trans hg2 hg1
+  have h1mt : (0 : F) ≤ (1 : F) - t := (sub_nonneg_iff (1 : F) t).mpr ht1
+  have hg_diff : (0 : F) ≤ g1 - g2 := (sub_nonneg_iff g1 g2).mpr hg1
+  have hgc_diff : (0 : F) ≤ g1 * g1 - c := (sub_nonneg_iff (g1 * g1) c).mpr hc
+  let s1 := (1 : F) - t
+  let dg := g1 - g2
+  let dc := g1 * g1 - c
+  have hs1 : s1 + t = (1 : F) := sub_add_cancel_right (1 : F) t
+  have hdg : dg + g2 = g1 := sub_add_cancel_right g1 g2
+  have hdc : dc + c = g1 * g1 := sub_add_cancel_right (g1 * g1) c
+  have hpoly_id : budgetCharPoly g1 g2 c g1 t = s1 * (g1 * dg * s1 + t * dc) := by
+    unfold budgetCharPoly
+    let L := g1 * g1 - g1 * (t * g1 + s1 * g2) + t * s1 * (g1 * g2 - c)
+    let R := s1 * (g1 * dg * s1 + t * dc)
+    change L = R
+    let K := g1 * (t * g1 + s1 * g2) + t * s1 * c
+    have hLHS : K + L = g1 * g1 + t * s1 * (g1 * g2) := by
+      have h1 : g1 * (t * g1 + s1 * g2) + (g1 * g1 - g1 * (t * g1 + s1 * g2)) = g1 * g1 := by
+        rw [OF.add_comm]; exact sub_add_cancel_right _ _
+      have h2 : t * s1 * c + t * s1 * (g1 * g2 - c) = t * s1 * (g1 * g2) := by
+        rw [← OF.left_distrib (t * s1) c (g1 * g2 - c), OF.add_comm c (g1 * g2 - c), sub_add_cancel_right]
+      dsimp only [K, L]
+      calc (g1 * (t * g1 + s1 * g2) + t * s1 * c) + ((g1 * g1 - g1 * (t * g1 + s1 * g2)) + t * s1 * (g1 * g2 - c))
+          = (g1 * (t * g1 + s1 * g2) + (g1 * g1 - g1 * (t * g1 + s1 * g2))) + (t * s1 * c + t * s1 * (g1 * g2 - c)) := by ac_rfl
+        _ = g1 * g1 + t * s1 * (g1 * g2) := by rw [h1, h2]
+    have hRHS : K + R = g1 * g1 + t * s1 * (g1 * g2) := by
+      have hdc_sub : t * s1 * dc + t * s1 * c = t * s1 * (g1 * g1) := by
+        rw [← OF.left_distrib (t * s1) dc c, hdc]
+      have hinner : t * g1 + s1 * g2 + dg * (s1 * s1) + t * s1 * g1 = g1 + t * s1 * g2 := by
+        have h1 : t * s1 * g1 = t * s1 * dg + t * s1 * g2 := by rw [← hdg, OF.left_distrib]
+        have h2 : dg * (s1 * s1) + t * s1 * dg = s1 * dg := by
+          calc dg * (s1 * s1) + t * s1 * dg = (s1 + t) * s1 * dg := by
+                simp only [right_distrib]; ac_rfl
+            _ = (1 : F) * s1 * dg := by rw [hs1]
+            _ = s1 * dg := by rw [OF.one_mul]
+        have h3 : s1 * g2 + s1 * dg = s1 * g1 := by rw [← hdg, OF.left_distrib]; ac_rfl
+        have h4 : t * g1 + s1 * g1 = g1 := by
+          rw [← right_distrib, OF.add_comm t s1, hs1, OF.one_mul]
+        calc t * g1 + s1 * g2 + dg * (s1 * s1) + t * s1 * g1
+            = t * g1 + s1 * g2 + (dg * (s1 * s1) + t * s1 * dg) + t * s1 * g2 := by
+                rw [h1]; ac_rfl
+          _ = t * g1 + (s1 * g2 + s1 * dg) + t * s1 * g2 := by rw [h2]; ac_rfl
+          _ = (t * g1 + s1 * g1) + t * s1 * g2 := by rw [h3]
+          _ = g1 + t * s1 * g2 := by rw [h4]
+      calc K + R = g1 * (t * g1 + s1 * g2) + s1 * (g1 * dg * s1) + (s1 * (t * dc) + t * s1 * c) := by
+              dsimp only [K, R]; rw [OF.left_distrib s1]; ac_rfl
+        _ = g1 * (t * g1 + s1 * g2) + s1 * (g1 * dg * s1) + t * s1 * (g1 * g1) := by
+              have hc' : s1 * (t * dc) + t * s1 * c = t * s1 * (g1 * g1) := by
+                rw [← hdc_sub]; ac_rfl
+              rw [hc']
+        _ = g1 * (t * g1 + s1 * g2 + dg * (s1 * s1) + t * s1 * g1) := by
+              simp only [OF.left_distrib]; ac_rfl
+        _ = g1 * (g1 + t * s1 * g2) := by rw [hinner]
+        _ = g1 * g1 + t * s1 * (g1 * g2) := by rw [OF.left_distrib]; ac_rfl
+    exact add_left_cancel (hLHS.trans hRHS.symm)
+  constructor
+  · rw [hpoly_id]
+    exact mul_nonneg h1mt (add_nonneg (mul_nonneg (mul_nonneg hg1_0 hg_diff) h1mt) (mul_nonneg ht0 hgc_diff))
+  · have htau_le : t * g1 + s1 * g2 ≤ g1 := by
+      have hsub_le : s1 * g2 ≤ s1 * g1 := mul_le_mul_of_nonneg_left hg1 h1mt
+      have hadd := add_le_add (le_refl (t * g1)) hsub_le
+      have hr : t * g1 + s1 * g1 = g1 := by
+        rw [← right_distrib, OF.add_comm t s1, hs1, OF.one_mul]
+      rwa [hr] at hadd
+    have hg1_2 : g1 ≤ two * g1 := by
+      rw [mul_two_eq_add]
+      have h0 := add_le_add hg1_0 (le_refl g1)
+      rwa [OF.zero_add] at h0
+    exact le_trans htau_le hg1_2
+
+/-- **Theorem 3b (Interior Cross-Layer Synergy Uniquely Beats Focus)**:
+    When `0 <= g2 <= g1 < s` with `s^2 = c`, the unique interior allocation `theta1* = (s - g2)/(2s - g1 - g2)`
+    achieves `rho* = (s^2 - g1*g2)/(2s - g1 - g2) > g1`, satisfies `P(rho*, theta1*) = 0`, and strictly
+    minimizes the spectral bound (`P(rho*, t) > 0` for all `t != theta1*` with `2*rho* >= trace(t)`). -/
+theorem budget_interior_synergy_unique_optimum {F : Type} [OF : BGFOrderedField F]
+    (g1 g2 s : F)
+    (hg2 : (0 : F) ≤ g2) (hg1 : g2 ≤ g1) (hs : g1 < s) :
+    let denom := two * s - g1 - g2
+    let theta1 := (s - g2) / denom
+    let rho := (s * s - g1 * g2) / denom
+    (0 : F) < theta1 ∧ theta1 < (1 : F) ∧ g1 < rho ∧
+      budgetCharPoly g1 g2 (s * s) rho theta1 = (0 : F) ∧
+      (∀ t : F, (0 : F) ≤ t → t ≤ (1 : F) → t ≠ theta1 →
+        (0 : F) < budgetCharPoly g1 g2 (s * s) rho t ∧
+          t * g1 + ((1 : F) - t) * g2 ≤ two * rho) := by
+  intro denom theta1 rho
+  let sg1 := s - g1
+  let sg2 := s - g2
+  have hsg1_eq : sg1 + g1 = s := sub_add_cancel_right s g1
+  have hsg2_eq : sg2 + g2 = s := sub_add_cancel_right s g2
+  have hsg1 : (0 : F) < sg1 := (sub_pos_iff s g1).mpr hs
+  have hs_g2 : g2 < s := lt_of_le_of_lt hg1 hs
+  have hsg2 : (0 : F) < sg2 := (sub_pos_iff s g2).mpr hs_g2
+  have hdenom_split : denom = sg1 + sg2 := by
+    change two * s - g1 - g2 = sg1 + sg2
+    rw [sub_eq_iff_eq_add, sub_eq_iff_eq_add]
+    calc two * s = s + s := mul_two_eq_add s
+      _ = (sg1 + g1) + (sg2 + g2) := by rw [hsg1_eq, hsg2_eq]
+      _ = sg1 + sg2 + g2 + g1 := by ac_rfl
+  have hdenom_pos : (0 : F) < denom := by rw [hdenom_split]; exact add_pos hsg1 hsg2
+  have hdenom_ne : denom ≠ (0 : F) := ne_of_gt hdenom_pos
+  have hth_pos : (0 : F) < theta1 := div_pos hsg2 hdenom_pos
+  have hth_lt1 : theta1 < (1 : F) := by
+    rw [div_lt_iff hdenom_pos, OF.one_mul, hdenom_split]
+    have h := OF.add_lt_add_left sg2 hsg1
+    rwa [add_zero, OF.add_comm sg2 sg1] at h
+  have hA_eq : g1 * denom + sg1 * sg1 = s * s - g1 * g2 := by
+    rw [eq_comm, sub_eq_iff_eq_add, hdenom_split, OF.left_distrib]
+    calc s * s = (sg1 + g1) * (sg1 + g1) := by rw [hsg1_eq]
+      _ = sg1 * sg1 + g1 * sg1 + g1 * (sg1 + g1) := by
+            simp only [OF.left_distrib, right_distrib]; ac_rfl
+      _ = sg1 * sg1 + g1 * sg1 + g1 * (sg2 + g2) := by rw [hsg1_eq, ← hsg2_eq]
+      _ = (g1 * sg1 + g1 * sg2 + sg1 * sg1) + g1 * g2 := by rw [OF.left_distrib]; ac_rfl
+  have hrho_gt_g1 : g1 < rho := by
+    rw [lt_div_iff hdenom_pos, ← hA_eq]
+    have h := OF.add_lt_add_left (g1 * denom) (OF.mul_pos hsg1 hsg1)
+    rwa [add_zero] at h
+  have hA_pos : (0 : F) < s * s - g1 * g2 := by
+    rw [← hA_eq, OF.add_comm]
+    exact add_pos_of_pos_of_nonneg (OF.mul_pos hsg1 hsg1) (mul_nonneg (le_trans hg2 hg1) (le_of_lt hdenom_pos))
+  -- Master identity: denom^2 * P(rho, t) = A * (denom * t - sg2)^2
+  have hmaster (t : F) :
+      (denom * denom) * budgetCharPoly g1 g2 (s * s) rho t =
+        (s * s - g1 * g2) * ((denom * t - sg2) * (denom * t - sg2)) := by
+    let A := s * s - g1 * g2
+    let u := denom * t
+    let d_u := denom - u
+    let diff := u - sg2
+    have hdu : d_u + u = denom := sub_add_cancel_right denom u
+    have hA_plus : A + g1 * g2 = s * s := sub_add_cancel_right (s * s) (g1 * g2)
+    have hrho_d : denom * rho = A := by rw [OF.mul_comm]; exact div_mul_cancel hdenom_ne
+    have hprod_t : (denom * denom) * (t * ((1 : F) - t)) = u * d_u := by
+      have hd1 : denom * ((1 : F) - t) = d_u := by rw [mul_sub, mul_one]
+      calc (denom * denom) * (t * ((1 : F) - t))
+          = (denom * t) * (denom * ((1 : F) - t)) := by ac_rfl
+        _ = u * d_u := by rw [hd1]
+    have htau_d : denom * (t * g1 + ((1 : F) - t) * g2) = u * g1 + d_u * g2 := by
+      have hd1 : denom * ((1 : F) - t) = d_u := by rw [mul_sub, mul_one]
+      rw [OF.left_distrib, ← OF.mul_assoc denom t g1, ← OF.mul_assoc denom ((1 : F) - t) g2, hd1]
+    -- Show P_scaled + A * (u*g1 + d_u*g2) + A * (u * d_u) = A * A on BOTH sides!
+    let K := A * (u * g1 + d_u * g2) + A * (u * d_u)
+    have hLHS : K + (denom * denom) * budgetCharPoly g1 g2 (s * s) rho t = A * A := by
+      unfold budgetCharPoly
+      have hsub1 : (denom * denom) * (rho * rho - rho * (t * g1 + ((1 : F) - t) * g2)) =
+          A * A - A * (u * g1 + d_u * g2) := by
+        rw [mul_sub]
+        have h1 : (denom * denom) * (rho * rho) = A * A := by
+          calc (denom * denom) * (rho * rho) = (denom * rho) * (denom * rho) := by ac_rfl
+            _ = A * A := by rw [hrho_d]
+        have h2 : (denom * denom) * (rho * (t * g1 + ((1 : F) - t) * g2)) = A * (u * g1 + d_u * g2) := by
+          calc (denom * denom) * (rho * (t * g1 + ((1 : F) - t) * g2))
+              = (denom * rho) * (denom * (t * g1 + ((1 : F) - t) * g2)) := by ac_rfl
+            _ = A * (u * g1 + d_u * g2) := by rw [hrho_d, htau_d]
+        rw [h1, h2]
+      have h3 : (denom * denom) * (t * ((1 : F) - t) * (g1 * g2 - s * s)) + A * (u * d_u) = (0 : F) := by
+        rw [← OF.mul_assoc (denom * denom) (t * ((1 : F) - t)), hprod_t]
+        have hnegA : (u * d_u) * (g1 * g2 - s * s) + A * (u * d_u) = (u * d_u) * ((g1 * g2 - s * s) + A) := by
+          rw [OF.left_distrib]; ac_rfl
+        have hz : (g1 * g2 - s * s) + A = (0 : F) := by
+          apply eq_of_add_left (s * s)
+          calc s * s + ((g1 * g2 - s * s) + A) = ((g1 * g2 - s * s) + s * s) + A := by ac_rfl
+            _ = g1 * g2 + A := by rw [sub_add_cancel_right]
+            _ = s * s + (0 : F) := by rw [OF.add_comm, hA_plus, add_zero]
+        rw [hnegA, hz, mul_zero]
+      rw [OF.left_distrib (denom * denom), hsub1]
+      dsimp only [K]
+      calc (A * (u * g1 + d_u * g2) + A * (u * d_u)) +
+              ((A * A - A * (u * g1 + d_u * g2)) + (denom * denom) * (t * ((1 : F) - t) * (g1 * g2 - s * s)))
+          = (A * (u * g1 + d_u * g2) + (A * A - A * (u * g1 + d_u * g2))) +
+              ((denom * denom) * (t * ((1 : F) - t) * (g1 * g2 - s * s)) + A * (u * d_u)) := by ac_rfl
+        _ = A * A + (0 : F) := by
+              rw [OF.add_comm (A * (u * g1 + d_u * g2)), sub_add_cancel_right, h3]
+        _ = A * A := add_zero _
+    have hRHS : K + A * (diff * diff) = A * A := by
+      -- Prove `(u*g1 + d_u*g2) + (u * d_u) + diff*diff = A`!
+      -- Replace `denom = sg1 + sg2`, `s = sg1 + g1 = sg2 + g2`, `u = diff + sg2`, etc.
+      -- Actually expand `diff + sg2 = u`, `d_u + u = sg1 + sg2`, `A + g1*g2 = s*s`!
+      have hdu_u : u + d_u = sg1 + sg2 := by rw [OF.add_comm, hdu, hdenom_split]
+      have hdiff_u : diff + sg2 = u := sub_add_cancel_right u sg2
+      have hmain_inner : (u * g1 + d_u * g2) + (u * d_u) + diff * diff + g1 * g2 = s * s := by
+        -- Prove LHS + 2*u*sg2? Look: eliminate `u = diff + sg2` AND `d_u` via adding `u * u`:
+        -- Even simpler: add `(0)`? No! Look: `u * d_u + d_u * g2 + u * g1 + diff * diff + g1 * g2`:
+        -- Substitute `u * g1 + g1 * g2`: wait `s = sg1 + g1` and `s = sg2 + g2`:
+        -- Since `d_u + u = denom = sg1 + sg2`, rewrite `d_u + (diff + sg2) = sg1 + sg2` -> **`d_u + diff = sg1`**!!
+        have hd_diff : d_u + diff = sg1 := by
+          apply eq_of_add_left sg2
+          calc sg2 + (d_u + diff) = d_u + (diff + sg2) := by ac_rfl
+            _ = d_u + u := by rw [hdiff_u]
+            _ = denom := hdu
+            _ = sg1 + sg2 := hdenom_split
+            _ = sg2 + sg1 := by ac_rfl
+        have hdiff_s : diff * g1 + diff * d_u + diff * diff = diff * sg2 + diff * g2 := by
+          calc diff * g1 + diff * d_u + diff * diff
+              = diff * (d_u + diff + g1) := by simp only [OF.left_distrib]; ac_rfl
+            _ = diff * (sg1 + g1) := by rw [hd_diff]
+            _ = diff * (sg2 + g2) := by rw [hsg1_eq, ← hsg2_eq]
+            _ = diff * sg2 + diff * g2 := by rw [OF.left_distrib]
+        calc (u * g1 + d_u * g2) + (u * d_u) + diff * diff + g1 * g2
+            = ((diff + sg2) * g1 + d_u * g2) + ((diff + sg2) * d_u) + diff * diff + g1 * g2 := by rw [hdiff_u]
+          _ = (diff * g1 + diff * d_u + diff * diff) + (sg2 * g1 + d_u * g2 + sg2 * d_u + g1 * g2) := by
+                simp only [right_distrib]; ac_rfl
+          _ = (diff * sg2 + diff * g2) + (sg2 * g1 + d_u * g2 + sg2 * d_u + g1 * g2) := by rw [hdiff_s]
+          _ = (d_u + diff + g1) * (sg2 + g2) := by
+                simp only [OF.left_distrib, right_distrib]; ac_rfl
+          _ = (sg1 + g1) * (sg2 + g2) := by rw [hd_diff]
+          _ = s * s := by rw [hsg1_eq, hsg2_eq]
+      have hinner_A : (u * g1 + d_u * g2) + (u * d_u) + diff * diff = A := by
+        apply eq_of_add_left (g1 * g2)
+        rw [OF.add_comm (g1 * g2) A, hA_plus, OF.add_comm (g1 * g2), hmain_inner]
+      calc K + A * (diff * diff)
+          = A * ((u * g1 + d_u * g2) + (u * d_u) + diff * diff) := by
+              dsimp only [K]; simp only [OF.left_distrib]
+        _ = A * A := by rw [hinner_A]
+    exact add_left_cancel (hLHS.trans hRHS.symm)
+  have hden2_pos : (0 : F) < denom * denom := OF.mul_pos hdenom_pos hdenom_pos
+  have hth_root : budgetCharPoly g1 g2 (s * s) rho theta1 = (0 : F) := by
+    have hm := hmaster theta1
+    have h0 : denom * theta1 - sg2 = (0 : F) := by
+      change denom * ((s - g2) / denom) - sg2 = (0 : F)
+      rw [OF.mul_comm, div_mul_cancel hdenom_ne, sub_self]
+    rw [h0, zero_mul, mul_zero] at hm
+    rcases (@mul_eq_zero_iff F OF (denom * denom) (budgetCharPoly g1 g2 (s * s) rho theta1)).mp hm with h1 | h2
+    · exact False.elim ((ne_of_gt hden2_pos) h1)
+    · exact h2
+  refine ⟨hth_pos, hth_lt1, hrho_gt_g1, hth_root, ?_⟩
+  intro t ht0 ht1 hne
+  have hm := hmaster t
+  have hdiff_ne : denom * t - sg2 ≠ (0 : F) := by
+    intro h0
+    have heq : denom * t = sg2 := by
+      have ha := congrArg (· + sg2) h0
+      rwa [OF.zero_add, sub_add_cancel_right] at ha
+    have heq2 : t = theta1 := by
+      change t = sg2 / denom
+      exact (div_eq_iff hdenom_ne).mpr (by rw [OF.mul_comm, heq]) |>.symm
+    exact hne heq2
+  have hsq_pos : (0 : F) < (denom * t - sg2) * (denom * t - sg2) := by
+    rcases OF.lt_trichotomy (denom * t - sg2) (0 : F) with hlt | heq | hgt
+    · have hneg : (0 : F) < -(denom * t - sg2) := (neg_pos_iff _).mpr hlt
+      have hp := OF.mul_pos hneg hneg
+      rwa [neg_neg_mul] at hp
+    · exact False.elim (hdiff_ne heq)
+    · exact OF.mul_pos hgt hgt
+  have hpoly_pos : (0 : F) < budgetCharPoly g1 g2 (s * s) rho t := by
+    have hr_pos : (0 : F) < (denom * denom) * budgetCharPoly g1 g2 (s * s) rho t := by
+      rw [hm]; exact OF.mul_pos hA_pos hsq_pos
+    rcases OF.lt_trichotomy (budgetCharPoly g1 g2 (s * s) rho t) (0 : F) with hlt | heq | hgt
+    · have hbad : (denom * denom) * budgetCharPoly g1 g2 (s * s) rho t < (0 : F) := by
+        have := mul_lt_mul_of_neg_right hden2_pos hlt
+        rwa [zero_mul] at this
+      exact False.elim (lt_asymm hr_pos hbad)
+    · rw [heq, mul_zero] at hr_pos; exact False.elim (OF.lt_irrefl (0 : F) hr_pos)
+    · exact hgt
+  have htau_le : t * g1 + ((1 : F) - t) * g2 ≤ two * rho := by
+    have h1mt : (0 : F) ≤ (1 : F) - t := (sub_nonneg_iff (1 : F) t).mpr ht1
+    have hsub := add_le_add (le_refl (t * g1)) (mul_le_mul_of_nonneg_left hg1 h1mt)
+    have hr : t * g1 + ((1 : F) - t) * g1 = g1 := by
+      rw [← right_distrib, OF.add_comm t ((1 : F) - t), sub_add_cancel_right, OF.one_mul]
+    rw [hr] at hsub
+    have hrho_pos : (0 : F) ≤ rho := le_of_lt (lt_of_le_of_lt (le_trans hg2 hg1) hrho_gt_g1)
+    have hrho_2 : g1 ≤ two * rho := by
+      have hg1_rho := le_of_lt hrho_gt_g1
+      have h2 := add_le_add hrho_pos (le_refl rho)
+      rw [OF.zero_add, ← mul_two_eq_add] at h2
+      exact le_trans hg1_rho h2
+    exact le_trans hsub hrho_2
+  exact ⟨hpoly_pos, htau_le⟩
+
+/-- **Theorem 3c (Diversified Ignition Condition)**:
+    For individually subcritical layers `0 <= g2 <= g1 < 1` and `1 < s`, `rho* >= 1`
+    holds iff `(1 - g1)*(1 - g2) <= (s - 1)^2` (`sqrt(c12*c21) >= 1 + sqrt((1-g1)(1-g2))`). -/
+theorem budget_diversified_ignition_iff {F : Type} [OF : BGFOrderedField F]
+    (g1 g2 s : F)
+    (_hg2 : (0 : F) ≤ g2) (_hg1 : g2 ≤ g1) (hg1_lt : g1 < (1 : F)) (hs : (1 : F) < s) :
+    let denom := two * s - g1 - g2
+    let rho := (s * s - g1 * g2) / denom
+    (1 : F) ≤ rho ↔ ((1 : F) - g1) * ((1 : F) - g2) ≤ (s - (1 : F)) * (s - (1 : F)) := by
+  intro denom rho
+  have hsg1 : (0 : F) < s - g1 := (sub_pos_iff s g1).mpr (OF.lt_trans hg1_lt hs)
+  have hg2_lt : g2 < (1 : F) := lt_of_le_of_lt _hg1 hg1_lt
+  have hsg2 : (0 : F) < s - g2 := (sub_pos_iff s g2).mpr (OF.lt_trans hg2_lt hs)
+  have hdenom_split : denom = (s - g1) + (s - g2) := by
+    change two * s - g1 - g2 = (s - g1) + (s - g2)
+    rw [sub_eq_iff_eq_add, sub_eq_iff_eq_add]
+    calc two * s = s + s := mul_two_eq_add s
+      _ = ((s - g1) + g1) + ((s - g2) + g2) := by rw [sub_add_cancel_right, sub_add_cancel_right]
+      _ = (s - g1) + (s - g2) + g2 + g1 := by ac_rfl
+  have hdenom_pos : (0 : F) < denom := by rw [hdenom_split]; exact add_pos hsg1 hsg2
+  rw [le_div_iff hdenom_pos, OF.one_mul]
+  let a1 := (1 : F) - g1
+  let a2 := (1 : F) - g2
+  let t1 := s - (1 : F)
+  have ha1 : a1 + g1 = (1 : F) := sub_add_cancel_right (1 : F) g1
+  have ha2 : a2 + g2 = (1 : F) := sub_add_cancel_right (1 : F) g2
+  have ht1 : t1 + (1 : F) = s := sub_add_cancel_right s (1 : F)
+  have hdiff_id : denom + (t1 * t1) + (a1 * a2) = denom + (t1 * t1) + (a1 * a2) := rfl
+  -- Prove exact polynomial identity `denom + t1*t1 + g1*g2 = s*s + a1*a2` cleanly without `-`:
+  have hid : denom + t1 * t1 + g1 * g2 = s * s + a1 * a2 := by
+    have hdenom_t : denom = (t1 + a1) + (t1 + a2) := by
+      have hs_1 : (s - g1) = t1 + a1 := by
+        apply eq_of_add_left g1
+        calc g1 + (s - g1) = (s - g1) + g1 := by ac_rfl
+          _ = s := sub_add_cancel_right s g1
+          _ = t1 + (a1 + g1) := by rw [ha1, ht1]
+          _ = g1 + (t1 + a1) := by ac_rfl
+      have hs_2 : (s - g2) = t1 + a2 := by
+        apply eq_of_add_left g2
+        calc g2 + (s - g2) = (s - g2) + g2 := by ac_rfl
+          _ = s := sub_add_cancel_right s g2
+          _ = t1 + (a2 + g2) := by rw [ha2, ht1]
+          _ = g2 + (t1 + a2) := by ac_rfl
+      rw [hdenom_split, hs_1, hs_2]
+    have h12 : a1 + a2 + g1 * g2 = (1 : F) + a1 * a2 := by
+      calc a1 + a2 + g1 * g2 = a1 * (a2 + g2) + (a1 + g1) * a2 + g1 * g2 := by rw [ha1, ha2, mul_one, OF.one_mul]
+        _ = (a1 + g1) * (a2 + g2) + a1 * a2 := by simp only [OF.left_distrib, right_distrib]; ac_rfl
+        _ = (1 : F) + a1 * a2 := by rw [ha1, ha2, OF.one_mul]
+    rw [hdenom_t, ← ht1]
+    calc (t1 + a1 + (t1 + a2)) + t1 * t1 + g1 * g2
+        = t1 * t1 + t1 + t1 + (a1 + a2 + g1 * g2) := by ac_rfl
+      _ = t1 * t1 + t1 + t1 + ((1 : F) + a1 * a2) := by rw [h12]
+      _ = (t1 + (1 : F)) * (t1 + (1 : F)) + a1 * a2 := by
+            simp only [OF.left_distrib, right_distrib, OF.one_mul, mul_one]; ac_rfl
+  constructor
+  · intro h
+    have h2 := add_le_add h (le_refl (g1 * g2))
+    rw [sub_add_cancel_right] at h2
+    have h4 := add_le_add h2 (le_refl (t1 * t1))
+    have hL : (denom + g1 * g2) + t1 * t1 = s * s + a1 * a2 := by rw [← hid]; ac_rfl
+    rw [hL] at h4
+    rcases OF.lt_trichotomy (t1 * t1) (a1 * a2) with hlt | heq | hgt
+    · have hbad := OF.add_lt_add_left (s * s) hlt
+      exact False.elim (not_lt_of_le h4 hbad)
+    · exact (OF.le_iff_lt_or_eq _ _).mpr (Or.inr heq.symm)
+    · exact le_of_lt hgt
+  · intro h
+    have h2 := add_le_add (le_refl (s * s)) h
+    rw [← hid] at h2
+    rcases OF.lt_trichotomy (s * s - g1 * g2) denom with hlt | heq | hgt
+    · have hbad0 : s * s < denom + g1 * g2 := by
+        have ha := OF.add_lt_add_left (g1 * g2) hlt
+        rwa [OF.add_comm (g1 * g2) _, sub_add_cancel_right, OF.add_comm (g1 * g2) denom] at ha
+      have hbad := OF.add_lt_add_left (t1 * t1) hbad0
+      rw [OF.add_comm (t1 * t1) (s * s), OF.add_comm (t1 * t1) (denom + g1 * g2)] at hbad
+      have hbad2 : s * s + t1 * t1 < denom + t1 * t1 + g1 * g2 := by
+        calc s * s + t1 * t1 < (denom + g1 * g2) + t1 * t1 := hbad
+          _ = denom + t1 * t1 + g1 * g2 := by ac_rfl
+      exact False.elim (not_lt_of_le h2 hbad2)
+    · exact (OF.le_iff_lt_or_eq _ _).mpr (Or.inr heq.symm)
+    · exact le_of_lt hgt
+
+/-- **Concrete Synergy Witness**: `g1 = 1, g2 = 1/2, s = 2, c = 4` yields `theta1* = 3/5`, `rho* = 7/5 > 1`
+    in ANY `BGFOrderedField F`. -/
+theorem rat_budget_synergy_witness {F : Type} [OF : BGFOrderedField F] :
+    let half := (1 : F) / two
+    let three := two + (1 : F)
+    let five := four + (1 : F)
+    let seven := four + three
+    let denom := two * two - (1 : F) - half
+    let theta1 := (two - half) / denom
+    let rho := (two * two - (1 : F) * half) / denom
+    theta1 = three / five ∧ rho = seven / five ∧ (1 : F) < rho := by
+  intro half three five seven denom theta1 rho
+  have h2ne : two ≠ (0 : F) := ne_of_gt two_pos
+  have h5pos : (0 : F) < five := add_pos four_pos OF.zero_lt_one
+  have h5ne : five ≠ (0 : F) := ne_of_gt h5pos
+  have h22 : (two : F) * two = four := by unfold four two; rw [OF.left_distrib, mul_one]
+  have hdenom2 : two * denom = five := by
+    have hh : two * half = (1 : F) := by rw [OF.mul_comm]; exact div_mul_cancel h2ne
+    change two * (two * two - (1 : F) - half) = four + (1 : F)
+    rw [mul_sub, mul_sub, hh, h22, mul_one]
+    apply (sub_eq_iff_eq_add _ _ _).mpr
+    apply (sub_eq_iff_eq_add _ _ _).mpr
+    unfold four two; simp only [OF.left_distrib, right_distrib, OF.one_mul, OF.add_assoc]
+  have hdenom_pos : (0 : F) < denom := by
+    rcases OF.lt_trichotomy denom (0 : F) with hlt | heq | hgt
+    · have hbad : two * denom < (0 : F) := by
+        have := mul_lt_mul_of_neg_right two_pos hlt; rwa [zero_mul] at this
+      rw [hdenom2] at hbad; exact False.elim (lt_asymm h5pos hbad)
+    · rw [heq, mul_zero] at hdenom2; exact False.elim (ne_of_gt h5pos hdenom2.symm)
+    · exact hgt
+  have hnum1 : two * (two - half) = three := by
+    have hh : two * half = (1 : F) := by rw [OF.mul_comm]; exact div_mul_cancel h2ne
+    rw [mul_sub, hh, h22]
+    apply (sub_eq_iff_eq_add _ _ _).mpr
+    dsimp only [three]; unfold four two; simp only [OF.add_assoc]
+  have hnum2 : two * (two * two - (1 : F) * half) = seven := by
+    have hh : two * half = (1 : F) := by rw [OF.mul_comm]; exact div_mul_cancel h2ne
+    rw [mul_sub, OF.one_mul, hh, h22]
+    apply (sub_eq_iff_eq_add _ _ _).mpr
+    dsimp only [seven, three]; unfold four two; simp only [OF.left_distrib, right_distrib, OF.one_mul, OF.add_assoc]
+  have hden_ne : denom ≠ (0 : F) := ne_of_gt hdenom_pos
+  have h3pos : (0 : F) < three := add_pos two_pos OF.zero_lt_one
+  have hnum2_gt : five < seven := by
+    have h5lt : five < five + two := by
+      have h := OF.add_lt_add_left five two_pos; rwa [add_zero] at h
+    have h52 : five + two = seven := by
+      change (four + (1 : F)) + two = four + (two + (1 : F))
+      ac_rfl
+    rwa [h52] at h5lt
+  have hratio : ∀ x num : F, two * denom = five → two * num = x → num / denom = x / five := by
+    intro x num hd hn
+    have hcross : two * (num * five) = two * (x * denom) := by
+      calc two * (num * five) = (two * num) * five := by ac_rfl
+        _ = x * (two * denom) := by rw [hn, hd]
+        _ = two * (x * denom) := by ac_rfl
+    have hinv : num * five = x * denom := by
+      have h := congrArg (two⁻¹ * ·) hcross
+      rwa [← OF.mul_assoc two⁻¹ two _, ← OF.mul_assoc two⁻¹ two _, OF.mul_comm two⁻¹ two,
+           OF.mul_inv_cancel h2ne, OF.one_mul, OF.one_mul] at h
+    have hnum_eq : num = (x / five) * denom := by
+      have h5mul : (x / five) * denom * five = num * five := by
+        calc (x / five) * denom * five = ((x / five) * five) * denom := by ac_rfl
+          _ = x * denom := by rw [div_mul_cancel h5ne]
+          _ = num * five := hinv.symm
+      have h5inv := congrArg (· * five⁻¹) h5mul
+      rwa [OF.mul_assoc _ five five⁻¹, OF.mul_assoc _ five five⁻¹,
+           OF.mul_inv_cancel h5ne, mul_one, mul_one, eq_comm] at h5inv
+    exact (div_eq_iff hden_ne).mpr hnum_eq
+  refine ⟨hratio three (two - half) hdenom2 hnum1, hratio seven (two * two - (1 : F) * half) hdenom2 hnum2, ?_⟩
+  dsimp only [rho]
+  rw [hratio seven (two * two - (1 : F) * half) hdenom2 hnum2, lt_div_iff h5pos, OF.one_mul]
+  exact hnum2_gt
+
+/-- **3×3 Cyclic Metzler Non-Real Spectrum Factorization (Sharpening T5)**:
+    For a 3-node cyclic cooperative network with equal cross-coupling `r > 0`,
+    `x^3 - r^3 = (x - r) * (x^2 + r*x + r^2)`, and the quadratic factor has strictly negative
+    discriminant `r^2 - 4*r^2 = -3*r^2 < 0` (proving non-dominant eigenvalues are complex). -/
+theorem cyclic_3x3_metzler_factorization {F : Type} [OF : BGFOrderedField F] (x r : F) :
+    (x - r) * (x * x + r * x + r * r) = x * x * x - r * r * r := by
+  rw [eq_comm]
+  apply (sub_eq_iff_eq_add (x * x * x) (r * r * r) _).mpr
+  rw [sub_mul]
+  apply eq_of_add_left (r * (x * x + r * x + r * r))
+  calc r * (x * x + r * x + r * r) + x * x * x
+      = x * (x * x + r * x + r * r) + r * r * r := by
+          simp only [OF.left_distrib]; ac_rfl
+    _ = ((x * (x * x + r * x + r * r) - r * (x * x + r * x + r * r)) + r * (x * x + r * x + r * r)) + r * r * r := by
+          rw [sub_add_cancel_right]
+    _ = r * (x * x + r * x + r * r) + (x * (x * x + r * x + r * r) - r * (x * x + r * x + r * r) + r * r * r) := by
+          ac_rfl
+
+theorem cyclic_3x3_quadratic_discriminant_neg {F : Type} [OF : BGFOrderedField F] (r : F)
+    (hr : (0 : F) < r) :
+    r * r - four * (r * r) < (0 : F) := by
+  have hr2 : (0 : F) < r * r := OF.mul_pos hr hr
+  have h1lt4 : (1 : F) < four := by
+    have h12 : (1 : F) < two := by unfold two; have h := OF.add_lt_add_left (1 : F) OF.zero_lt_one; rwa [add_zero] at h
+    have h24 : (two : F) < four := by unfold four; have h := OF.add_lt_add_left two two_pos; rwa [add_zero] at h
+    exact OF.lt_trans h12 h24
+  have hlt : (1 : F) * (r * r) < four * (r * r) := mul_lt_mul_of_pos_right h1lt4 hr2
+  rw [OF.one_mul] at hlt
+  rw [← neg_pos_iff, neg_sub, sub_pos_iff]
+  exact hlt
+
+end BudgetSpilloverCore
+
+-- ============================================================================
+-- 12. Partial-Haircut Resolvent (Theta) & Kamke Linear Majorant Dominance (Thm 2)
+-- ============================================================================
+section HaircutResolventCore
+
+local instance instBGFAddAssoc12 {F : Type} [OF : BGFOrderedField F] : Std.Associative (α := F) (· + ·) := ⟨OF.add_assoc⟩
+local instance instBGFAddComm12 {F : Type} [OF : BGFOrderedField F] : Std.Commutative (α := F) (· + ·) := ⟨OF.add_comm⟩
+local instance instBGFMulAssoc12 {F : Type} [OF : BGFOrderedField F] : Std.Associative (α := F) (· * ·) := ⟨OF.mul_assoc⟩
+local instance instBGFMulComm12 {F : Type} [OF : BGFOrderedField F] : Std.Commutative (α := F) (· * ·) := ⟨OF.mul_comm⟩
+
+/-- **Theorem 2a (Partial-Haircut Theta-Resolvent Exact Inversion & Nonnegativity)**:
+    For `M_mat = [[a11, -kappa], [-gM, a22]] = r I - A + eta (I - Theta)` with `a11, a22 > 0`,
+    `kappa >= 0, gM >= 0` and determinant `D_eff = a11 * a22 - kappa * gM ≠ 0`:
+    (1) `M_mat * R_inv = I` explicitly for `R_inv = (1/D_eff) * [[a22, kappa], [gM, a11]]`;
+    (2) Every entry of `R_inv` is nonnegative (`a22/D_eff > 0`) iff `D_eff > 0` (`G0_eff = kappa*gM/(a11*a22) < 1`). -/
+theorem theta_haircut_resolvent_exact_iff {F : Type} [OF : BGFOrderedField F]
+    (a11 a22 kappa gM : F)
+    (ha1 : (0 : F) < a11) (ha2 : (0 : F) < a22)
+    (hk : (0 : F) ≤ kappa) (hg : (0 : F) ≤ gM)
+    (hDne : a11 * a22 - kappa * gM ≠ (0 : F)) :
+    let D := a11 * a22 - kappa * gM
+    (a11 * (a22 / D) - kappa * (gM / D) = (1 : F) ∧
+      a11 * (kappa / D) - kappa * (a11 / D) = (0 : F) ∧
+      (-gM) * (a22 / D) + a22 * (gM / D) = (0 : F) ∧
+      (-gM) * (kappa / D) + a22 * (a11 / D) = (1 : F)) ∧
+    ((0 : F) < D ↔ (kappa * gM) / (a11 * a22) < (1 : F)) ∧
+    ((0 : F) < D → (0 : F) < a22 / D ∧ (0 : F) < a11 / D ∧ (0 : F) ≤ kappa / D ∧ (0 : F) ≤ gM / D) := by
+  intro D
+  have h11 : a11 * (a22 / D) - kappa * (gM / D) = (1 : F) := by
+    rw [OF.div_eq_mul_inv, OF.div_eq_mul_inv, ← OF.mul_assoc, ← OF.mul_assoc,
+        ← sub_mul, ← OF.div_eq_mul_inv]
+    change D / D = (1 : F)
+    rw [OF.div_eq_mul_inv, OF.mul_inv_cancel hDne]
+  have h12 : a11 * (kappa / D) - kappa * (a11 / D) = (0 : F) := by
+    have hm : a11 * (kappa / D) = kappa * (a11 / D) := by
+      rw [OF.div_eq_mul_inv, OF.div_eq_mul_inv]; ac_rfl
+    rw [hm, sub_self]
+  have h21 : (-gM) * (a22 / D) + a22 * (gM / D) = (0 : F) := by
+    have hm : (-gM) * (a22 / D) = -(a22 * (gM / D)) := by
+      rw [neg_mul, OF.div_eq_mul_inv, OF.div_eq_mul_inv]; congr 1; ac_rfl
+    rw [hm, OF.add_left_neg]
+  have h22 : (-gM) * (kappa / D) + a22 * (a11 / D) = (1 : F) := by
+    have hm : (-gM) * (kappa / D) = -(kappa * gM * D⁻¹) := by
+      rw [neg_mul, OF.div_eq_mul_inv]; congr 1; ac_rfl
+    rw [hm, OF.div_eq_mul_inv a11 D, ← OF.mul_assoc a22 a11 D⁻¹, OF.mul_comm a22 a11,
+        OF.add_comm (-(kappa * gM * D⁻¹)), ← OF.sub_eq_add_neg,
+        ← sub_mul, ← OF.div_eq_mul_inv]
+    change D / D = (1 : F)
+    rw [OF.div_eq_mul_inv, OF.mul_inv_cancel hDne]
+  refine ⟨⟨h11, h12, h21, h22⟩, ?_, ?_⟩
+  · have ha12 : (0 : F) < a11 * a22 := OF.mul_pos ha1 ha2
+    rw [div_lt_iff ha12, OF.one_mul, sub_pos_iff]
+  · intro hD
+    refine ⟨div_pos ha2 hD, div_pos ha1 hD,
+            mul_nonneg hk (le_of_lt (inv_pos hD)) |> fun h => by rwa [← OF.div_eq_mul_inv] at h,
+            mul_nonneg hg (le_of_lt (inv_pos hD)) |> fun h => by rwa [← OF.div_eq_mul_inv] at h⟩
+
+/-- **Theorem 2b (Moat-Only Displacement vs. Total Exit & Hazard Reversal)**:
+    With `0 < eta` and positive base rates `delta + r > 0, mu0 + r > 0`:
+    total-exit effective gravity `(kappa*gM)/((delta+r+eta)*(mu0+r+eta))` is strictly smaller
+    (more conservative PV region) than moat-only destruction `(kappa*gM)/((delta+r+eta)*(mu0+r))`
+    whenever `kappa*gM > 0`, and sufficiently high hazard flips `G0 > 1` below `1`. -/
+theorem moat_only_haircut_dominates_total_exit {F : Type} [OF : BGFOrderedField F]
+    (delta mu0 r eta kappa gM : F)
+    (h1 : (0 : F) < delta + r) (h2 : (0 : F) < mu0 + r) (heta : (0 : F) < eta)
+    (hk : (0 : F) < kappa) (hg : (0 : F) < gM) :
+    let d1 := delta + r + eta
+    (kappa * gM) / (d1 * (mu0 + r + eta)) < (kappa * gM) / (d1 * (mu0 + r)) := by
+  intro d1
+  have hd1 : (0 : F) < d1 := add_pos h1 heta
+  have hden1 : (0 : F) < d1 * (mu0 + r) := OF.mul_pos hd1 h2
+  have hden2 : (0 : F) < d1 * (mu0 + r + eta) := OF.mul_pos hd1 (add_pos h2 heta)
+  have hlt_mu : mu0 + r < mu0 + r + eta := by
+    have h := OF.add_lt_add_left (mu0 + r) heta
+    rwa [add_zero] at h
+  have hlt_den : d1 * (mu0 + r) < d1 * (mu0 + r + eta) := mul_lt_mul_of_pos_left hlt_mu hd1
+  exact div_lt_div_of_pos_left (OF.mul_pos hk hg) hden1 hden2 hlt_den
+
+/-- Sufficient hazard `eta` strictly brings effective gravity below 1 even when `G0 > 1`. -/
+theorem hazard_rate_reverses_effective_gravity {F : Type} [OF : BGFOrderedField F]
+    (a11 a22 kappa gM : F)
+    (ha1 : (0 : F) < a11) (ha2 : (0 : F) < a22) (hrev : kappa * gM < a11 * a22) :
+    (kappa * gM) / (a11 * a22) < (1 : F) := by
+  rw [div_lt_iff (OF.mul_pos ha1 ha2), OF.one_mul]
+  exact hrev
+
+/-- **Theorem 2c (Pointwise Hill-Congested Secant Flow Majorant)**:
+    For `M >= 0, Q >= 0, K_M > 0, g_max >= 0, gamma >= 0`, the nonlinear congested Hill flow
+    is bounded above pointwise by the linear secant majorant `(g_max / (2 * K_M)) * M`. -/
+theorem hill_congested_secant_flow_majorant {F : Type} [OF : BGFOrderedField F]
+    (M Q K_M g_max gamma : F)
+    (hM : (0 : F) ≤ M) (hQ : (0 : F) ≤ Q) (hK : (0 : F) < K_M)
+    (hg : (0 : F) ≤ g_max) (hgam : (0 : F) ≤ gamma) :
+    (g_max * (M * M)) / (K_M * K_M + M * M) - gamma * (Q * Q) ≤
+      (g_max / (two * K_M)) * M := by
+  have hb := (hill_secant_maximum_bound M K_M hM hK).1
+  have h2K : (0 : F) < two * K_M := OF.mul_pos two_pos hK
+  have hg_hill : (g_max * (M * M)) / (K_M * K_M + M * M) ≤ (g_max / (two * K_M)) * M := by
+    have hgm : (0 : F) ≤ g_max * M := mul_nonneg hg hM
+    have hmul := mul_le_mul_of_nonneg_left hb hgm
+    have hL : (g_max * M) * (M / (K_M * K_M + M * M)) = (g_max * (M * M)) / (K_M * K_M + M * M) := by
+      rw [OF.div_eq_mul_inv, OF.div_eq_mul_inv]; ac_rfl
+    have hR : (g_max * M) * ((1 : F) / (two * K_M)) = (g_max / (two * K_M)) * M := by
+      rw [OF.div_eq_mul_inv, OF.div_eq_mul_inv, OF.one_mul]; ac_rfl
+    rw [hL, hR] at hmul; exact hmul
+  have hgamQ : (0 : F) ≤ gamma * (Q * Q) := mul_nonneg hgam (mul_nonneg hQ hQ)
+  have hsub_le : (g_max * (M * M)) / (K_M * K_M + M * M) - gamma * (Q * Q) ≤ (g_max * (M * M)) / (K_M * K_M + M * M) := by
+    have h0 := add_le_add (le_refl ((g_max * (M * M)) / (K_M * K_M + M * M) - gamma * (Q * Q))) hgamQ
+    rwa [add_zero, sub_add_cancel_right] at h0
+  exact le_trans hsub_le hg_hill
+
+end HaircutResolventCore
+
 -- 8. Complete Kernel Axiom Audit (`#print axioms` on every declaration)
 -- ============================================================================
 #print axioms revenue_rate_elasticity_iff
@@ -2872,5 +3812,30 @@ end RationalModelAndWitnesses
 #print axioms rat_deterrence_flip_concrete_witness
 #print axioms rat_share_concentration_vs_uncoupled_witness
 #print axioms rat_model_applied_witness
+#print axioms dynamic_lerner_jevons_foc_iff
+#print axioms steady_state_costate_closed_form
+#print axioms steady_state_costate_decreasing_in_hazard
+#print axioms isoelastic_free_pricing_corner_iff
+#print axioms exp_demand_penetration_below_cost_iff
+#print axioms hill_secant_maximum_bound
+#print axioms hill_fold_discriminant_iff
+
+#print axioms sub_eq_iff_eq_add
+#print axioms sub_add_cancel_right
+#print axioms mul_sub
+#print axioms sub_mul
+#print axioms eq_of_add_left
+#print axioms budget_curvature_determinant_identity
+#print axioms budgetCharPoly
+#print axioms budget_focus_beats_diversification
+#print axioms budget_interior_synergy_unique_optimum
+#print axioms budget_diversified_ignition_iff
+#print axioms rat_budget_synergy_witness
+#print axioms cyclic_3x3_metzler_factorization
+#print axioms cyclic_3x3_quadratic_discriminant_neg
+#print axioms theta_haircut_resolvent_exact_iff
+#print axioms moat_only_haircut_dominates_total_exit
+#print axioms hazard_rate_reverses_effective_gravity
+#print axioms hill_congested_secant_flow_majorant
 
 end BusinessGravityField

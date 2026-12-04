@@ -1,123 +1,119 @@
 1
-00:00:00,000 --> 00:00:05,476
-Why do some platforms compound indefinitely while technical fortresses hit a finite ceiling?
+00:00:00,000 --> 00:00:06,185
+Why do some multi-product firms subsidize below-cost growth to cross critical mass while rivals collapse under shocks?
 
 2
-00:00:05,476 --> 00:00:11,324
-Formally verified Business Gravity Field Theory proves standalone quality cannot build a flywheel.
+00:00:06,185 --> 00:00:13,074
+Why does splitting budget into a second product sometimes dilute growth instead of compounding it?
 
 3
-00:00:11,324 --> 00:00:15,369
-Outcomes hinge on the dimensionless Gravity Number and vertical supply-chain deterrence.
+00:00:13,074 --> 00:00:19,876
+Business Gravity Field Theory solves both via HJB critical mass, two-layer spectral dichotomy, and Lean four proofs.
 
 4
-00:00:15,369 --> 00:00:20,607
-Our coupled Metzler system tracks ecosystem mass M and transaction flow Q.
+00:00:19,876 --> 00:00:26,669
+Customers deposit durable installed-base stock M, driving S-shaped Hill demand Q under Poisson displacement risk eta.
 
 5
-00:00:20,607 --> 00:00:25,501
-The Gravity Number G equals kappa g_M divided by delta mu_eff.
+00:00:26,669 --> 00:00:34,206
+Dynamic Lerner-Jevons Lemma one proves pricing p below marginal cost c is optimal whenever kappa psi beats one over alpha.
 
 6
-00:00:25,501 --> 00:00:29,847
-Numerator terms kappa and g_M measure cross-customer sedimentation and mass feedback.
+00:00:34,206 --> 00:00:40,111
+Total exit shifts discount rate r to r plus eta, strictly raising the Skiba critical-mass threshold M_S.
 
 7
-00:00:29,847 --> 00:00:35,422
-Denominator terms delta and mu_eff capture obsolescence decay and delivery friction.
+00:00:40,111 --> 00:00:48,048
+Partial moat retention theta lifts post-shock value and cushions critical mass downward in monotone upwind HJB checks.
 
 8
-00:00:35,422 --> 00:00:41,288
-With zero sedimentation or feedback, elite quality F_0 caps at a finite ceiling.
+00:00:48,048 --> 00:00:56,275
+Zero sedimentation F zero caps at a finite linear plateau; Hill secant G_sec above one unlocks bistable takeoff.
 
 9
-00:00:41,288 --> 00:00:46,992
-Only crossing G equal to one triggers a self-reinforcing transcritical phase transition.
+00:00:56,275 --> 00:01:03,195
+Customer retention requires asymmetric Coase friction, keeping inside cost strictly below outside reconstruction friction.
 
 10
-00:00:46,992 --> 00:00:52,570
-Sustaining retention requires asymmetric Coase friction, keeping inside cost below outside reconstruction friction.
+00:01:03,195 --> 00:01:11,372
+Theorem two characterizes the theta-haircut resolvent: finite value requires effective gravity G0_eff below one.
 
 11
-00:00:52,570 --> 00:00:58,594
-Gross-profit Jevons growth demands faster cost cuts alongside price drops, funded by multi-layer returns.
+00:01:11,372 --> 00:01:17,935
+Destroying switching moats before demand inertia leaves higher effective risk, yet steep eta reverses every finite gain.
 
 12
-00:00:58,594 --> 00:01:02,916
-Deterrence holds when entry barriers outweigh direct supplier profit.
+00:01:17,935 --> 00:01:23,245
+Kamke comparison bounds congested nonlinear value pointwise above by the linear secant majorant solution.
 
 13
-00:01:02,916 --> 00:01:06,880
-Nash bargaining sets middleware share equal to one minus bypass times substitutability.
+00:01:23,245 --> 00:01:30,494
+Upstream deterrence and Nash bargaining hinge on replication cost plus persistent proprietary lock-in keeping bypass below one.
 
 14
-00:01:06,880 --> 00:01:12,118
-Without proprietary state lock-in keeping bypass below one, middleware margin collapses toward zero.
+00:01:30,494 --> 00:01:36,332
+Multi-layer platforms with cross-layer commerce cash flows clear higher Skiba thresholds than single-layer software.
 
 15
-00:01:12,118 --> 00:01:15,412
-ByteDance's commerce cash flows outbid single-layer software.
+00:01:36,332 --> 00:01:42,851
+Stateless AI coding wrappers face steep displacement eta as frontier labs ship native coding agents downstream.
 
 16
-00:01:15,412 --> 00:01:19,498
-AI coding wrappers face the opposite squeeze as labs ship native agents downstream.
+00:01:42,851 --> 00:01:48,220
+Because repositories stay local, switching friction nears zero, driving upstream bypass o_up toward one.
 
 17
-00:01:19,498 --> 00:01:25,710
-Because code repositories stay local, switching friction nears zero, driving upstream bypass toward one.
+00:01:48,220 --> 00:01:53,012
+Multi-model routing adds zero leverage when shallow upfront buffers cannot deter upstream replication.
 
 18
-00:01:25,710 --> 00:01:30,182
-Multi-model routing adds zero leverage, transferring subscription revenue straight to model inference.
+00:01:53,012 --> 00:01:58,596
+NVIDIA pairs shrinking compute cost per flop with CUDA software ecosystem lock-in.
 
 19
-00:01:30,182 --> 00:01:35,202
-NVIDIA pairs shrinking compute cost per flop with software ecosystem lock-in.
+00:01:58,596 --> 00:02:04,781
+Over ten years, NVIDIA compounded gross profit thirty-two fold across developer stacks.
 
 20
-00:01:35,202 --> 00:01:40,860
-Over ten years, NVIDIA compounded gross profit 32-fold across software stacks.
+00:02:04,781 --> 00:02:11,401
+Apple anchors deterrence on billions of active devices, keeping upstream supplier bypass near zero.
 
 21
-00:01:40,860 --> 00:01:45,819
-Apple anchors hardware deterrence on active devices, whereas open-source Android cut replication costs.
+00:02:11,401 --> 00:02:16,966
+Open-source Android slashed replication cost in 2009, flipping upstream deterrence across handsets.
 
 22
-00:01:45,819 --> 00:01:50,731
-That 2009 shock flipped deterrence, letting component-rich Samsung capture global handset leadership.
+00:02:16,966 --> 00:02:23,535
+In generative video and three-D simulation, stateless wrappers compress while persistent compliance state endures.
 
 23
-00:01:50,731 --> 00:01:55,125
-In AI video and world models, stateless wrappers compress while persistent state hubs dominate.
+00:02:23,535 --> 00:02:29,866
+Theorem three solves budget splitting: diversification beats focus iff cross-spillover s exceeds max g1, g2.
 
 24
-00:01:55,125 --> 00:02:00,973
-Classical strategic heuristics reduce to exact algebraic special cases of one threshold.
+00:02:29,866 --> 00:02:34,812
+Between geometric mean sqrt g1 g2 and g1, local concavity masks a global dilution trap.
 
 25
-00:02:00,973 --> 00:02:07,059
-Network effects boost numerator kappa g_M, yet plateau whenever churn keeps G below one.
+00:02:34,812 --> 00:02:41,222
+Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth from subcritical layers.
 
 26
-00:02:07,059 --> 00:02:10,874
-Economies of scale lower mu_eff, lifting ceilings without crossing G above one.
+00:02:41,222 --> 00:02:48,212
+Whereas two-layer matrices stay strictly real, three-node cycles trigger complex oscillations, unifying classic scale and share limits.
 
 27
-00:02:10,874 --> 00:02:16,562
-Relative leader share concentration requires coupled cross-rivalry to outpace own-congestion and baseline inflow.
+00:02:48,212 --> 00:02:56,447
+One hundred seventy-one Lean declarations with eighty-four audited theorems verify all finite propositions without sorry.
 
 28
-00:02:16,562 --> 00:02:21,712
-All fifty-nine Lean theorems verify axioms A0 to A7 and ceilings C1 to C5.
+00:02:56,447 --> 00:03:03,009
+Across eighty-two SEC EDGAR software issuers, Implied Billings strips mechanical ASC 606 amortization from GAAP revenue, p=0.005.
 
 29
-00:02:21,712 --> 00:02:25,879
-Parametric proofs skip Classical choice, while T5 rules out oscillatory games.
+00:03:03,009 --> 00:03:11,226
+Suggestive GenAI DiD shows exposed shallow-buffer firms lag two point eight points in Billings, housing all three distressed exits.
 
 30
-00:02:25,879 --> 00:02:30,870
-Twelve SEC filings verify Dropbox's ceiling plus Chegg and Intel breaks.
-
-31
-00:02:30,870 --> 00:02:35,164
-Durable moats require clearing G above one and anchoring persistent cross-customer state.
+00:03:11,226 --> 00:03:19,709
+Durable moats clear critical mass via retained state theta and expand layers only when spillover s beats g1.

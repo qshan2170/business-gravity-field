@@ -29,6 +29,7 @@ from scipy import stats
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_QTR_CSV = HERE.parent / "paper" / "data" / "sec_10q_quarterly.csv"
+DEFAULT_PANEL_V5_CSV = HERE.parent / "paper" / "data" / "sec_saas_panel_v5.csv"
 
 
 @dataclass(frozen=True)
@@ -418,6 +419,158 @@ def rolling_origin_backtest(rows: List[Dict[str, str]], min_train: int = 16) -> 
     }
 
 
+def evaluate_two_layer_allocation(g1: float, g2: float, c12: float, c21: float) -> Dict[str, Any]:
+    """Theorem 3 exact budget-constrained two-layer spillover dichotomy."""
+    if g1 < 0 or g2 < 0 or c12 < 0 or c21 < 0:
+        raise ValueError("Theorem 3 requires g1, g2, c12, c21 >= 0.")
+    c = c12 * c21
+    s = math.sqrt(c)
+    g_hi, g_lo = (g1, g2) if g1 >= g2 else (g2, g1)
+    stronger_layer = 1 if g1 >= g2 else 2
+
+    if c < g1 * g2:
+        curvature = "strictly_convex_dilution"
+    elif abs(c - g1 * g2) < 1e-12:
+        curvature = "linear_boundary"
+    else:
+        curvature = "strictly_concave"
+
+    if s <= g_hi:
+        theta_hi = 1.0
+        rho_star = g_hi
+        regime = "corner_focus"
+    else:
+        theta_hi = (s - g_lo) / (2.0 * s - g_hi - g_lo)
+        rho_star = (s * s - g_hi * g_lo) / (2.0 * s - g_hi - g_lo)
+        regime = "diversified_ignition" if (g_hi < 1.0 and rho_star >= 1.0) else "interior_synergy"
+
+    theta_1 = theta_hi if stronger_layer == 1 else (1.0 - theta_hi)
+    theta_2 = 1.0 - theta_1
+    ign_frontier = (1.0 + math.sqrt(max(0.0, (1.0 - g1) * (1.0 - g2)))) if g_hi < 1.0 else None
+
+    return {
+        "theorem": "Theorem 3 (Budget-Constrained Two-Layer Spillovers)",
+        "inputs": {"g1": g1, "g2": g2, "c12": c12, "c21": c21},
+        "spillover_product_c": round(c, 6),
+        "cross_spillover_s": round(s, 6),
+        "convexity_boundary_sqrt_g1g2": round(math.sqrt(g1 * g2), 6),
+        "curvature_regime": curvature,
+        "diversification_threshold_max_g": round(g_hi, 6),
+        "ignition_frontier_s_star": round(ign_frontier, 6) if ign_frontier is not None else None,
+        "optimal_regime": regime,
+        "stronger_standalone_layer": stronger_layer,
+        "theta_1_star": round(theta_1, 6),
+        "theta_2_star": round(theta_2, 6),
+        "optimal_spectral_radius_rho_star": round(rho_star, 6),
+        "ignites_supercriticality_from_subcritical_layers": bool(g_hi < 1.0 and rho_star >= 1.0),
+    }
+
+
+def evaluate_haircut_resolvent(
+    r: float = 0.04,
+    delta: float = 0.26,
+    mu0: float = 0.40,
+    kappa: float = 1.15,
+    gM: float = 0.50,
+    eta: float = 0.16,
+    theta_M: float = 0.50,
+    theta_Q: float = 0.50,
+    g_max: float = 5.20,
+    K_M: float = 2.60,
+    alpha: float = 0.60,
+    c_cost: float = 1.45,
+) -> Dict[str, Any]:
+    """Theorem 2(a)-(b) Theta-haircut resolvent, Secant gravity G_sec, and Lemma 1(b) thresholds."""
+    if not (r > 0 and delta > 0 and mu0 > 0 and kappa >= 0 and gM >= 0 and eta >= 0):
+        raise ValueError("Require r, delta, mu0 > 0 and kappa, gM, eta >= 0.")
+    if not (0.0 <= theta_M <= 1.0 and 0.0 <= theta_Q <= 1.0):
+        raise ValueError("Require theta_M, theta_Q in [0, 1].")
+
+    a11 = r + delta + eta * (1.0 - theta_M)
+    a22 = r + mu0 + eta * (1.0 - theta_Q)
+    g0_eff = (kappa * gM) / (a11 * a22)
+    g0_total_exit = (kappa * gM) / ((r + delta + eta) * (r + mu0 + eta))
+    g0_moat_only_destroy = (kappa * gM) / ((r + delta + eta) * (r + mu0))
+
+    p_myop = c_cost + (1.0 / alpha if alpha > 0 else 0.0)
+    g_sec_0 = (kappa * g_max) / (2.0 * delta * K_M) if (delta > 0 and K_M > 0) else 0.0
+    g_sec_myop = g_sec_0 * math.exp(-alpha * p_myop) if alpha > 0 else g_sec_0
+
+    psi_pen_crit = 1.0 / (kappa * alpha) if (kappa > 0 and alpha > 0) else None
+    psi_free_crit = (c_cost + 1.0 / alpha) / kappa if (kappa > 0 and alpha > 0) else None
+
+    return {
+        "theorem": "Lemma 1 & Theorems 1-2 (Theta-Haircut Resolvent & Secant Criticality)",
+        "G0_eff_haircut": round(g0_eff, 6),
+        "resolvent_nonnegative_finite_pv": bool(g0_eff < 1.0),
+        "G0_eff_total_exit": round(g0_total_exit, 6),
+        "G0_eff_moat_only_destruction": round(g0_moat_only_destroy, 6),
+        "theorem2b_moat_only_ge_total_exit": bool(g0_moat_only_destroy >= g0_total_exit),
+        "p_myopic_exp": round(p_myop, 4),
+        "G_sec_free_zero_price": round(g_sec_0, 4),
+        "G_sec_at_myopic_price": round(g_sec_myop, 4),
+        "bistable_penetration_plausible": bool(g_sec_0 >= 1.0 and g_sec_myop < 1.0),
+        "costate_below_cost_threshold": round(psi_pen_crit, 4) if psi_pen_crit is not None else None,
+        "costate_free_tier_threshold": round(psi_free_crit, 4) if psi_free_crit is not None else None,
+    }
+
+
+def diagnose_billings_waterfall(ticker: str, panel_csv: Path = DEFAULT_PANEL_V5_CSV) -> Dict[str, Any]:
+    """Module A/B diagnostic: separate GAAP Revenue Q from Implied Billings B = Q + dM and M/Q buffer."""
+    rows: List[Dict[str, Any]] = []
+    with open(panel_csv, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r["ticker"].upper() == ticker.upper():
+                q_m = float(r["Q_m"])
+                m_m = float(r["M_m"])
+                b_m = float(r["B_m"]) if r.get("B_m", "") != "" else None
+                rows.append({
+                    "cal_q": r["cal_q"],
+                    "product_exp": int(r["product_exp"]),
+                    "exit_status": r["exit_status"],
+                    "Q_m": q_m,
+                    "M_m": m_m,
+                    "B_m": b_m,
+                })
+    if not rows:
+        raise KeyError(f"Ticker {ticker} not found in {panel_csv}")
+    rows.sort(key=lambda x: x["cal_q"])
+
+    latest = rows[-1]
+    mq_latest = latest["M_m"] / latest["Q_m"] if latest["Q_m"] > 0 else None
+    pre = [r["M_m"] / r["Q_m"] for r in rows if r["cal_q"] <= "2022Q3" and r["Q_m"] > 0]
+    med_mq_pre = float(np.median(pre)) if pre else None
+
+    yoy_q, yoy_b = None, None
+    if len(rows) >= 5:
+        q_now, q_4 = rows[-1]["Q_m"], rows[-5]["Q_m"]
+        if q_now > 0 and q_4 > 0:
+            yoy_q = math.log(q_now / q_4)
+        b_now, b_4 = rows[-1]["B_m"], rows[-5]["B_m"]
+        if b_now and b_4 and b_now > 0 and b_4 > 0:
+            yoy_b = math.log(b_now / b_4)
+
+    waterfall_warning = None
+    if yoy_q is not None and yoy_b is not None and (yoy_q - yoy_b) > 0.03:
+        waterfall_warning = "Revenue YoY outpaces Implied Billings YoY by >3pp; deferred-revenue amortization may mask bookings slowdown."
+
+    return {
+        "ticker": ticker.upper(),
+        "span": f"{rows[0]['cal_q']}..{rows[-1]['cal_q']}",
+        "n_quarters": len(rows),
+        "product_exposure_group": latest["product_exp"],
+        "exit_status": latest["exit_status"],
+        "latest_Q_m": round(latest["Q_m"], 2),
+        "latest_M_m": round(latest["M_m"], 2),
+        "latest_B_m": round(latest["B_m"], 2) if latest["B_m"] is not None else None,
+        "latest_contract_liab_buffer_MQ": round(mq_latest, 4) if mq_latest is not None else None,
+        "pre_2022_median_MQ_buffer": round(med_mq_pre, 4) if med_mq_pre is not None else None,
+        "latest_yoy_revenue_d4ln": round(yoy_q, 4) if yoy_q is not None else None,
+        "latest_yoy_billings_d4ln": round(yoy_b, 4) if yoy_b is not None else None,
+        "waterfall_warning": waterfall_warning,
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Business Gravity Field Conditional Revenue Ceiling Predictor")
     ap.add_argument("--preset", choices=sorted(PRESETS.keys()), help="Evaluate a built-in structural scenario")
@@ -435,10 +588,36 @@ def main() -> None:
     ap.add_argument("--rho", type=float, default=None)
     ap.add_argument("--rival-shock", type=float, default=0.05)
     ap.add_argument("--quality-drop", type=float, default=20.0)
+    ap.add_argument("--two-layer", action="store_true", help="Evaluate Theorem 3 budget-constrained two-layer spillover dichotomy")
+    ap.add_argument("--g1", type=float, default=0.70)
+    ap.add_argument("--g2", type=float, default=0.40)
+    ap.add_argument("--c12", type=float, default=0.95)
+    ap.add_argument("--c21", type=float, default=0.95)
+    ap.add_argument("--eta", type=float, default=None, help="Displacement Poisson hazard rate (Theorem 1/2)")
+    ap.add_argument("--theta-M", type=float, default=0.5, help="Retained installed-base fraction after shock")
+    ap.add_argument("--theta-Q", type=float, default=0.5, help="Retained demand-flow fraction after shock")
+    ap.add_argument("--billings-firm", help="Run Module A/B Implied Billings & M/Q buffer diagnostic on 82-firm SEC V5 panel")
     ap.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
     args = ap.parse_args()
 
     out: Dict[str, Any] = {}
+
+    if args.billings_firm:
+        out["billings_waterfall"] = diagnose_billings_waterfall(args.billings_firm)
+
+    if args.two_layer:
+        out["two_layer_allocation"] = evaluate_two_layer_allocation(args.g1, args.g2, args.c12, args.c21)
+
+    if args.eta is not None:
+        out["haircut_resolvent"] = evaluate_haircut_resolvent(
+            delta=args.delta if args.delta is not None else 0.26,
+            mu0=args.mu0 if args.mu0 is not None else 0.40,
+            kappa=args.kappa if args.kappa is not None else 1.15,
+            gM=args.gM if args.gM is not None else 0.50,
+            eta=args.eta,
+            theta_M=args.theta_M,
+            theta_Q=args.theta_Q,
+        )
 
     if args.firm:
         rows = load_firm_quarterly(args.firm)
@@ -507,6 +686,15 @@ def main() -> None:
                 c2 = s["C2_congested_certificate"]
                 print(f"  C2 Congested Ceiling = {c2['ceiling_point']} (exact bracket=[{c2['bracket_lo_frac']}, {c2['bracket_hi_frac']}], verified={c2['certificate_verified']})")
             print(f"  T4/C5 BRW Share = {s['T4_C5_bargaining']['u_brw']} (Nash={s['T4_C5_bargaining']['u_nash']})")
+        if "two_layer_allocation" in out:
+            t3 = out["two_layer_allocation"]
+            print(f"[Theorem 3 Two-Layer] regime={t3['optimal_regime']} theta1*={t3['theta_1_star']} rho*={t3['optimal_spectral_radius_rho_star']} (s={t3['cross_spillover_s']})")
+        if "haircut_resolvent" in out:
+            hr = out["haircut_resolvent"]
+            print(f"[Theorem 2 Haircut Resolvent] G0_eff={hr['G0_eff_haircut']} finite_pv={hr['resolvent_nonnegative_finite_pv']} G_sec(0)={hr['G_sec_free_zero_price']}")
+        if "billings_waterfall" in out:
+            bw = out["billings_waterfall"]
+            print(f"[SEC V5 Billings Diagnostic] {bw['ticker']} ({bw['span']}, {bw['exit_status']}) M/Q_pre={bw['pre_2022_median_MQ_buffer']} YoY_Q={bw['latest_yoy_revenue_d4ln']} YoY_B={bw['latest_yoy_billings_d4ln']}")
 
 
 if __name__ == "__main__":

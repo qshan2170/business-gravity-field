@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-quality figures (Figs 1-5) for the BGF JEBO paper and site.
+"""Generate publication-quality Figures 1-6 (V5 JEDC/JEBO manuscript & site).
 
 Outputs .png (220 DPI), .svg, and .pdf into both:
   - business-gravity-field/paper/figures/
@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -20,9 +21,10 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 DATA_DIR = HERE / "data"
-PANEL_CSV = DATA_DIR / "sec_10k_panel.csv"
-QTR_CSV = DATA_DIR / "sec_10q_quarterly.csv"
-VAL_JSON = DATA_DIR / "validation_summary.json"
+HJB_JSON = DATA_DIR / "hjb_skiba_results.json"
+VAL_JSON = DATA_DIR / "validation_summary_v5.json"
+PANEL_CSV = DATA_DIR / "sec_saas_panel_v5.csv"
+THM_JSON = HERE.parent / "lean" / "theorem_lines.json"
 FIG_DIRS = [HERE / "figures", HERE / "arxiv" / "figures"]
 
 # Okabe-Ito-inspired editorial palette
@@ -33,18 +35,19 @@ VERMILION = "#C2410C"
 SAGE = "#0F766E"
 AMBER = "#B45309"
 VIOLET = "#6D28D9"
+ROSE = "#BE123C"
 
 plt.rcParams.update({
     "font.family": "serif",
     "font.serif": ["Georgia", "Times New Roman", "DejaVu Serif"],
     "mathtext.fontset": "stix",
-    "axes.edgecolor": "#D1D5DB",
+    "axes.edgecolor": "#CBD5E1",
     "axes.linewidth": 0.9,
-    "axes.titlesize": 10.5,
+    "axes.titlesize": 10.2,
     "axes.titleweight": "bold",
-    "axes.labelsize": 9.3,
-    "xtick.labelsize": 8.4,
-    "ytick.labelsize": 8.4,
+    "axes.labelsize": 9.1,
+    "xtick.labelsize": 8.2,
+    "ytick.labelsize": 8.2,
     "figure.facecolor": "#FFFFFF",
     "axes.facecolor": "#FAFBFD",
 })
@@ -60,393 +63,448 @@ def save_fig(fig: plt.Figure, stem: str) -> None:
     print(f"Saved {stem}.{{png,svg,pdf}}")
 
 
-def fig1_phase_diagram() -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.5), gridspec_kw={"wspace": 0.27})
+def fig1_hjb_skiba_haircut(hjb: dict) -> None:
+    """Fig 1: (A) HJB optimal policy p*(M) < c & Skiba jump; (B) M_S(eta, theta); (C) Kamke dominance."""
+    fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.3), gridspec_kw={"wspace": 0.28})
+    ax1, ax2, ax3 = axes
 
-    # Panel A: Linear Metzler streamplot + sample trajectories (Subcritical G0=0.25 vs Supercritical G0=2.0)
-    m_grid, q_grid = np.meshgrid(np.linspace(0.05, 4.5, 22), np.linspace(0.05, 5.5, 22))
-    # Subcritical trajectory overlay: k=1, d=2, gM=1, mu0=2, F0=3 -> M*=1, Q*=2
-    u_sub = 1.0 * q_grid - 2.0 * m_grid
-    v_sub = 3.0 + 1.0 * m_grid - 2.0 * q_grid
-    speed = np.hypot(u_sub, v_sub)
-    ax1.streamplot(m_grid, q_grid, u_sub / np.maximum(speed, 1e-6), v_sub / np.maximum(speed, 1e-6),
-                   color="#CBD5E1", density=1.15, linewidth=0.8, arrowsize=0.9)
+    # Panel A: Policy p*(M) at theta=0.0, eta=0.16 and eta=0.24 showing p*(M) < c penetration pricing
+    prof_16 = hjb["baseline_profiles"]["th0.0_eta0.16"]
+    prof_24 = hjb["baseline_profiles"]["th0.0_eta0.24"]
+    prof_th5 = hjb["baseline_profiles"]["th0.5_eta0.24"]
+    c_mc = hjb["params_baseline"]["c"]
+    p_myop = c_mc + 1.0 / hjb["params_baseline"]["alpha"]
 
-    def rk4(k: float, d: float, gm: float, mu: float, f0: float, t_end: float, dt: float = 0.02):
-        m, q = 0.2, 0.2
-        ms, qs = [m], [q]
-        for _ in range(int(t_end / dt)):
-            dm1, dq1 = k * q - d * m, f0 + gm * m - mu * q
-            dm2, dq2 = k * (q + 0.5 * dt * dq1) - d * (m + 0.5 * dt * dm1), f0 + gm * (m + 0.5 * dt * dm1) - mu * (q + 0.5 * dt * dq1)
-            dm3, dq3 = k * (q + 0.5 * dt * dq2) - d * (m + 0.5 * dt * dm2), f0 + gm * (m + 0.5 * dt * dm2) - mu * (q + 0.5 * dt * dq2)
-            dm4, dq4 = k * (q + dt * dq3) - d * (m + dt * dm3), f0 + gm * (m + dt * dm3) - mu * (q + dt * dm3)
-            m += dt * (dm1 + 2 * dm2 + 2 * dm3 + dm4) / 6.0
-            q += dt * (dq1 + 2 * dq2 + 2 * dq3 + dq4) / 6.0
-            ms.append(m); qs.append(q)
-            if q > 5.0:
-                break
-        return np.array(ms), np.array(qs)
+    M_arr = np.array(prof_16["M"])
+    mask = M_arr <= 6.5
+    ax1.plot(M_arr[mask], np.array(prof_16["p"])[mask], color=COBALT, lw=2.1,
+             label=rf"$\theta=0,\ \eta=0.16$ ($M_S={prof_16['M_S']:.2f}$)")
+    ax1.plot(M_arr[mask], np.array(prof_24["p"])[mask], color=VERMILION, lw=2.0, ls="--",
+             label=rf"$\theta=0,\ \eta=0.24$ ($M_S={prof_24['M_S']:.2f}$)")
+    ax1.plot(M_arr[mask], np.array(prof_th5["p"])[mask], color=SAGE, lw=2.0, ls="-.",
+             label=rf"$\theta=0.5,\ \eta=0.24$ ($M_S={prof_th5['M_S']:.2f}$)")
+    ax1.axhline(c_mc, color=INK, ls=":", lw=1.2, label=rf"Marginal cost $c={c_mc:.2f}$")
+    ax1.axhline(p_myop, color=SLATE, ls=":", lw=1.0, label=rf"Myopic price $c+1/\alpha={p_myop:.2f}$")
+    ax1.axhspan(0, c_mc, color="#FEF2F2", alpha=0.55, zorder=0)
+    ax1.text(3.15, 1.24, r"Penetration region $p^*(M) < c$", fontsize=7.4, color=ROSE, fontweight="bold")
+    ax1.set_title("A. HJB Optimal Pricing $p^*(M)$ & Skiba Jump", pad=9)
+    ax1.set_xlabel("Installed-Base Stock $M$")
+    ax1.set_ylabel("Optimal Price $p^*(M)$")
+    ax1.set_xlim(0.0, 6.2)
+    ax1.set_ylim(-0.15, 3.45)
+    ax1.legend(loc="lower right", fontsize=6.9, framealpha=0.95)
+    ax1.grid(True, alpha=0.25)
 
-    ms1, qs1 = rk4(1.0, 2.0, 1.0, 2.0, 2.0, 6.0)  # G0=0.25 -> (M*, Q*)=(2/3, 4/3)
-    ms2, qs2 = rk4(1.2, 0.8, 1.2, 0.9, 1.5, 4.0)  # G0=2.0 -> unbounded
-    ax1.plot(ms1, qs1, color=VERMILION, lw=2.3, label=r"Subcritical ($G_0=0.25 < 1$, Sec. 3)")
-    ax1.plot(ms2, qs2, color=COBALT, lw=2.3, label=r"Supercritical ($G_0=2.0 > 1$, unforced blowup)")
-    ax1.scatter([2.0 / 3.0], [4.0 / 3.0], color=VERMILION, s=65, zorder=6)
-    ax1.annotate("Unique linear ceiling\n$(M^*, Q^*) = (2/3, 4/3)$ (C1)",
-                 xy=(2.0 / 3.0, 4.0 / 3.0), xytext=(1.35, 0.85), fontsize=8.1, color=VERMILION, fontweight="bold",
-                 arrowprops=dict(arrowstyle="->", color=VERMILION, lw=1.2))
-    ax1.text(2.55, 2.65, "Supercritical drift\n(no linear equilibrium)", fontsize=8.1, color=COBALT, fontweight="bold")
-    ax1.set_xlim(0, 4.5); ax1.set_ylim(0, 5.4)
-    ax1.set_xlabel(r"Deposited Ecosystem Mass $M(t)$")
-    ax1.set_ylabel(r"Active Revenue / Flow $Q(t)$")
-    ax1.set_title("(A) Metzler Phase Portrait: Linear Benchmark")
-    ax1.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.8)
+    # Panel B: Skiba threshold M_S(eta, theta) across theta in {0.0, 0.3, 0.5, 0.7}
+    colors_th = {0.0: VERMILION, 0.3: AMBER, 0.5: COBALT, 0.7: SAGE}
+    for th in (0.0, 0.3, 0.5, 0.7):
+        pairs = hjb["summary_slopes"]["baseline"][f"theta_{th}"]["eta_ms_pairs"]
+        if not pairs:
+            continue
+        etas = [p[0] for p in pairs]
+        mss = [p[1] for p in pairs]
+        lbl = rf"$\theta={th:.1f}$ ({'Total exit' if th == 0 else 'Partial haircut'})"
+        ax2.plot(etas, mss, marker="o", ms=4.8, lw=2.0, color=colors_th[th], label=lbl)
+    ax2.set_title(r"B. Skiba Critical Mass $M_S(\eta, \theta)$ vs. Hazard", pad=9)
+    ax2.set_xlabel(r"Displacement Hazard $\eta$")
+    ax2.set_ylabel(r"Indifference Threshold $M_S(\eta, \theta)$")
+    ax2.set_xlim(0.04, 0.37)
+    ax2.set_ylim(0.0, 1.38)
+    ax2.annotate(r"Higher $\theta$ cushions" + "\n" + r"critical mass ($\Delta M_S < 0$)",
+                 xy=(0.24, 0.37), xytext=(0.145, 0.14),
+                 arrowprops=dict(arrowstyle="->", color=INK, lw=1.0),
+                 fontsize=7.6, bbox=dict(boxstyle="round,pad=0.25", fc="#FFFBEB", ec=AMBER, alpha=0.9))
+    ax2.legend(loc="upper left", fontsize=7.3, framealpha=0.92)
+    ax2.grid(True, alpha=0.25)
 
-    # Panel B: Transcritical / Pitchfork-like Exchange under Congestion (T3 / C2)
-    G = np.linspace(0.1, 2.5, 240)
-    q_sub = np.zeros_like(G)
-    G_sup = G[G >= 1.0]
-    q_sup = G_sup - 1.0  # Normalized Q** / (mu0/gamma) = G0 - 1
-    ax2.axvspan(0.1, 1.0, color="#FEE2E2", alpha=0.35)
-    ax2.axvspan(1.0, 2.5, color="#DBEAFE", alpha=0.35)
-    ax2.plot(G[G <= 1.0], q_sub[G <= 1.0], color=VERMILION, lw=2.6, label=r"Stable extinction ($G_0 \leq 1$, $F_0=0$)")
-    ax2.plot(G_sup, np.zeros_like(G_sup), color=SLATE, lw=1.6, ls="--", label=r"Unstable origin ($G_0 > 1$, T3)")
-    ax2.plot(G_sup, q_sup, color=COBALT, lw=2.7, label=r"Self-sustaining $Q^{**} = \frac{\mu_0}{\gamma}(G_0-1)$ (C2)")
-    ax2.scatter([1.0], [0.0], color=INK, s=60, zorder=6)
-    ax2.axvline(1.0, color=INK, lw=1.1, ls=":")
-    ax2.text(0.55, 0.65, "Subcritical Zone ($G_0 < 1$)\nC1 ceiling $F_0/(\\mu_0(1-G_0))$;\nHigh churn collapses when $F_0=0$",
-             ha="center", fontsize=7.8, color=VERMILION,
-             bbox=dict(boxstyle="round,pad=0.3", facecolor="#FFFFFF", edgecolor="#FCA5A5"))
-    ax2.text(1.75, 1.15, "Supercritical Zone ($G_0 > 1$)\nCongested steady state C2\nbounded by $\\gamma > 0$",
-             ha="center", fontsize=7.8, color=COBALT,
-             bbox=dict(boxstyle="round,pad=0.3", facecolor="#FFFFFF", edgecolor="#93C5FD"))
-    ax2.set_xlim(0.1, 2.5); ax2.set_ylim(-0.08, 2.0)
-    ax2.set_xlabel(r"Dimensionless Gravity Number $G_0 = \kappa g_M / (\delta \mu_0)$")
-    ax2.set_ylabel(r"Normalized Unforced Branch $Q^{**}/(\mu_0/\gamma)$")
-    ax2.set_title("(B) Stability Exchange Under Congestion (T3 / C2)")
-    ax2.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.6)
+    # Panel C: Kamke Linear Majorant Dominance across eta (log scale so both M=0/min and M_max are visible)
+    k_checks = hjb["kamke_dominance_checks"]
+    etas_k = [k["eta"] for k in k_checks]
+    gap0 = [max(k["V_km_0"] - k["V_nl_0"], 1e-6) for k in k_checks]
+    gap_min = [max(k["min_pointwise_gap_Vkm_minus_Vnl"], 1e-6) for k in k_checks]
+    gap_end = [max(k["V_km_end"] - k["V_nl_end"], 1e-6) for k in k_checks]
+    x_k = np.arange(len(etas_k))
+    w = 0.25
+    b1 = ax3.bar(x_k - w, gap0, width=w, color=COBALT, label=r"$V_{\mathrm{Kamke}}(0) - V_{\mathrm{HJB}}(0)$")
+    b2 = ax3.bar(x_k, gap_min, width=w, color=SAGE, label=r"$\min_M (V_{\mathrm{Kamke}} - V_{\mathrm{HJB}})$")
+    b3 = ax3.bar(x_k + w, gap_end, width=w, color=AMBER, label=r"$V_{\mathrm{Kamke}}(M_{\max}) - V_{\mathrm{HJB}}(M_{\max})$")
+    ax3.set_yscale("log")
+    ax3.set_ylim(1e-3, 18.0)
+    for bars in (b1, b2, b3):
+        for rect in bars:
+            h = rect.get_height()
+            ax3.text(rect.get_x() + rect.get_width() / 2.0, h * 1.18,
+                     f"{h:.2e}" if h < 0.05 else f"{h:.2f}",
+                     ha="center", va="bottom", fontsize=6.2, rotation=35, color=INK)
+    ax3.set_xticks(x_k)
+    ax3.set_xticklabels([rf"$\eta={e:.2f}$" for e in etas_k])
+    ax3.set_title("C. Theorem 2: Kamke Majorant PV Bound", pad=9)
+    ax3.set_ylabel(r"Pointwise PV Envelope Gap $V_{\mathrm{Kamke}} - V_{\mathrm{HJB}}$ (log)")
+    ax3.set_xlabel(r"Hazard Rate ($\theta = 0.5$)")
+    ax3.legend(loc="upper right", fontsize=6.9, framealpha=0.95)
+    ax3.grid(True, axis="y", alpha=0.25)
 
-    save_fig(fig, "fig1_phase_diagram")
-
-
-def fig2_jevons_coase_boundary() -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.4), gridspec_kw={"wspace": 0.28})
-
-    pc = np.linspace(0, 80, 200)
-    ax1.plot(pc, pc, color=VERMILION, lw=2.4, label=r"Rigid cost ($\dot{c}=0$): $g_Q = -\dot{p}/(p-c)$")
-    # Automated unit cost reduction relaxes gross-margin threshold downward
-    c_drop = 22.0
-    relaxed = np.maximum(0.0, pc - c_drop)
-    ax1.plot(pc, relaxed, color=SAGE, lw=2.2, ls="-.", label=r"Automation ($\dot{c}<0$): relaxed hurdle")
-    ax1.fill_between(pc, relaxed, pc, color=SAGE, alpha=0.14, label=r"Unlocked margin expansion ($\dot{\Pi}>0$)")
-    ax1.fill_between(pc, 0, relaxed, color="#FEE2E2", alpha=0.35)
-    # Numerical example matching discrete dual-layer divergence: -40% p, +50% Q
-    ax1.scatter([40], [50], color=VERMILION, s=65, zorder=6)
-    ax1.annotate("Margin vs. Revenue Split:\n$-40\\%$ price, $+50\\%$ volume\n$\\Rightarrow$ revenue $0.90\\times < 1$",
-                 xy=(40, 50), xytext=(45, 22), fontsize=7.9, color=VERMILION, fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFFFF", edgecolor="#FCA5A5"),
-                 arrowprops=dict(arrowstyle="->", color=VERMILION, lw=1.1))
-    ax1.set_xlim(0, 80); ax1.set_ylim(0, 92)
-    ax1.set_xlabel(r"Price Compression Rate $-\dot{p}/(p-c)$ (%)")
-    ax1.set_ylabel(r"Volume Expansion Rate $g_Q = \dot{Q}/Q$ (%)")
-    ax1.set_title("(A) Dual-Layer Jevons Gross-Profit Boundary")
-    ax1.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.8)
-
-    # Panel B: Coase asymmetry plane (Phi_in, Phi_out)
-    phi = np.linspace(0, 10, 200)
-    dp = 2.5
-    ax2.plot(phi, phi, color=INK, lw=1.8, ls="--", label=r"Symmetric friction $\Phi_{\mathrm{in}}=\Phi_{\mathrm{out}}$ (vulnerable)")
-    ax2.plot(phi, phi + dp, color=COBALT, lw=2.4, label=r"Retention wedge $\Phi_{\mathrm{out}} - \Phi_{\mathrm{in}} = \Delta p$")
-    ax2.fill_between(phi, phi + dp, 12.5, color=COBALT, alpha=0.15, label=r"Lock-in zone ($p+\Phi_{\mathrm{in}} < p-\Delta p+\Phi_{\mathrm{out}}$)")
-    ax2.fill_between(phi, 0, phi + dp, color="#E5E7EB", alpha=0.35)
-    ax2.scatter([1.4], [8.6], color=COBALT, s=60, zorder=5)
-    ax2.text(1.7, 8.8, r"$\Phi_{\mathrm{in}} \ll \Phi_{\mathrm{out}}$" + "\n(Coase retention moat)", fontsize=8.2, color=COBALT, fontweight="bold")
-    ax2.text(7.2, 2.7, "Defection zone:\nrival price cut $\\Delta p$\ncaptures user", fontsize=8.0, color="#374151", ha="center",
-             bbox=dict(boxstyle="round,pad=0.2", facecolor="#FFFFFF", edgecolor="#D1D5DB", alpha=0.9))
-    ax2.set_xlim(0, 10); ax2.set_ylim(0, 12.5)
-    ax2.set_xlabel(r"Internal Collaboration Friction $\Phi_{\mathrm{in}}$")
-    ax2.set_ylabel(r"External Reconstruction Friction $\Phi_{\mathrm{out}}$")
-    ax2.set_title("(B) Coase Boundary Asymmetry & Retention Wedge")
-    ax2.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.6)
-
-    save_fig(fig, "fig2_jevons_coase_boundary")
+    fig.text(0.5, -0.02, "Notes: Monotone Barles–Souganidis upwind FD ($N=800$, residual $< 10^{-12}$; Richardson limits $M_S=0.777, 0.358$); exponential demand $D(p)=e^{-\\alpha p}$ with $r=0.04, \\delta=0.26, c=1.45, K_M=2.6$.",
+             ha="center", fontsize=7.8, color=SLATE)
+    save_fig(fig, "fig1_hjb_skiba_haircut")
 
 
-def fig3_bargaining_deterrence() -> None:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.4), gridspec_kw={"wspace": 0.30})
+def fig2_budget_spillover_dichotomy() -> None:
+    """Fig 2: Theorem 3 Budget-Constrained Two-Layer Spillover Phase Diagram & Optimal Allocation."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.6), gridspec_kw={"wspace": 0.28})
 
-    # Panel A: BRW / Nash Bargaining Share u* = o_mid + rho * (1 - o_up - o_mid), plotted for benchmark o_mid = 0.05
-    o_mid = 0.05
-    o_vals = np.linspace(0, 0.95, 120)
-    r_vals = np.linspace(0, 1, 120)
-    O, R = np.meshgrid(o_vals, r_vals)
-    B = o_mid + R * np.maximum(0.0, 1.0 - O - o_mid)
-    cf = ax1.contourf(O, R, B, levels=np.linspace(0, 1, 11), cmap="YlGnBu")
-    cs = ax1.contour(O, R, B, levels=[0.2, 0.4, 0.6, 0.8], colors="#131720", linewidths=0.8, linestyles=":")
-    ax1.clabel(cs, fmt="%.1f", fontsize=7.8)
-    cbar = fig.colorbar(cf, ax=ax1, fraction=0.046, pad=0.04)
-    cbar.set_label(r"Equilibrium Share $b_{\mathrm{BRW}} = o_{\mathrm{mid}} + \rho(1-o_{\mathrm{up}}-o_{\mathrm{mid}})$", fontsize=8.1)
+    # Panel A: (g2, s) slice with g1 = 0.70 fixed (0 <= g2 <= g1 < 1)
+    g1 = 0.70
+    g2_arr = np.linspace(0.0, g1, 240)
+    s_focus_bnd = np.full_like(g2_arr, g1)  # s = max(g1, g2) = g1
+    s_ign_bnd = 1.0 + np.sqrt((1.0 - g1) * (1.0 - g2_arr))
 
-    ax1.scatter([0.88], [0.82], color=VERMILION, s=65, edgecolor="#FFFFFF", lw=1.2, zorder=6)
-    ax1.annotate("Thin AI Wrapper\n($o_{\\mathrm{up}}\\to 0.9 \\Rightarrow b\\to o_{\\mathrm{mid}}$)",
-                 xy=(0.88, 0.82), xytext=(0.45, 0.72), fontsize=7.9, color=VERMILION, fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFFFF", edgecolor=VERMILION, lw=0.8),
-                 arrowprops=dict(arrowstyle="->", color=VERMILION, lw=1.1))
-    ax1.scatter([0.14], [0.88], color=SAGE, s=65, edgecolor="#FFFFFF", lw=1.2, zorder=6)
-    ax1.annotate("Stateful Bottleneck Hub\n($o_{\\mathrm{up}}\\ll 1, \\rho\\to 1$)",
-                 xy=(0.14, 0.88), xytext=(0.12, 0.43), fontsize=7.9, color=SAGE, fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.25", facecolor="#FFFFFF", edgecolor=SAGE, lw=0.8),
-                 arrowprops=dict(arrowstyle="->", color=SAGE, lw=1.1))
-    ax1.text(0.47, 0.06, r"Upstream monopoly ($\rho=0 \Rightarrow b=o_{\mathrm{mid}}$, Thm T4)",
-             ha="center", fontsize=7.8, color=INK, fontweight="bold")
-    ax1.set_xlim(0, 0.95); ax1.set_ylim(0, 1.0)
-    ax1.set_xlabel(r"Upstream Outside Option $o_{\mathrm{up}}$ (Bypass Ratio)")
-    ax1.set_ylabel(r"Upstream Competition Weight $\rho$ ($o_{\mathrm{mid}}=0.05$)")
-    ax1.set_title(r"(A) BRW Bilateral Profit Share $b_{\mathrm{BRW}}$ (T4 / C5)")
+    ax1.fill_between(g2_arr, 0.0, g1 * g2_arr / 0.70 * 0.0 + np.sqrt(g1 * g2_arr),
+                     color="#F1F5F9", alpha=0.9)
+    ax1.plot(g2_arr, np.sqrt(g1 * g2_arr), color=SLATE, ls="--", lw=1.4,
+             label=r"Convexity / concavity boundary $s=\sqrt{g_1 g_2}$")
+    ax1.plot(g2_arr, s_focus_bnd, color=VERMILION, lw=2.2,
+             label=r"Focus vs. diversification $s = g_1 = 0.70$")
+    ax1.plot(g2_arr, s_ign_bnd, color=SAGE, lw=2.3,
+             label=r"Diversified ignition $s = 1 + \sqrt{(1-g_1)(1-g_2)}$")
 
-    # Panel B: Deterrence Flip Waterfall (Lean Witness 7D: Pi_fwd=100, Pi_sup=20 -> gain=80; Pre: 60+15+10=85; Post: 10+15+10=35)
-    categories = [
-        "Pre-Shock\nGross Gain\n" + r"$(\Pi_{\mathrm{fwd}}-\Pi_{\mathrm{sup}})$",
-        "Pre-Shock\nDeterrence\n" + r"$(C_{\mathrm{rep}}+C_{\mathrm{sw}}+L)$",
-        "Post-Shock\nDeterrence\n" + r"$(C_{\mathrm{rep}}-dC+\dots)$",
+    ax1.fill_between(g2_arr, 0.0, s_focus_bnd, color="#FEE2E2", alpha=0.45)
+    ax1.fill_between(g2_arr, s_focus_bnd, s_ign_bnd, color="#FEF3C7", alpha=0.45)
+    ax1.fill_between(g2_arr, s_ign_bnd, 1.92, color="#CCFBF1", alpha=0.55)
+
+    ax1.text(0.03, 1.66, "Lean 4 rational witness (rescaled):\n$g_1=1, g_2=0.5, s=2 \\Rightarrow \\theta_1^*=3/5, \\rho^*=7/5>1$",
+             fontsize=7.2, bbox=dict(boxstyle="round,pad=0.25", fc="#F5F3FF", ec=VIOLET))
+    ax1.text(0.04, 0.51, "Corner Focus Optimal\n($\\theta_1^* = 1,\\ \\rho^* = g_1 < 1$)",
+             fontsize=7.9, color=VERMILION, fontweight="bold")
+    ax1.text(0.05, 0.96, "Interior Synergy Subcritical\n($\\theta_1^* \\in (0,1),\\ g_1 < \\rho^* < 1$)",
+             fontsize=7.9, color=AMBER, fontweight="bold")
+    ax1.text(0.32, 1.48, "Diversified Ignition!\n($\\rho^* \\geq 1$ from subcritical layers)",
+             fontsize=7.9, color=SAGE, fontweight="bold")
+
+    ax1.set_title(r"A. Theorem 3 Phase Regions ($g_1=0.70 < 1$, $s=\sqrt{c_{12}c_{21}}$)", pad=9)
+    ax1.set_xlabel(r"Layer 2 Self-Feedback $g_2 \in [0, g_1]$")
+    ax1.set_ylabel(r"Cross-Spillover Strength $s = \sqrt{c_{12} c_{21}}$")
+    ax1.set_xlim(0.0, g1)
+    ax1.set_ylim(0.0, 1.92)
+    ax1.legend(loc="lower right", fontsize=6.9, framealpha=0.95)
+    ax1.grid(True, alpha=0.25)
+
+    # Panel B: rho(theta_1) across the 3 regimes for g1=0.70, g2=0.40 (computed dynamically)
+    t_arr = np.linspace(0.0, 1.0, 201)
+    g2_ex = 0.40
+    for s_val, col, ls, tag in [
+        (0.35, VERMILION, "--", "Convex Focus"),
+        (0.95, AMBER, "-", "Interior Subcritical"),
+        (1.65, SAGE, "-", "Diversified Ignition"),
+    ]:
+        c_val = s_val ** 2
+        tau = t_arr * g1 + (1.0 - t_arr) * g2_ex
+        disc = np.sqrt((t_arr * g1 - (1.0 - t_arr) * g2_ex) ** 2 + 4.0 * t_arr * (1.0 - t_arr) * c_val)
+        rho_t = 0.5 * (tau + disc)
+        idx_max = int(np.argmax(rho_t))
+        lbl = rf"{tag} ($s={s_val:.2f},\ \rho^*={rho_t[idx_max]:.2f},\ \theta_1^*={t_arr[idx_max]:.2f}$)"
+        ax2.plot(t_arr, rho_t, color=col, ls=ls, lw=2.2, label=lbl)
+        ax2.scatter([t_arr[idx_max]], [rho_t[idx_max]], color=col, s=50, zorder=6)
+
+    ax2.axhline(1.0, color=INK, ls=":", lw=1.2, label=r"Critical ignition threshold $\rho = 1$")
+    ax2.set_title(r"B. Spectral Radius $\rho(T(\theta_1))$ Across Allocation $\theta_1$", pad=9)
+    ax2.set_xlabel(r"Budget Share Allocated to Layer 1 ($\theta_1 \in [0, 1]$)")
+    ax2.set_ylabel(r"Ecosystem Spectral Radius $\rho(T(\theta_1))$")
+    ax2.set_xlim(0.0, 1.0)
+    ax2.set_ylim(0.30, 1.52)
+    ax2.legend(loc="upper left", fontsize=7.2, framealpha=0.92)
+    ax2.grid(True, alpha=0.25)
+
+    save_fig(fig, "fig2_budget_spillover_dichotomy")
+
+
+def fig3_sec_panel_var_accounting_null(val: dict) -> None:
+    """Fig 3: Module A YoY Growth & Post-2018 HPJ VAR + Toda-Yamamoto & Pre-2022 Buffer Spread."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.6), gridspec_kw={"wspace": 0.28})
+
+    mod_a = val["module_a_hpj_var"]
+    specs = ["growth_revenue", "growth_billings", "growth_revenue_2019plus", "growth_billings_2019plus"]
+    labels = ["YoY Growth\nRevenue $Q$", "YoY Growth\nBillings $B$", "2019+ Growth\nRevenue $Q$", "2019+ Growth\nBillings $B$"]
+
+    # Plot 95% empirical CI error bars centered carefully on HPJ estimate
+    g_vals = [mod_a[s]["hpj"]["g_M_to_F"] for s in specs]
+    g_lo   = [mod_a[s]["hpj"]["g_M_to_F"] - mod_a[s]["hpj"]["g_ci95"][0] for s in specs]
+    g_hi   = [mod_a[s]["hpj"]["g_ci95"][1] - mod_a[s]["hpj"]["g_M_to_F"] for s in specs]
+
+    # Overlay Toda-Yamamoto Lag-1 feedback (in log-levels) as diamond markers on full and 2019+ Billings
+    ty_rev = mod_a["toda_yamamoto"]["revenue"]
+    ty_bil = mod_a["toda_yamamoto"]["billings"]
+    ty_bil19 = mod_a["toda_yamamoto"]["billings_2019plus"]
+    cal_b = mod_a["calibration_bridge"]
+    ty_p = cal_b["toda_yamamoto_paired_test"]
+
+    x = np.arange(len(specs))
+    w = 0.42
+    cols = [COBALT, SAGE, COBALT, SAGE]
+    ax1.bar(x, g_vals, width=w, yerr=[g_lo, g_hi], capsize=4.0,
+            color=cols, alpha=0.82, edgecolor=INK, linewidth=0.7,
+            label=r"YoY Growth HPJ $\hat{g}_{M \to F}$ (95% Emp. Boot CI, $B=1999$)")
+    ax1.scatter([0, 1, 3], [ty_rev["lag1_M_to_F_g"], ty_bil["lag1_M_to_F_g"], ty_bil19["lag1_M_to_F_g"]],
+                marker="D", s=58, color=VERMILION, zorder=6, edgecolor=INK,
+                label=rf"Toda–Yamamoto log-level $\hat{{g}}_1$ ($p={ty_rev['p_ty_M_to_F']:.3f}$ Q, $p={ty_bil['p_ty_M_to_F']:.3f}$ B)")
+    ax1.axhline(0.0, color=INK, lw=0.9)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=8.0)
+    ax1.set_title("A. Module A: Growth HPJ VAR & Toda–Yamamoto", pad=9)
+    ax1.set_ylabel("Estimated Installed-Base Feedback $\\hat{g}_{M \\to F}$")
+    ax1.set_ylim(-0.26, 0.56)
+    note_a = (
+        f"Paired TY $H_0: g_Q=g_B$: $\\Delta={ty_p['diff_g_Q_minus_B']:+.3f}$ ($p={ty_p['p_emp_diff']:.3f}$)\n"
+        f"Paired Growth HPJ $H_0: g_Q=g_B$: $p={cal_b['p_g_Q_equals_g_B_growth']:.3f}$\n"
+        f"Calibrated Billings $\\hat{{\\rho}}={cal_b['rho_hpj_point']:.3f}$ [{cal_b['rho_hpj_ci95'][0]:.2f}, {cal_b['rho_hpj_ci95'][1]:.2f}], $G_{{\\mathrm{{eff}}}}={cal_b['effective_gravity_point']:.3f}$\n"
+        f"TY $F \\to M$ backlog: $p<0.001$ (Q), $p={ty_bil['p_ty_F_to_M']:.3f}$ (B)"
+    )
+    ax1.text(0.03, 0.72, note_a, transform=ax1.transAxes, fontsize=6.9,
+             bbox=dict(boxstyle="round,pad=0.25", fc="#FFF7ED", ec=VERMILION, alpha=0.95))
+    ax1.legend(loc="lower right", fontsize=6.8, framealpha=0.95)
+    ax1.grid(True, axis="y", alpha=0.25)
+
+    # Panel B: Pre-2022 Contract-Liability Buffer (M/Q) Distribution across Exposure Groups & Exit Status
+    pre = val["pre2022_firm_proximity"]
+    panel_meta = {}
+    with open(PANEL_CSV, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            panel_meta[r["ticker"]] = (int(r["product_exp"]), r["exit_status"])
+
+    rng = np.random.default_rng(7)
+    grp_vals = {1: [], 0: [], -1: []}
+    grp_cols = {1: VERMILION, 0: AMBER, -1: SAGE}
+    grp_names = {1: "+1 Exposed\nTools", 0: "0 System of\nRecord", -1: "-1 Infra &\nSecurity"}
+    pos_map = {1: 0, 0: 1, -1: 2}
+
+    for tkr, pinfo in pre.items():
+        if tkr not in panel_meta:
+            continue
+        exp_g, ex_st = panel_meta[tkr]
+        grp_vals[exp_g].append((pinfo["med_mq_pre"], ex_st, tkr))
+
+    for g in (1, 0, -1):
+        items = grp_vals[g]
+        ys = [it[0] for it in items]
+        xp = pos_map[g]
+        bp = ax2.boxplot([ys], positions=[xp], widths=0.42, patch_artist=True, showfliers=False)
+        bp["boxes"][0].set_facecolor(grp_cols[g])
+        bp["boxes"][0].set_alpha(0.22)
+        bp["medians"][0].set_color(INK)
+        bp["medians"][0].set_linewidth(1.8)
+        for val_mq, ex_st, tkr in items:
+            xj = xp + rng.uniform(-0.14, 0.14)
+            mk = "X" if ex_st == "distressed" else ("^" if "acquired" in ex_st else "o")
+            sz = 55 if ex_st != "active" else 28
+            ec = INK if ex_st == "distressed" else grp_cols[g]
+            ax2.scatter([xj], [val_mq], marker=mk, s=sz, color=grp_cols[g], edgecolors=ec, alpha=0.88, zorder=5)
+            if tkr == "CHGG":
+                ax2.text(xp - 0.36, val_mq - 0.08, "CHGG", fontsize=6.9, fontweight="bold", color=INK)
+            elif tkr == "FIVN":
+                ax2.text(xp + 0.16, val_mq - 0.10, "FIVN", fontsize=6.9, fontweight="bold", color=INK)
+            elif tkr == "VERI":
+                ax2.text(xp + 0.16, val_mq + 0.06, "VERI", fontsize=6.9, fontweight="bold", color=INK)
+            elif tkr == "CRWD":
+                ax2.text(xp - 0.36, val_mq - 0.04, "CRWD", fontsize=7.0, fontweight="bold", color=INK)
+            elif tkr == "PANW":
+                ax2.text(xp - 0.36, val_mq + 0.02, "PANW", fontsize=7.0, fontweight="bold", color=INK)
+
+    ax2.scatter([], [], marker="o", s=30, color=SLATE, label="Active firm (61 pre-shock)")
+    ax2.scatter([], [], marker="^", s=45, color=SLATE, label="Acquired / Taken private (16)")
+    ax2.scatter([], [], marker="X", s=55, color=VERMILION, edgecolors=INK, label="Distressed (3/25 in +1, 0/57 in 0/-1)")
+    ax2.set_xticks([0, 1, 2])
+    ax2.set_xticklabels([grp_names[1], grp_names[0], grp_names[-1]])
+    ax2.set_title(r"B. Pre-2022 Contract-Liability Buffer ($M/Q$) Across 80 Issuers", pad=9)
+    ax2.set_ylabel(r"Pre-Nov-2022 Median Contract Liab. / Rev ($M_t / Q_t$)")
+    ax2.set_ylim(0.0, 4.65)
+    ax2.legend(loc="upper left", fontsize=7.0, framealpha=0.92)
+    ax2.grid(True, axis="y", alpha=0.25)
+
+    save_fig(fig, "fig3_sec_panel_var_accounting_null")
+
+
+def fig4_genai_did_event_study(val: dict) -> None:
+    """Fig 4: Module B Event Study on ProductExp x LowMoatBuffer (Billings & Revenue) + Rate Placebo."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5), gridspec_kw={"wspace": 0.25})
+    es_all = val["module_b_genai_did"]["event_study"]
+    did_all = val["module_b_genai_did"]["main_did"]
+
+    for ax, key, col, title, plc_key in [
+        (ax1, "yoy_b", COBALT, "A. YoY Implied Billings ($\\Delta_4 \\ln B_{it}$)", "yoy_b"),
+        (ax2, "yoy_q", VERMILION, "B. YoY Revenue ($\\Delta_4 \\ln Q_{it}$)", "yoy_q"),
+    ]:
+        es = es_all[key]
+        ser = es["series"]
+        rels = np.array([s["rel_q"] for s in ser])
+        betas = np.array([s["beta"] for s in ser])
+        lo = np.array([s["ci_lo"] for s in ser])
+        hi = np.array([s["ci_hi"] for s in ser])
+        cqs = [s["cal_q"] for s in ser]
+
+        ax.axvspan(1.5, rels[-1] + 0.5, color="#F8FAFC", alpha=0.9, zorder=0)
+        ax.axvline(0.5, color=INK, ls="--", lw=1.2, label="ChatGPT Launch (Nov 2022)")
+        ax.axhline(0.0, color=SLATE, ls=":", lw=1.0)
+        ax.fill_between(rels, lo, hi, color=col, alpha=0.16)
+        ax.plot(rels, betas, marker="o", ms=4.2, lw=2.0, color=col,
+                label=r"$\hat{\beta}_\tau$ ($\mathrm{Exp} \times \mathrm{LowMoat}$, 95% CR1 CI)")
+
+        pl = did_all[plc_key]["rate_shock_placebo_2022Q1_Q3"]
+        tr = did_all[plc_key]["triple_low_moat"]
+        info = (
+            f"Pre-trend Wald $p = {es['pretrend_p']:.3f}$ (df={es['pretrend_df']})\n"
+            f"2022 Rate Placebo: ${pl['beta']:+.3f}$ ($p={pl['p_cluster']:.2f}$)\n"
+            f"Triple-DiD $\\hat{{\\beta}}={tr['beta']:+.3f}$ (WCB $p={tr['p_wcb']:.4f}$)"
+        )
+        ax.text(0.03, 0.05, info, transform=ax.transAxes, fontsize=7.4,
+                bbox=dict(boxstyle="round,pad=0.3", fc="#FFFFFF", ec="#CBD5E1", alpha=0.95))
+
+        tick_idx = list(range(0, len(cqs), 3))
+        ax.set_xticks(rels[tick_idx])
+        ax.set_xticklabels([cqs[i] for i in tick_idx], rotation=25)
+        ax.set_title(title, pad=9)
+        ax.set_xlabel("Calendar Quarter (Reference: 2022Q3)")
+        ax.set_ylabel(r"Interaction Coefficient ($\mathrm{Exp} \times z_{\mathrm{LowMoat}}$)")
+        ax.set_ylim(-0.14, 0.08)
+        ax.legend(loc="upper right", fontsize=7.2, framealpha=0.92)
+        ax.grid(True, alpha=0.25)
+
+    save_fig(fig, "fig4_genai_did_event_study")
+
+
+def fig5_chained_threshold_heterogeneity(val: dict) -> None:
+    """Fig 5: Spec Comparison & 48-Cell Spec Curve (Left) + Exit Status & Fisher Distress (Right)."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.6), gridspec_kw={"wspace": 0.28})
+
+    md = val["module_b_genai_did"]["main_did"]
+    sc = val["module_b_genai_did"]["specification_curve"]
+    n_sc = len(sc)
+    n_neg = sum(1 for r in sc if r["beta"] < 0)
+    n_sig05 = sum(1 for r in sc if r["p_cluster"] < 0.05)
+
+    rows = [
+        ("Uncond. Exp × Post\n(Billings, N=80)", md["yoy_b"]["unconditional_exp_post"]["beta"], md["yoy_b"]["unconditional_exp_post"]["se"], SLATE),
+        ("2022 Rate Placebo\n(Triple Billings, pre)", md["yoy_b"]["rate_shock_placebo_2022Q1_Q3"]["beta"], md["yoy_b"]["rate_shock_placebo_2022Q1_Q3"]["se"], AMBER),
+        ("Leave-3-Out (-CHGG/YEXT/VERI)\n(Triple Revenue, N=77)", md["yoy_q"]["leave_3_out_no_distressed"]["beta"], md["yoy_q"]["leave_3_out_no_distressed"]["se"], ROSE),
+        ("Leave-3-Out (-CHGG/YEXT/VERI)\n(Triple Billings, WCB p=0.075)", md["yoy_b"]["leave_3_out_no_distressed"]["beta"], md["yoy_b"]["leave_3_out_no_distressed"]["se"], VIOLET),
+        ("+Usage / SMB / OpMargin\n(Triple Billings, p=0.068)", md["yoy_b"]["triple_with_usage_smb_burn"]["beta"], md["yoy_b"]["triple_with_usage_smb_burn"]["se"], SAGE),
+        ("+Usage / SMB / OpMargin\n(Triple Revenue, p=0.019)", md["yoy_q"]["triple_with_usage_smb_burn"]["beta"], md["yoy_q"]["triple_with_usage_smb_burn"]["se"], SAGE),
+        (f"Low-Moat Buffer Triple\n(Billings, WCB p={md['yoy_b']['triple_low_moat']['p_wcb']:.4f})", md["yoy_b"]["triple_low_moat"]["beta"], md["yoy_b"]["triple_low_moat"]["se"], COBALT),
+        (f"Low-Moat Buffer Triple\n(Revenue, WCB p={md['yoy_q']['triple_low_moat']['p_wcb']:.4f})", md["yoy_q"]["triple_low_moat"]["beta"], md["yoy_q"]["triple_low_moat"]["se"], VERMILION),
     ]
-    x_pos = np.arange(3)
-    ax2.bar([0], [80], width=0.48, color=INK, label=r"Integration Gain $\Pi_{\mathrm{fwd}}-\Pi_{\mathrm{sup}}=80$")
-    ax2.bar([1], [60], width=0.48, color=COBALT, label=r"Replication Cost $C_{\mathrm{rep}}$")
-    ax2.bar([1], [15], bottom=[60], width=0.48, color=SAGE, label=r"Switching Cost $C_{\mathrm{switch}}=15$")
-    ax2.bar([1], [10], bottom=[75], width=0.48, color=AMBER, label=r"Order Loss $L_{\mathrm{order}}=10$")
-    ax2.bar([2], [10], width=0.48, color=COBALT)
-    ax2.bar([2], [15], bottom=[10], width=0.48, color=SAGE)
-    ax2.bar([2], [10], bottom=[25], width=0.48, color=AMBER)
+    y_pos = np.arange(len(rows))
+    for i, (lbl, b, se, col) in enumerate(rows):
+        ax1.errorbar([b], [i], xerr=[1.96 * se], fmt="o", color=col, ecolor=col, capsize=3.8, elinewidth=1.7, ms=6.0)
+        ax1.text(b, i + 0.25, f"{b:+.4f}", ha="center", fontsize=6.9, fontweight="bold", color=col,
+                 bbox=dict(boxstyle="round,pad=0.12", fc="#FAFBFD", ec="none", alpha=0.92), zorder=7)
+    ax1.axvline(0.0, color=INK, ls="--", lw=1.1)
+    ax1.set_yticks(y_pos)
+    ax1.set_yticklabels([r[0] for r in rows], fontsize=7.2)
+    ax1.set_xlabel("Estimated Coefficient with 95% Firm-Clustered CI")
+    ax1.set_title(f"A. Module B Sensitivity ({n_neg}/{n_sc} Spec Curve < 0; {n_sig05}/{n_sc} p<0.05)", pad=9)
+    ax1.set_xlim(-0.072, 0.062)
+    ax1.grid(True, axis="x", alpha=0.25)
 
-    ax2.axhline(80, color=VERMILION, ls="--", lw=1.4)
-    ax2.text(1, 87.5, "85 >= 80\nDeterred (Thm 5.1)", ha="center", va="bottom", fontsize=8.0, color=SAGE, fontweight="bold")
-    ax2.text(2, 37.5, "35 < 80\nIntegration Flip!", ha="center", va="bottom", fontsize=8.0, color=VERMILION, fontweight="bold")
-    ax2.annotate("", xy=(2.28, 35), xytext=(2.28, 85), arrowprops=dict(arrowstyle="<->", color=VERMILION, lw=1.3))
-    ax2.text(2.33, 60, r"Shock $dC=50$" + "\n(Witness 7D)", va="center", ha="left", fontsize=7.8, color=VERMILION)
-    ax2.set_xticks(x_pos); ax2.set_xticklabels(categories, fontsize=8.1)
-    ax2.set_xlim(-0.5, 2.88); ax2.set_ylim(0, 130)
-    ax2.set_ylabel("Payoff / Cost Index (Lean Witness 7D)")
-    ax2.set_title("(B) Complement Shock Flips Vertical Deterrence")
-    ax2.legend(loc="upper center", ncol=2, frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.2)
+    # Panel B: Attrition / Exit Status Decomposition across 82 SEC firms + Fisher p
+    att = val["module_b_genai_did"]["attrition_by_group"]
+    fisher_p = val["module_b_genai_did"]["sample_reconciliation"]["fisher_exact_distress_3_of_25_vs_0_of_57_p"]
+    grps = ["plus1_exposed", "zero_sor", "minus1_complement"]
+    g_lbls = ["+1 Exposed Tools\n(N=25)", "0 System of Record\n(N=28)", "-1 Infra & Security\n(N=29)"]
+    pct_act  = [100.0 * att[g]["n_active"] / att[g]["n_firms"] for g in grps]
+    pct_acq  = [100.0 * att[g]["n_acquired"] / att[g]["n_firms"] for g in grps]
+    pct_dist = [100.0 * att[g]["n_distressed"] / att[g]["n_firms"] for g in grps]
 
-    save_fig(fig, "fig3_bargaining_deterrence")
+    xg = np.arange(3)
+    ax2.bar(xg, pct_act, width=0.50, color="#CBD5E1", label="Active standalone through 2026")
+    ax2.bar(xg, pct_acq, width=0.50, bottom=pct_act, color=AMBER, alpha=0.85, label="Acquired / Taken private (16)")
+    ax2.bar(xg, pct_dist, width=0.50, bottom=np.array(pct_act) + np.array(pct_acq), color=VERMILION, label="Distressed / delisting (3)")
+    for i, g in enumerate(grps):
+        if att[g]["n_distressed"] > 0:
+            ax2.annotate(f"{att[g]['n_distressed']}/{att[g]['n_firms']} distressed (12%)\nCHGG, YEXT, VERI\nFisher p={fisher_p:.3f}",
+                         xy=(i, 95.0), xytext=(i + 0.36, 99.0),
+                         arrowprops=dict(arrowstyle="->", color=VERMILION, lw=1.1),
+                         fontsize=7.2, fontweight="bold", color=VERMILION,
+                         bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec=VERMILION))
+    ax2.set_xticks(xg)
+    ax2.set_xticklabels(g_lbls)
+    ax2.set_ylim(0, 114)
+    ax2.set_ylabel("Share of Cohort (%)")
+    ax2.set_title("B. Cohort Survival, M&A Exits & Distress (82 SEC Firms)", pad=9)
+    ax2.legend(loc="lower right", fontsize=7.2, framealpha=0.92)
+    ax2.grid(True, axis="y", alpha=0.25)
+
+    save_fig(fig, "fig5_chained_threshold_heterogeneity")
 
 
-def fig4_empirical_sec_validation() -> None:
-    """Multi-panel 12-firm SEC EDGAR XBRL validation figure."""
-    ann: dict[str, list[dict]] = defaultdict(list)
-    with PANEL_CSV.open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            ann[row["series_id"]].append(row)
-    qtr: dict[str, list[dict]] = defaultdict(list)
-    with QTR_CSV.open("r", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            qtr[row["series_id"]].append(row)
+def fig6_lean4_architecture_and_oos(val: dict, thm_count: int) -> None:
+    """Fig 6: Lean 4.36.0 Architecture & Appendix C Log-Level GSADF / Clark-West OOS Tests."""
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.5), gridspec_kw={"wspace": 0.27})
+
+    # Panel A: Clark-West (2007) Nested OOS t-statistics across 10 Landmark Series + 66-firm SEC Panel summary
+    cw = val["appendix_c_diagnostics"]["clark_west_landmark"]
+    order = ["ZM", "DBX", "NVDA", "AMZN_AWS", "META", "AAPL_SERVICES", "CHGG", "MSFT", "ANSS", "INTC"]
+    t_vals = [cw[k]["cw_tstat"] for k in order]
+    cols = [SAGE if t >= 1.645 else (COBALT if t >= 1.282 else SLATE) for t in t_vals]
+    y_p = np.arange(len(order))
+    ax1.barh(y_p, t_vals, color=cols, alpha=0.90, height=0.62)
+    ax1.axvline(1.645, color=VERMILION, ls="--", lw=1.3, label=r"One-sided 5% crit ($z=1.645$)")
+    ax1.axvline(1.282, color=AMBER, ls=":", lw=1.2, label=r"One-sided 10% crit ($z=1.282$)")
+    ax1.axvline(0.0, color=INK, lw=0.8)
+    ax1.set_yticks(y_p)
+    ax1.set_yticklabels([k.replace("_", " ") for k in order], fontsize=7.8)
+    ax1.invert_yaxis()
+    s_v5 = val["appendix_c_diagnostics"]["clark_west_sec_v5_summary"]
+    pooled_gs = val["appendix_c_diagnostics"]["pooled_fisher_log_gsadf"]
+    ax1.text(0.42, 0.12,
+             f"SEC V5 Panel (N={s_v5['n_firms_with_T_ge_22']} firms):\n"
+             f"{100*s_v5['frac_cw_sig_10pct']:.1f}% reject constant-growth AR(2) ($p<0.10$)\n"
+             f"Median CW $t = {s_v5['median_cw_tstat']:.2f}$",
+             transform=ax1.transAxes, fontsize=7.4,
+             bbox=dict(boxstyle="round,pad=0.28", fc="#FFFFFF", ec=COBALT, alpha=0.95))
+    ax1.set_title("A. Appendix C: Clark–West (2007) OOS Feedback Gain", pad=9)
+    ax1.set_xlabel("Clark–West Nested MSPE-Adjusted $t$-Statistic")
+    ax1.legend(loc="lower right", fontsize=7.1, framealpha=0.92)
+    ax1.grid(True, axis="x", alpha=0.25)
+
+    # Panel B: Log-Level PSY (2015) GSADF vs Verified Lean 4.36.0 Declaration Structure
+    gs = val["appendix_c_diagnostics"]["log_gsadf_landmark"]
+    g_order = ["AMZN_AWS", "MSFT", "CHGG", "NVDA", "ZM", "AAPL_SERVICES", "ANSS", "INTC", "META", "DBX"]
+    xg = np.arange(len(g_order))
+    g_stats = [gs[k]["gsadf"] for k in g_order]
+    g_cv95  = [gs[k]["cv_95"] for k in g_order]
+    g_cols = [VERMILION if gs[k]["p_mc"] < 0.10 else COBALT for k in g_order]
+    ax2.bar(xg, g_stats, width=0.55, color=g_cols, alpha=0.88, label=r"Log-level $\mathrm{GSADF}$ statistic")
+    ax2.plot(xg, g_cv95, color=INK, marker="_", ms=10, lw=1.4, ls="--", label="95% Finite-sample RW MC CV")
+    ax2.set_xticks(xg)
+    ax2.set_xticklabels([k.replace("_", "\n") for k in g_order], rotation=30, fontsize=7.0)
+    ax2.set_title(f"B. Appendix C: Log-Level PSY GSADF & Lean 4 Core ({thm_count} Decls)", pad=9)
+    ax2.set_ylabel(r"Explosive Root $\mathrm{GSADF}(\ln Q_t)$")
+    ax2.set_ylim(0.0, 5.80)
+    ax2.text(0.51, 0.50,
+             f"Pooled Fisher GSADF: p={pooled_gs['p_val']:.3f}\n"
+             "Lean 4.36.0 Core (Secs 1–12):\n"
+             f"• {thm_count} decls, 84 #print axioms\n"
+             "• 0 sorry, 82 zero-axiom-dep\n"
+             "• HJB, Hill, Thm 3, Thm 2 Kamke",
+             transform=ax2.transAxes, fontsize=6.9,
+             bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec=SAGE, alpha=0.95))
+    ax2.legend(loc="upper right", fontsize=7.1, framealpha=0.92)
+    ax2.grid(True, axis="y", alpha=0.25)
+
+    save_fig(fig, "fig6_lean4_architecture_and_oos")
+
+
+def main() -> None:
+    hjb = json.loads(HJB_JSON.read_text(encoding="utf-8"))
     val = json.loads(VAL_JSON.read_text(encoding="utf-8"))
+    thm_count = len(json.loads(THM_JSON.read_text(encoding="utf-8"))) if THM_JSON.exists() else 170
 
-    fig, axes = plt.subplots(2, 2, figsize=(11.6, 8.2), gridspec_kw={"hspace": 0.34, "wspace": 0.25})
-    axA, axB, axC, axD = axes[0, 0], axes[0, 1], axes[1, 0], axes[1, 1]
-
-    # Panel A: Revenue growth multiples since FY2018 (indexed = 1.0 in first year >= 2018)
-    tracks = [
-        ("NVDA", COBALT, "-", "NVIDIA ($18.4\\times$, $\\hat{\\phi}=1.11$)"),
-        ("AMZN_AWS", SAGE, "-", "Amazon AWS ($5.0\\times$, $\\hat{\\phi}=1.03$)"),
-        ("TSM", VIOLET, "--", "TSMC 20-F ($3.7\\times$, Exp AICc)"),
-        ("AAPL_SERVICES", "#0284C7", "-.", "Apple Services ($3.1\\times$, $\\hat{\\phi}=1.01$)"),
-        ("ZM", AMBER, "-", "Zoom ($7.4\\times$ spike, Logist. $\\Delta$AICc $-28.5$)"),
-        ("DBX", "#D97706", "--", "Dropbox ($1.8\\times$ flat, Ceiling $\\$2.79$B)"),
-        ("INTC", "#991B1B", ":", "Intel ($0.75\\times$, break 2022Q3)"),
-        ("CHGG", VERMILION, "-", "Chegg ($1.17\\times\\to$ $-16.5\\%$/yr, break 2024)"),
-    ]
-    for sid, col, ls, lbl in tracks:
-        rows = sorted([r for r in ann[sid] if int(r["fiscal_year"]) >= 2018], key=lambda r: int(r["fiscal_year"]))
-        yrs = np.array([int(r["fiscal_year"]) for r in rows])
-        rev = np.array([float(r["revenue_m"]) for r in rows])
-        axA.plot(yrs, rev / rev[0], color=col, ls=ls, lw=1.9, marker="o", ms=3.5, label=lbl)
-    axA.axhline(1.0, color=SLATE, lw=0.8, ls=":")
-    axA.set_yscale("log")
-    axA.set_ylim(0.55, 32.0)
-    axA.set_xlim(2017.7, 2026.4)
-    axA.set_xlabel("Fiscal Year (Audited SEC 10-K / 20-F)")
-    axA.set_ylabel("Revenue Multiple (FY2018 Base = 1.0, Log)")
-    axA.set_title("(A) Multi-Archetype Audited Revenue Divergence (2018-2026)")
-    axA.grid(True, which="major", ls=":", alpha=0.4)
-    axA.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=6.7, ncol=1)
-
-    # Panel B: 4Y CAGR vs Latest Operating Margin across all 12 firms + AWS
-    nls = val["annual_nls_aicc"]
-    arch_style = {
-        "I_Supercritical": (COBALT, "o", "Archetype I: Supercritical (n=7)"),
-        "II_Subcritical_Congested": (AMBER, "s", "Archetype II: Congested (n=3)"),
-        "III_Structural_Break": (VERMILION, "X", "Archetype III: Break / Shock (n=2)"),
-    }
-    seen = set()
-    for r in nls:
-        if r["series_id"] in ("AAPL_SERVICES",):  # cost of sales reported, not op margin
-            continue
-        col, mk, lbl = arch_style[r["archetype"]]
-        x_val = r["cagr_4y_pct"]
-        y_val = r["latest_op_margin_pct"]
-        if y_val is None:
-            continue
-        axB.scatter([x_val], [y_val], color=col, marker=mk, s=75, zorder=5, edgecolor="#FFFFFF", lw=0.9,
-                    label=(lbl if r["archetype"] not in seen else None))
-        seen.add(r["archetype"])
-        offsets = {
-            "NVDA": (6, -3), "TSM": (7, -2), "MSFT": (-28, 3), "META": (7, -2),
-            "AWS": (7, -5), "ASML": (7, 3), "AAPL": (-14, 9), "ANSS": (7, -4),
-            "DBX": (-28, -2), "ZM": (-19, -11), "AMZN": (7, -3),
-            "INTC": (6, 2), "CHGG": (6, 2),
-        }
-        lbl_short = r["series_id"].replace("AMZN_AWS", "AWS")
-        dx, dy = offsets.get(lbl_short, (6, 2))
-        axB.annotate(lbl_short, (x_val, y_val), xytext=(dx, dy),
-                     textcoords="offset points", fontsize=7.3, color=col, fontweight="bold")
-    axB.axhline(0.0, color=SLATE, lw=0.9, ls="--")
-    axB.axvline(0.0, color=SLATE, lw=0.9, ls="--")
-    perm = val["exact_permutation_I_vs_II"]["trailing_4y_cagr_pct"]
-    axB.text(0.97, 0.05,
-             f"Exact Perm Test I vs II (n=7 vs 3, C(10,3)=120):\n"
-             f"4Y CAGR diff = +{perm['obs_diff']} pp\n"
-             f"MW 2-sided p = {perm['mw_exact_p_two_sided']} (1-sided p = {perm['mw_exact_p_one_sided']})",
-             transform=axB.transAxes, ha="right", va="bottom", fontsize=7.3,
-             bbox=dict(boxstyle="round,pad=0.3", facecolor="#F8FAFC", edgecolor="#CBD5E1"))
-    axB.set_xlim(-22, 78); axB.set_ylim(-40, 82)
-    axB.set_xlabel("Trailing 4-Year Revenue CAGR (%)")
-    axB.set_ylabel("Latest Fiscal Operating Margin (%)")
-    axB.set_title("(B) Regime Separation: Margin vs. Compounding (12 Firms + AWS)")
-    axB.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.3)
-    axB.grid(True, ls=":", alpha=0.4)
-
-    # Panel C: Dropbox Annualized Quarterly TTM vs Seasonal AR(2) Fieller 95% Ceiling Band
-    dbx_rows = sorted(qtr["DBX"], key=lambda r: r["period_end"])
-    dbx_rev = np.array([float(r["revenue_m"]) for r in dbx_rows])
-    dbx_dates = [r["cal_q"] for r in dbx_rows]
-    ttm = np.array([np.sum(dbx_rev[max(0, i - 3): i + 1]) for i in range(3, len(dbx_rev))])
-    t_idx = np.arange(len(ttm))
-    dbx_ar2 = [x for x in val["quarterly_ar2_fieller"] if x["series_id"] == "DBX"][0]
-    ceil = dbx_ar2["ceiling_ann_m"]
-    lo_ci, hi_ci = dbx_ar2["fieller_95_low_m"], dbx_ar2["fieller_95_high_m"]
-
-    axC.axhspan(lo_ci, hi_ci, color="#FEF3C7", alpha=0.65, label=f"Fieller 95% CI: [\\${lo_ci:.0f}M, \\${hi_ci:.0f}M]")
-    axC.axhline(ceil, color=AMBER, lw=2.0, ls="--", label=f"Seasonal AR(2) Ceiling: \\${ceil:.1f}M/yr ($\\hat{{\\phi}}=0.969$)")
-    axC.plot(t_idx, ttm, color=INK, lw=2.2, marker="o", ms=3.2, label=f"Audited Dropbox 4Q TTM (latest \\${ttm[-1]:.1f}M)")
-    tick_step = max(1, len(t_idx) // 6)
-    axC.set_xticks(t_idx[::tick_step])
-    axC.set_xticklabels([dbx_dates[i + 3] for i in t_idx[::tick_step]], rotation=20, fontsize=7.5)
-    axC.set_ylim(1000, 3800)
-    axC.set_xlabel("Calendar Quarter (Audited 10-Q + Q4 FY-9M)")
-    axC.set_ylabel("Annualized Revenue TTM ($ Millions)")
-    axC.set_title("(C) Subcritical Ceiling Identification: Dropbox (DBX) AR(2) + Fieller")
-    axC.legend(loc="lower right", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.2)
-    axC.grid(True, ls=":", alpha=0.4)
-
-    # Panel D: Andrews (1993) sup-Wald profiles for Chegg & Intel
-    breaks = {b["series_id"]: b for b in val["andrews_structural_breaks"]["archetype_III_family_holm"]}
-    for sid, col, mk in [("CHGG", VERMILION, "o"), ("INTC", COBALT, "s")]:
-        b = breaks[sid]
-        prof = b["wald_profile"]
-        x_norm = np.linspace(0.15, 0.85, len(prof))
-        wvals = [p["wald"] for p in prof]
-        axD.plot(x_norm, wvals, color=col, lw=1.9, marker=mk, ms=3.0,
-                 label=f"{sid}: supW={b['sup_wald']:.2f} ({b['break_date']}, Holm p={b['holm_bonferroni_p']:.3f})")
-        pk = int(np.argmax(wvals))
-        axD.scatter([x_norm[pk]], [wvals[pk]], color=col, s=75, zorder=6, edgecolor="#FFFFFF")
-        box_xy = (0.52, 21.5) if sid == "CHGG" else (0.56, 14.5)
-        axD.annotate(f"{sid} {b['break_date']}\n$\\phi: {b['pre_break_phi']:.2f}\\to {b['post_break_phi']:.2f}$",
-                     xy=(x_norm[pk], wvals[pk]),
-                     xytext=box_xy,
-                     fontsize=7.3, color=col, fontweight="bold",
-                     bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=col, alpha=0.95),
-                     arrowprops=dict(arrowstyle="->", color=col, lw=1.0))
-    axD.axhline(16.45, color=INK, lw=1.3, ls="--", label="Andrews (1993) 1% Crit. Value (16.45)")
-    axD.axhline(11.79, color=SLATE, lw=1.0, ls=":", label="Andrews (1993) 5% Crit. Value (11.79)")
-    axD.set_xlim(0.13, 0.87); axD.set_ylim(0, 32)
-    axD.set_xlabel("Trimmed Sample Fraction $\\tau \\in [0.15, 0.85]$")
-    axD.set_ylabel("HC1 Break Wald Statistic $W(\\tau)$")
-    axD.set_title("(D) Archetype III Structural Breaks: Andrews sup-Wald (p=2)")
-    axD.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.0)
-    axD.grid(True, ls=":", alpha=0.4)
-
-    save_fig(fig, "fig4_empirical_sec_validation")
-
-
-def fig5_ai_supply_chain_endgame() -> None:
-    """Two-panel Conditional Revenue Ceiling & Supply-Chain Endgame Taxonomy."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.5), gridspec_kw={"wspace": 0.27})
-
-    # Panel A: (o_up, G0) Structural Endgame Map (4 clear regime quadrants)
-    ax1.axvspan(0.0, 0.35, ymin=0.42, ymax=1.0, color="#DBEAFE", alpha=0.35)
-    ax1.axvspan(0.65, 1.0, ymin=0.0, ymax=0.42, color="#FEE2E2", alpha=0.35)
-    ax1.axhline(1.0, color=INK, lw=1.4, ls="--")
-    ax1.axvline(0.5, color=SLATE, lw=1.0, ls=":")
-    ax1.text(0.03, 1.05, r"Supercritical Threshold $G_0 = 1$", fontsize=8.2, fontweight="bold", color=INK)
-
-    archetypes = [
-        (0.08, 2.28, COBALT, "D", 0.025, 0.0, "left",
-         "Compute & Foundry Bottleneck\n(CUDA, EUV, CoWoS; high $C_{\\mathrm{rep}}$, $G_0>1$)"),
-        (0.18, 1.56, SAGE, "o", 0.025, 0.0, "left",
-         "Stateful Workflow & Enterprise Cloud\n(AWS, SAP/EDA lock-in; $o_{\\mathrm{up}}\\ll 1, G_0\\geq 1$)"),
-        (0.42, 1.84, VIOLET, "s", 0.025, 0.14, "left",
-         "Consumer Funnel w/ Cross-Monetization\n(Search/Social Ad Graph; $R_{\\mathrm{extra}}>0$)"),
-        ("Thin Stateless AI Wrapper\n(High $o_{\\mathrm{up}}$, low $\\kappa \\Rightarrow b_{\\mathrm{BRW}}\\to o_{\\mathrm{mid}}$)", (0.86, 0.36), (0.64, 0.62), "center", VERMILION, "X"),
-        ("Subcritical Mature Utility\n(DBX/ANSYS: high $F_0$ / niche, $G_0<1$)", (0.24, 0.54), (0.24, 0.28), "center", AMBER, "v"),
-    ]
-    # Standard archetypes rendered directly
-    for x, y, col, mk, dx, dy, ha, label in archetypes[:3]:
-        ax1.scatter([x], [y], color=col, marker=mk, s=95, zorder=6, edgecolor="#FFFFFF", lw=1.1)
-        ax1.text(x + dx, y + dy, label, va="center", ha=ha, fontsize=7.6, color=col, fontweight="bold",
-                 bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=col, alpha=0.92, lw=0.8))
-    for label, pt, xy_t, ha, col, mk in archetypes[3:]:
-        ax1.scatter([pt[0]], [pt[1]], color=col, marker=mk, s=95, zorder=6, edgecolor="#FFFFFF", lw=1.1)
-        ax1.annotate(label, xy=pt, xytext=xy_t, va="center", ha=ha, fontsize=7.5, color=col, fontweight="bold",
-                     bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor=col, alpha=0.94, lw=0.8),
-                     arrowprops=dict(arrowstyle="->", color=col, lw=1.0))
-    ax1.set_xlim(0.0, 1.0); ax1.set_ylim(0.0, 2.65)
-    ax1.set_xlabel(r"Upstream Outside Option $o_{\mathrm{up}}$ (Bypass Exposure)")
-    ax1.set_ylabel(r"Effective Gravity Number $G_0$")
-    ax1.set_title("(A) Supply-Chain Endgame Map ($o_{\\mathrm{up}}, G_0$)")
-    ax1.grid(True, ls=":", alpha=0.35)
-
-    # Panel B: Conditional Ceiling Curves C1 / C2 / C4 from exact simulator equations
-    G_vals = np.linspace(0.1, 2.2, 180)
-    delta, mu0, F0 = 0.5, 0.5, 100.0
-    # C1 linear ceiling for G0 < 0.92
-    G_sub = G_vals[G_vals < 0.90]
-    q_c1 = F0 / (mu0 * (1.0 - G_sub))
-    ax2.plot(G_sub, q_c1, color=SLATE, lw=1.8, ls=":", label=r"C1 Linear Ceiling $F_0/(\mu_0(1-G_0))$ ($G_0<1$)")
-
-    def cong_root(G0_arr, gamma_val, F_val=F0, mu_val=mu0):
-        a = delta * mu0 * (G0_arr - 1.0)
-        # Solve delta*gamma*Q^2 - a*Q - delta*F0 = 0 with a adjusted for mu_val:
-        a_eff = delta * mu0 * G0_arr - delta * mu_val
-        disc = a_eff**2 + 4.0 * delta * gamma_val * (delta * F_val)
-        return (a_eff + np.sqrt(disc)) / (2.0 * delta * gamma_val)
-
-    ax2.plot(G_vals, cong_root(G_vals, 0.00020), color=COBALT, lw=2.3, label=r"C2 Baseline Congestion ($\gamma=2\times 10^{-4}$)")
-    ax2.plot(G_vals, cong_root(G_vals, 0.00040), color=SAGE, lw=2.1, ls="-.", label=r"C2 Higher Friction ($\gamma=4\times 10^{-4}$)")
-    ax2.plot(G_vals, cong_root(G_vals, 0.00020, F_val=F0, mu_val=0.65), color=VERMILION, lw=2.0, ls="--",
-             label=r"C4 Rival Drag Shock ($\mu_{\mathrm{rival}}=+0.15$)")
-    ax2.axvline(1.0, color=INK, lw=1.1, ls=":")
-    ax2.text(0.68, 1280, "C1 $1/(1-G_0)$\nNear-Critical\nBlowup", fontsize=7.6, color=SLATE, ha="right",
-             bbox=dict(boxstyle="round,pad=0.18", facecolor="#FFFFFF", edgecolor="#CBD5E1", alpha=0.9))
-    ax2.text(1.78, 860, "C2d Compresses\nbelow C1;\nC2c Bounded", fontsize=7.6, color=COBALT, ha="center",
-             bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFFFFF", edgecolor="#93C5FD", alpha=0.94))
-    ax2.set_xlim(0.1, 2.2); ax2.set_ylim(0, 2600)
-    ax2.set_xlabel(r"Gravity Number $G_0 = \kappa g_M / (\delta \mu_0)$")
-    ax2.set_ylabel("Conditional Revenue Ceiling $Q^*(G_0)$")
-    ax2.set_title("(B) Conditional Ceilings (C1, C2 & C4 Shock Drops)")
-    ax2.legend(loc="upper left", frameon=True, facecolor="#FFFFFF", edgecolor="#E5E7EB", fontsize=7.3)
-    ax2.grid(True, ls=":", alpha=0.35)
-
-    save_fig(fig, "fig5_ai_supply_chain_endgame")
+    fig1_hjb_skiba_haircut(hjb)
+    fig2_budget_spillover_dichotomy()
+    fig3_sec_panel_var_accounting_null(val)
+    fig4_genai_did_event_study(val)
+    fig5_chained_threshold_heterogeneity(val)
+    fig6_lean4_architecture_and_oos(val, thm_count)
 
 
 if __name__ == "__main__":
-    fig1_phase_diagram()
-    fig2_jevons_coase_boundary()
-    fig3_bargaining_deterrence()
-    fig4_empirical_sec_validation()
-    fig5_ai_supply_chain_endgame()
-    print("All 5 publication figures generated cleanly.")
+    main()

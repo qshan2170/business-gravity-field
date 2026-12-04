@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render crisp transparent 450 DPI English LaTeX PNG assets for the 16:9 academic explainer (Part I + Part II only)."""
+"""Render crisp transparent 450 DPI English LaTeX PNG assets for the V5 16:9 academic explainer."""
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -14,42 +14,38 @@ OUT_DIR = Path(__file__).resolve().parents[1] / "frontend" / "assets" / "tex"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 FORMULAS = {
-    # Core Metzler & Gravity Number
-    "f_ode": (r"\dot{M} = \kappa Q - \delta M, \quad \dot{Q} = F_0 + g_M M - \mu_{\mathrm{eff}} Q", "#131720", 22),
-    "f_G_def": (r"G = \frac{\kappa g_M}{\delta \mu_{\mathrm{eff}}}", "#1D4E89", 30),
-    "f_G_ge1": (r"G = \frac{\kappa g_M}{\delta \mu_{\mathrm{eff}}} \geq 1", "#2E6F5E", 28),
-    "f_G_lt1": (r"G < 1", "#B4432C", 26),
-    "f_G_eq1": (r"G = 1", "#1D4E89", 24),
-    "f_G_gt1": (r"G > 1", "#2E6F5E", 26),
-    "f_Q_ceil": (r"Q^* = \frac{F_0}{\mu_{\mathrm{eff}}}", "#B4432C", 26),
-    # Axiom II: Coase, Jevons, Deterrence, Nash
+    # Scene 1-2: Dynamic HJB, Lerner-Jevons, Secant Criticality & Skiba
+    "f_hjb": (r"(r + \eta)V(M) = \max_{p \geq 0}\{(p-c)Q + V'(M)(\kappa Q - \delta M)\} + \eta V(\theta M)", "#131720", 18),
+    "f_lerner": (r"p^* - c + \kappa\psi = \frac{1}{\alpha} \;\Rightarrow\; p^*(M) < c \Leftrightarrow \kappa\psi > \frac{1}{\alpha}", "#1D4E89", 20),
+    "f_skiba": (r"\theta = 0 \Rightarrow \frac{\partial M_S}{\partial \eta} > 0; \qquad \theta > 0 \Rightarrow \Delta M_S(\theta) < 0", "#2E6F5E", 20),
+    "f_G_def": (r"G_{\mathrm{sec}}(p) = \frac{\kappa g_{\max} D(p)}{2 \delta K_M}", "#1D4E89", 26),
+    "f_G_ge1": (r"G_{\mathrm{sec}}(0) = \frac{\kappa g_{\max}}{2 \delta K_M} \geq 1", "#2E6F5E", 24),
+    "f_Q_ceil": (r"Q^* = \frac{F_0}{\mu_0 (1 - G_0)}", "#B4432C", 25),
+    # Scene 3: Theorem 2 Theta-Resolvent, Coase & Deterrence
     "f_coase": (r"\Phi_{\mathrm{in}} < \Phi_{\mathrm{out}}", "#1D4E89", 25),
-    "f_jevons": (r"\frac{\dot{Q}}{Q} > -\frac{\dot{p} - \dot{c}}{p - c}, \quad \dot{c} < 0", "#2E6F5E", 21),
-    "f_multilayer": (r"r_v < b < r_v + R_{\mathrm{extra}}", "#92400E", 22),
+    "f_resolvent": (r"G_{0,\mathrm{eff}}(\eta,\Theta) = \frac{\kappa g_M}{(r+\delta+\eta(1-\theta_M))(r+\mu_0+\eta(1-\theta_Q))} < 1", "#2E6F5E", 19),
+    "f_kamke": (r"\frac{g_{\max} M^2}{K_M^2 + M^2} - \gamma Q^2 \leq \frac{g_{\max}}{2 K_M} M \;\Rightarrow\; V_{\mathrm{HJB}} \leq V_{\mathrm{Kamke}}", "#92400E", 19),
     "f_deter": (r"\Pi_{\mathrm{fwd}} - \Pi_{\mathrm{sup}} \leq C_{\mathrm{rep}} + C_{\mathrm{switch}} + L_{\mathrm{order}}", "#131720", 19),
-    "f_b_def": (r"b_{\mathrm{mid}}^* = (1 - o_{\mathrm{up}})\,\rho", "#1D4E89", 28),
+    "f_b_def": (r"b_{\mathrm{BRW}} = o_{\mathrm{mid}} + \rho\,(1 - o_{\mathrm{up}} - o_{\mathrm{mid}})", "#1D4E89", 23),
     # Symbol Chips
     "sym_kappa": (r"\kappa", "#1D4E89", 28),
-    "sym_gM": (r"g_M", "#2E6F5E", 28),
+    "sym_gM": (r"g_{\max}", "#2E6F5E", 26),
     "sym_delta": (r"\delta", "#B4432C", 28),
-    "sym_mueff": (r"\mu_{\mathrm{eff}}", "#92400E", 25),
+    "sym_eta": (r"\eta, \theta", "#92400E", 25),
     "sym_F0": (r"F_0", "#B4432C", 26),
-    "sym_oup": (r"o_{\mathrm{up}}", "#B4432C", 27),
-    "sym_rho": (r"\rho", "#1D4E89", 27),
-    "sym_bmid": (r"b_{\mathrm{mid}}^*", "#2E6F5E", 27),
-    "sym_Crep": (r"C_{\mathrm{rep}}", "#B4432C", 24),
     # Real-World Case Verdicts
-    "f_case_bd": (r"R_{\mathrm{extra}} > 0, \;\; \kappa g_M \gg \delta \mu_{\mathrm{eff}} \Rightarrow G \gg 1", "#92400E", 20),
-    "f_case_coding": (r"C_{\mathrm{rep}} \downarrow, \;\; o_{\mathrm{up}} \to 1 \Rightarrow b_{\mathrm{mid}}^* \to 0", "#B4432C", 21),
-    "f_case_nvda": (r"\dot{c} < 0, \;\; \Phi_{\mathrm{in}} \ll \Phi_{\mathrm{out}} \Rightarrow 32.31\times", "#2E6F5E", 21),
-    "f_case_android": (r"dC \downarrow \Rightarrow C_{\mathrm{rep}} \downarrow \;\; (\mathrm{Flip:}\; \mathrm{Prop.\;3.9})", "#1D4E89", 20),
+    "f_case_bd": (r"R_{\mathrm{extra}} > 0, \;\; M > M_S(\eta, \theta) \Rightarrow \mathrm{Takeoff}", "#92400E", 20),
+    "f_case_coding": (r"C_{\mathrm{rep}} \downarrow, \;\; o_{\mathrm{up}} \to 1 \Rightarrow b_{\mathrm{BRW}} \to 0", "#B4432C", 21),
+    "f_case_nvda": (r"\dot{c} < 0, \;\; \Phi_{\mathrm{in}} \ll \Phi_{\mathrm{out}} \Rightarrow 32\times\;\mathrm{GP}", "#2E6F5E", 21),
+    "f_case_android": (r"dC \downarrow \Rightarrow C_{\mathrm{rep}} \downarrow \;\; (\mathrm{Flip:\; T4})", "#1D4E89", 20),
     "f_case_video": (r"o_{\mathrm{up}} \ll 1, \;\; C_{\mathrm{switch}} + L_{\mathrm{order}} \uparrow, \;\; \rho \to 1", "#2E6F5E", 20),
-    # Unification of Classical Effects
-    "f_eff_net": (r"\kappa > 0, \; g_M > 0 \;\; \mathrm{capped\;if}\;\; G < 1", "#1D4E89", 21),
-    "f_eff_scale": (r"\mu_{\mathrm{eff}}' < \mu_{\mathrm{eff}} \;\; (\kappa g_M = 0 \Rightarrow G = 0)", "#92400E", 20),
-    "f_eff_matthew": (r"(\beta - \gamma) x_1 x_2 > b \Leftrightarrow \mathrm{Relative\;Share}\uparrow \;\; (\mathrm{T2})", "#2E6F5E", 19),
-    # Rational Consistency & SEC Validation
-    "f_rat": (r"\mathrm{BGFOrderedField}\;\mathbb{Q} \quad (\mathrm{59\;Thms,\;0\;sorry})", "#1D4E89", 21),
+    # Scene 6: Theorem 3 Two-Layer Spillover Dichotomy & Unification
+    "f_thm3_dichot": (r"s = \sqrt{c_{12}c_{21}} > \max(g_1, g_2) \Leftrightarrow \theta_1^* = \frac{s - g_2}{2s - g_1 - g_2} \in (0, 1)", "#1D4E89", 20),
+    "f_eff_net": (r"s \leq g_1 \Rightarrow \theta_1^* = 1 \;\; (\mathrm{Focus\; Beats\; Dilution})", "#B4432C", 20),
+    "f_eff_scale": (r"(1 - g_1)(1 - g_2) \leq (s - 1)^2 \Rightarrow \rho^* \geq 1 \;\; (\mathrm{Ignition})", "#2E6F5E", 20),
+    "f_eff_matthew": (r"x^3 - r^3 = (x-r)(x^2 + rx + r^2) \;\; (-3r^2 < 0,\; n \geq 3)", "#92400E", 19),
+    # Scene 7: Lean 4 & 82-Firm SEC Validation
+    "f_rat": (r"\mathrm{BGFOrderedField}\;\mathbb{Q} \quad (\mathrm{171\;Decls,\; 84\;Audited,\; 0\;sorry})", "#1D4E89", 20),
 }
 
 
@@ -59,7 +55,7 @@ def hex_to_rgb(h: str) -> tuple[int, int, int]:
 
 
 def render_tex_png(name: str, tex: str, color_hex: str, fontsize: int) -> None:
-    fig = plt.figure(figsize=(8.5, 1.8), dpi=450)
+    fig = plt.figure(figsize=(9.5, 1.8), dpi=450)
     fig.patch.set_facecolor("black")
     fig.text(0.5, 0.5, f"${tex}$", color="white", fontsize=fontsize, ha="center", va="center")
     tmp = OUT_DIR / f"_tmp_{name}.png"

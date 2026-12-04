@@ -28,12 +28,11 @@ const PAL = {
 };
 
 const TEX_KEYS = [
-  "f_ode", "f_G_def", "f_G_ge1", "f_G_lt1", "f_G_eq1", "f_G_gt1", "f_Q_ceil",
-  "f_coase", "f_jevons", "f_multilayer", "f_deter", "f_b_def",
-  "sym_kappa", "sym_gM", "sym_delta", "sym_mueff", "sym_F0",
-  "sym_oup", "sym_rho", "sym_bmid", "sym_Crep",
+  "f_hjb", "f_lerner", "f_skiba", "f_G_def", "f_G_ge1", "f_Q_ceil",
+  "f_coase", "f_resolvent", "f_kamke", "f_deter", "f_b_def",
+  "sym_kappa", "sym_gM", "sym_delta", "sym_eta", "sym_F0",
   "f_case_bd", "f_case_coding", "f_case_nvda", "f_case_android", "f_case_video",
-  "f_eff_net", "f_eff_scale", "f_eff_matthew", "f_rat",
+  "f_thm3_dichot", "f_eff_net", "f_eff_scale", "f_eff_matthew", "f_rat",
 ];
 
 const canvas = document.getElementById("stage");
@@ -428,133 +427,116 @@ function renderScene01(t, st) {
   drawText("G > 1 · Self-Reinforcing Flywheel", ox + pw - 24, oy - 344, { font: `700 19px ${FONT_SANS}`, color: PAL.sage, align: "right", alpha: b0 });
   drawText("G < 1 · Ceiling Q* = F0 / mu_eff", ox + pw - 24, oy - 208, { font: `700 19px ${FONT_SANS}`, color: PAL.vermilion, align: "right", alpha: b0 });
 
-  // Right Top: Theorem Claim (Beat 1)
+  // Right Top: HJB + Skiba Theorem Claim (Beat 1)
   drawCard(972, 290, 884, 290, {
-    title: "Formally Proved Theorem (Lean 4.36.0)",
-    badge: "PROPOSITION 3.5",
+    title: "Theorem 1 & Theorem 3 Synthesis",
+    badge: "HJB · SKIBA · SPILLOVERS",
     accent: PAL.sage,
     alpha: b1,
   });
-  drawTex("f_Q_ceil", 1185, 425, 290, 115, b1);
+  drawTex("f_Q_ceil", 1175, 425, 280, 105, b1);
   drawWrappedText(
-    "Whenever cross-customer sedimentation (kappa) or feedback (g_M) vanishes, increasing F_0 only lifts a linear steady state—never a phase transition.",
-    1365, 385, 455, 34, { font: `500 22px ${FONT_SANS}`, color: PAL.ink, alpha: b1 }
+    "Below critical mass M_S(eta, theta), shocks collapse incumbents; splitting budget dilutes growth unless spillover s beats max(g1, g2).",
+    1350, 385, 470, 34, { font: `500 21px ${FONT_SANS}`, color: PAL.ink, alpha: b1 }
   );
 
   // Right Bottom: Two Pillars Preview (Beat 2)
   drawCard(972, 608, 884, 292, {
-    title: "Two Governing Pillars",
-    badge: "SYNTHESIS",
+    title: "Two Core Quantitative Pillars",
+    badge: "V5 FRAMEWORK",
     accent: PAL.cobalt,
     alpha: b2,
   });
-  drawRoundRect(1002, 684, 396, 184, 10, PAL.cobaltSoft, "rgba(29,78,137,0.25)", 1.2);
-  drawText("1. Spectral Gravity Number", 1024, 722, { font: `700 21px ${FONT_SANS}`, color: PAL.cobalt, alpha: b2 });
-  drawTex("f_G_def", 1200, 798, 250, 100, b2);
+  drawRoundRect(1002, 684, 412, 184, 10, PAL.cobaltSoft, "rgba(29,78,137,0.25)", 1.2);
+  drawText("1. Hill Secant & Skiba Mass", 1022, 722, { font: `700 20px ${FONT_SANS}`, color: PAL.cobalt, alpha: b2 });
+  drawTex("f_G_def", 1208, 798, 280, 95, b2);
 
-  drawRoundRect(1426, 684, 402, 184, 10, PAL.amberSoft, "rgba(146,64,14,0.25)", 1.2);
-  drawText("2. Supply-Chain Deterrence", 1448, 722, { font: `700 21px ${FONT_SANS}`, color: PAL.amber, alpha: b2 });
-  drawTex("f_b_def", 1626, 798, 310, 85, b2);
+  drawRoundRect(1434, 684, 394, 184, 10, PAL.amberSoft, "rgba(146,64,14,0.25)", 1.2);
+  drawText("2. Two-Layer Spillovers", 1454, 722, { font: `700 20px ${FONT_SANS}`, color: PAL.amber, alpha: b2 });
+  drawTex("f_thm3_dichot", 1631, 798, 360, 80, b2);
 }
 
-// Scene 2: Axiom I - Gravity Number & All 5 Symbols
+// Scene 2: Lemma 1 & Theorem 1 - Dynamic HJB, Penetration Pricing & Skiba Threshold
 function renderScene02(t, st) {
   const b0 = beatReveal(0, st.bIdx, st.bProg);
   const b1 = beatReveal(1, st.bIdx, st.bProg);
   const b2 = beatReveal(2, st.bIdx, st.bProg);
   const b3 = beatReveal(3, st.bIdx, st.bProg);
   const b4 = beatReveal(4, st.bIdx, st.bProg);
-  const b5 = beatReveal(5, st.bIdx, st.bProg);
 
-  // Left: ODE + Gravity Number Definition
+  // Left Top: Nonlocal HJB + Lerner-Jevons (Beats 0 & 1)
   drawCard(64, 96, 860, 420, {
-    title: "Coupled Planar Metzler ODE System",
-    badge: "EQ. (8)-(9)",
+    title: "Nonlocal HJB Control & Dynamic Penetration Pricing",
+    badge: "LEMMA 1 & THM. 1",
     accent: PAL.cobalt,
     alpha: b0,
   });
-  drawTex("f_ode", 494, 198, 790, 90, b0);
-  drawText("M(t): Deposited ecosystem mass (shared libraries, digital twins, installed devices)", 96, 286, {
-    font: `500 20px ${FONT_SANS}`, color: PAL.muted, alpha: b0,
-  });
-  drawText("Q(t): Active transaction / consumption flow across customers", 96, 322, {
-    font: `500 20px ${FONT_SANS}`, color: PAL.muted, alpha: b0,
+  drawTex("f_hjb", 494, 198, 790, 84, b0);
+  drawText("M(t): Installed base with Poisson shocks (eta, theta); Q = Q_pot(M) * exp(-alpha p)", 96, 282, {
+    font: `500 18.5px ${FONT_SANS}`, color: PAL.muted, alpha: b0,
   });
 
-  // Big Gravity Number Box (Beat 1)
-  drawRoundRect(92, 355, 804, 136, 12, PAL.cobaltSoft, PAL.cobalt, 2 * clamp(b1));
-  drawTex("f_G_def", 232, 423, 240, 114, b1);
-  drawText("Dimensionless Reproduction Ratio", 390, 408, { font: `700 22px ${FONT_SANS}`, color: PAL.cobalt, alpha: b1 });
-  drawText("Threshold: G >= 1  (rho(K) = sqrt(G))", 390, 446, { font: `600 17px ${FONT_MONO}`, color: PAL.muted, alpha: b1 });
+  drawRoundRect(92, 336, 804, 152, 12, PAL.cobaltSoft, PAL.cobalt, 2 * clamp(b1));
+  drawTex("f_lerner", 494, 394, 720, 68, b1);
+  drawText("Lemma 1 (Lean verified): Optimal penetration p*(M) < c whenever kappa * psi > 1/alpha", 494, 464, {
+    font: `600 17.5px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b1,
+  });
 
-  // Left Bottom: 4 Symbol Cards (Beats 2 & 3)
+  // Left Bottom: 4 Core Parameters (Beats 2 & 3)
   drawCard(64, 540, 860, 360, {
-    title: "Exact Meaning of Every Parameter",
-    badge: "SYMBOL DECODER",
+    title: "Hill S-Shape, Hazard eta & Retention theta",
+    badge: "PARAMETER DECODER",
     accent: PAL.sage,
-    alpha: Math.max(b2, b3),
+    alpha: Math.max(b0, b2),
   });
   const syms = [
-    { img: "sym_kappa", name: "Sedimentation Rate", desc: "Cross-customer asset retention per transaction", col: PAL.cobalt, rev: b2, x: 92, y: 616 },
-    { img: "sym_gM", name: "Mass Feedback", desc: "How deposited mass M pulls in new demand Q", col: PAL.sage, rev: b2, x: 500, y: 616 },
-    { img: "sym_delta", name: "Mass Decay", desc: "Depreciating knowledge & obsolete compatibility", col: PAL.vermilion, rev: b3, x: 92, y: 752 },
-    { img: "sym_mueff", name: "Delivery Friction", desc: "Customer churn + marginal fulfillment drag", col: PAL.amber, rev: b3, x: 500, y: 752 },
+    { img: "sym_kappa", name: "Deposition Rate", desc: "Installed-base stickiness per customer flow Q", col: PAL.cobalt, rev: b0, x: 92, y: 616 },
+    { img: "sym_gM", name: "Hill Saturation", desc: "S-shaped response peaking at secant M = K_M", col: PAL.sage, rev: b0, x: 500, y: 616 },
+    { img: "sym_delta", name: "Decay Rate delta", desc: "Baseline moat depreciation rate", col: PAL.vermilion, rev: b2, x: 92, y: 752 },
+    { img: "sym_eta", name: "Hazard & Retention", desc: "Shock arrival eta and surviving fraction theta", col: PAL.amber, rev: b3, x: 500, y: 752 },
   ];
   for (const s of syms) {
     ctx.save();
     ctx.globalAlpha *= clamp(s.rev);
     drawRoundRect(s.x, s.y, 386, 118, 10, PAL.soft, PAL.border, 1.2);
-    drawTex(s.img, s.x + 50, s.y + 58, 72, 62, 1);
+    drawTex(s.img, s.x + 50, s.y + 58, 76, 62, 1);
     drawText(s.name, s.x + 104, s.y + 44, { font: `700 20px ${FONT_SANS}`, color: s.col });
     drawWrappedText(s.desc, s.x + 104, s.y + 74, 268, 22, { font: `400 16px ${FONT_SANS}`, color: PAL.muted });
     ctx.restore();
   }
 
-  // Right Side: Phase Bifurcation & Finite Ceiling vs Runaway (Beats 4 & 5)
+  // Right Side: Skiba Critical Mass & Partial Retention (Beats 2, 3, 4)
   drawCard(952, 96, 904, 804, {
-    title: "Transcritical Bifurcation at G = 1",
-    badge: "THM. 3.3 - THM. 3.6",
-    accent: st.bIdx >= 5 ? PAL.sage : PAL.vermilion,
-    alpha: b0,
+    title: "Skiba Threshold M_S(eta, theta) & Secant Gravity",
+    badge: "THM. 1 · UPWIND HJB",
+    accent: st.bIdx >= 3 ? PAL.sage : PAL.vermilion,
+    alpha: b2,
   });
 
-  // Top sub-card: Finite ceiling (Beat 4)
-  drawRoundRect(984, 174, 840, 220, 12, PAL.vermilionSoft, PAL.vermilion, 1.8 * clamp(b4));
-  drawText("Subcritical Regime (G < 1  or  kappa * g_M = 0)", 1012, 214, { font: `700 23px ${FONT_SANS}`, color: PAL.vermilion, alpha: b4 });
-  drawTex("sym_F0", 1040, 290, 72, 70, b4);
-  drawText("Even extreme quality F_0 converges globally to", 1110, 282, { font: `500 21px ${FONT_SANS}`, color: PAL.ink, alpha: b4 });
-  drawTex("f_Q_ceil", 1680, 294, 220, 110, b4);
-  drawText("Growth stops once inflow matches damping mu_eff.", 1110, 326, { font: `400 19px ${FONT_SANS}`, color: PAL.muted, alpha: b4 });
+  // Top sub-card: Total-exit & partial haircut comparative statics (Beats 2 & 3)
+  drawRoundRect(984, 174, 840, 260, 12, PAL.sageSoft, PAL.sage, 1.8 * clamp(b2));
+  drawText("Hazard Rate Shifts Critical Mass Up; Partial Retention Cushions M_S", 1012, 212, { font: `700 21px ${FONT_SANS}`, color: PAL.sage, alpha: b2 });
+  drawTex("f_skiba", 1404, 294, 760, 74, b2);
+  drawWrappedText(
+    "For theta = 0 (total exit), r maps to r + eta analytically. For theta > 0, monotone upwind HJB checks (Richardson order p = 0.85-0.89) confirm higher theta lowers M_S.",
+    1012, 366, 780, 26, { font: `400 18px ${FONT_SANS}`, color: PAL.ink, alpha: Math.max(b2, b3) }
+  );
 
-  // Bottom sub-card: Phase Diagram + Critical Threshold (Beat 5)
-  drawRoundRect(984, 420, 840, 448, 12, PAL.sageSoft, PAL.sage, 1.8 * clamp(b5));
-  drawText("Supercritical Phase Transition (G >= 1  =>  dL/dt >= delta * F_0 > 0)", 1012, 460, { font: `700 22px ${FONT_SANS}`, color: PAL.sage, alpha: b5 });
-  drawTex("f_G_ge1", 1168, 562, 290, 112, b5);
-  drawText("Transcritical Threshold:", 1352, 524, { font: `700 21px ${FONT_SANS}`, color: PAL.ink, alpha: b5 });
-  drawWrappedText("Numerator (kappa * g_M) beats Denominator (delta * mu_eff).", 1352, 558, 446, 26, { font: `400 18px ${FONT_SANS}`, color: PAL.muted, alpha: b5 });
-  drawText("No finite equilibrium exists without congestion!", 1352, 622, { font: `600 18px ${FONT_SANS}`, color: PAL.sage, alpha: b5 });
+  // Bottom sub-card: Secant Criticality G_sec >= 1 vs F_0 cap (Beat 4)
+  drawRoundRect(984, 464, 840, 404, 12, PAL.amberSoft, PAL.amber, 1.8 * clamp(b4));
+  drawText("Hill Origin Flattening Requires Global Secant Criticality G_sec >= 1", 1012, 504, { font: `700 21px ${FONT_SANS}`, color: PAL.amber, alpha: b4 });
+  drawTex("f_G_ge1", 1185, 616, 310, 110, b4);
+  drawWrappedText("Standalone quality F_0 without feedback (kappa*g = 0) hits linear cap F_0/mu_0.", 1385, 566, 415, 28, { font: `500 19px ${FONT_SANS}`, color: PAL.ink, alpha: b4 });
+  drawWrappedText("Crossing G_sec >= 1 above Skiba mass M_S unlocks upper steady-state takeoff.", 1385, 636, 415, 28, { font: `600 19px ${FONT_SANS}`, color: PAL.sage, alpha: b4 });
 
-  // Bifurcation gauge bar
-  const gx = 1030, gy = 716, gw = 740;
-  drawRoundRect(gx, gy, gw * 0.48, 42, [8, 0, 0, 8], "rgba(180,67,44,0.22)", PAL.vermilion, 1.5);
-  drawRoundRect(gx + gw * 0.48, gy, gw * 0.52, 42, [0, 8, 8, 0], "rgba(46,111,94,0.24)", PAL.sage, 1.5);
-  drawText("G < 1 : Subcritical Plateau", gx + gw * 0.24, gy + 27, { font: `700 17px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b5 });
-  drawText("G >= 1 : Supercritical Field", gx + gw * 0.74, gy + 27, { font: `700 17px ${FONT_SANS}`, color: PAL.sage, align: "center", alpha: b5 });
-  const pinX = gx + gw * (0.48 + 0.34 * easeOutBack(b5));
-  ctx.save();
-  ctx.globalAlpha = clamp(b5);
-  ctx.fillStyle = PAL.ink;
-  ctx.beginPath();
-  ctx.moveTo(pinX, gy - 4);
-  ctx.lineTo(pinX - 8, gy - 18);
-  ctx.lineTo(pinX + 8, gy - 18);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-  drawTex("f_G_eq1", gx + gw * 0.48, gy + 92, 120, 52, b5);
+  const gx = 1030, gy = 766, gw = 740;
+  drawRoundRect(gx, gy, gw * 0.45, 40, [8, 0, 0, 8], "rgba(180,67,44,0.22)", PAL.vermilion, 1.5);
+  drawRoundRect(gx + gw * 0.45, gy, gw * 0.55, 40, [0, 8, 8, 0], "rgba(46,111,94,0.24)", PAL.sage, 1.5);
+  drawText("M < M_S : Low Trap Basin", gx + gw * 0.225, gy + 26, { font: `700 16.5px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b4 });
+  drawText("M > M_S : Below-Cost Subsidy -> Flywheel", gx + gw * 0.725, gy + 26, { font: `700 16.5px ${FONT_SANS}`, color: PAL.sage, align: "center", alpha: b4 });
 }
 
-// Scene 3: Axiom II - Coase, Jevons, Deterrence & Nash Bargaining
+// Scene 3: Theorem 2 Theta-Resolvent, Coase, Kamke & Deterrence
 function renderScene03(t, st) {
   const b0 = beatReveal(0, st.bIdx, st.bProg);
   const b1 = beatReveal(1, st.bIdx, st.bProg);
@@ -564,44 +546,44 @@ function renderScene03(t, st) {
 
   // Top-Left Card: Coase Boundary (Beat 0)
   drawCard(64, 96, 876, 360, {
-    title: "1. Asymmetric Coase Boundary",
-    badge: "PROP. 3.3 & THM. 3.4",
+    title: "1. Asymmetric Coase Friction Gap",
+    badge: "AXIOM A3",
     accent: PAL.cobalt,
     alpha: b0,
   });
   drawTex("f_coase", 215, 214, 240, 72, b0);
-  drawWrappedText("Inside friction (Phi_in) stays below outside cost (Phi_out). Symmetric zero friction triggers defection for any dp > 0.", 360, 194, 540, 26, {
+  drawWrappedText("Inside coordination friction (Phi_in) stays strictly below outside migration cost (Phi_out). Zero friction breaks retention on any dp > 0.", 360, 194, 540, 26, {
     font: `500 18px ${FONT_SANS}`, color: PAL.ink, alpha: b0,
   });
   drawRoundRect(94, 286, 816, 134, 10, PAL.cobaltSoft, "rgba(29,78,137,0.25)", 1);
-  drawText("Retention Gap = Phi_out - Phi_in", 122, 332, { font: `700 22px ${FONT_MONO}`, color: PAL.cobalt, alpha: b0 });
-  drawText("Ecosystem workflow friction inside the platform stays strictly lower than migrating outside.", 122, 372, { font: `400 19px ${FONT_SANS}`, color: PAL.ink, alpha: b0 });
+  drawText("Retention Tolerance: dp <= Phi_out - Phi_in", 122, 332, { font: `700 22px ${FONT_MONO}`, color: PAL.cobalt, alpha: b0 });
+  drawText("Endogenous state lock-in keeps switching costs higher outside the platform.", 122, 372, { font: `400 19px ${FONT_SANS}`, color: PAL.ink, alpha: b0 });
 
-  // Bottom-Left Card: Dual-Layer Jevons + Multilayer Outbid (Beat 1)
+  // Bottom-Left Card: Theorem 2 Resolvent & Kamke Envelope (Beats 1, 2, 3)
   drawCard(64, 480, 876, 420, {
-    title: "2. Gross-Profit Jevons & Multi-Layer Outbidding",
-    badge: "THM. 3.2 & PROP. 3.7",
+    title: "2. Theorem 2: Theta-Resolvent & Kamke Bound",
+    badge: "LEAN SEC. 12",
     accent: PAL.sage,
     alpha: b1,
   });
-  drawTex("f_jevons", 335, 610, 440, 105, b1);
-  drawWrappedText("Falling price (dp < 0) destroys profit unless marginal unit cost falls faster (dc < 0).", 575, 586, 330, 28, {
-    font: `500 19px ${FONT_SANS}`, color: PAL.ink, alpha: b1,
+  drawTex("f_resolvent", 502, 588, 800, 72, b1);
+  drawWrappedText("Moat-only destruction (theta_M=0, theta_Q=1) keeps higher effective risk than exit, yet high eta reverses G0_eff below 1.", 98, 646, 800, 26, {
+    font: `500 17.5px ${FONT_SANS}`, color: PAL.ink, alpha: Math.max(b1, b2),
   });
-  drawRoundRect(94, 718, 816, 150, 10, PAL.amberSoft, PAL.amber, 1.2 * clamp(b1));
-  drawTex("f_multilayer", 252, 792, 290, 70, b1);
-  drawWrappedText("Indirect cross-layer surplus R_extra > 0 outbids single-layer rivals while expanding gross profit.", 420, 774, 466, 26, {
-    font: `600 18px ${FONT_SANS}`, color: PAL.amber, alpha: b1,
+  drawRoundRect(94, 720, 816, 150, 10, PAL.amberSoft, PAL.amber, 1.3 * clamp(b3));
+  drawTex("f_kamke", 502, 780, 770, 72, b3);
+  drawText("Kamke comparison bounds congested HJB PV globally above by linear secant majorant.", 502, 844, {
+    font: `600 17px ${FONT_SANS}`, color: PAL.amber, align: "center", alpha: b3,
   });
 
-  // Top-Right Card: Forward-Integration Deterrence (Beat 2)
+  // Top-Right Card: Forward-Integration Deterrence (Beat 4)
   drawCard(972, 96, 884, 360, {
     title: "3. Forward-Integration Deterrence Inequality",
-    badge: "PROP. 3.8",
+    badge: "PROP. T4",
     accent: PAL.ink,
-    alpha: b2,
+    alpha: b4,
   });
-  drawTex("f_deter", 1414, 210, 760, 72, b2);
+  drawTex("f_deter", 1414, 210, 760, 72, b4);
   const cols = [
     { k: "C_rep", l: "Replication Cost", c: PAL.vermilion, x: 1004 },
     { k: "C_switch", l: "Migration Penalty", c: PAL.cobalt, x: 1290 },
@@ -609,7 +591,7 @@ function renderScene03(t, st) {
   ];
   cols.forEach((it) => {
     ctx.save();
-    ctx.globalAlpha *= clamp(b2);
+    ctx.globalAlpha *= clamp(b4);
     drawRoundRect(it.x, 280, 252, 138, 10, PAL.soft, it.c, 1.5);
     drawText(it.k, it.x + 126, 326, { font: `700 24px ${FONT_MONO}`, color: it.c, align: "center" });
     drawText(it.l, it.x + 126, 368, { font: `500 18px ${FONT_SANS}`, color: PAL.ink, align: "center" });
@@ -617,28 +599,27 @@ function renderScene03(t, st) {
     ctx.restore();
   });
 
-  // Bottom-Right Card: Nash Bargaining Theorem (Beats 3 & 4)
+  // Bottom-Right Card: BRW Bargaining Share (Beat 4)
   drawCard(972, 480, 884, 420, {
-    title: "4. Asymmetric Nash Bargaining Middleware Share",
-    badge: "THM. 3.9 & COR. 3.3",
-    accent: st.bIdx >= 4 ? PAL.vermilion : PAL.cobalt,
-    alpha: Math.max(b3, b4),
+    title: "4. Asymmetric BRW Bargaining Share",
+    badge: "T4 & C5 · COLLAPSE COR.",
+    accent: PAL.cobalt,
+    alpha: b4,
   });
-  drawTex("f_b_def", 1414, 598, 520, 96, b3);
-  drawText("o_up : Supplier bypass efficiency (0 to 1)  |  rho : Inter-supplier substitutability", 1414, 672, {
-    font: `600 15px ${FONT_MONO}`, color: PAL.muted, align: "center", alpha: b3,
+  drawTex("f_b_def", 1414, 598, 620, 88, b4);
+  drawText("o_up: Upstream bypass | o_mid: Midstream option | rho: Supplier substitutability", 1414, 672, {
+    font: `600 15px ${FONT_MONO}`, color: PAL.muted, align: "center", alpha: b4,
   });
 
-  // Collapse warning bar (Beat 4)
   drawRoundRect(1004, 712, 820, 156, 12, PAL.vermilionSoft, PAL.vermilion, 1.8 * clamp(b4));
-  drawText("CRITICAL COROLLARY 3.3(i): STATELESS ROUTER COLLAPSE", 1032, 756, {
+  drawText("STATELESS ROUTER COLLAPSE COROLLARY", 1032, 756, {
     font: `700 20px ${FONT_SANS}`, color: PAL.vermilion, alpha: b4,
   });
-  drawText("If bypass o_up = 1 (zero proprietary state lock-in), then EVEN WITH rho = 1", 1032, 798, {
+  drawText("When upstream bypass reaches o_up = 1 (no proprietary lock-in),", 1032, 798, {
     font: `600 20px ${FONT_SANS}`, color: PAL.ink, alpha: b4,
   });
-  drawText("(infinite supplier competition), middleware rent b_mid* = 0 identically.", 1032, 834, {
-    font: `700 21px ${FONT_SANS}`, color: PAL.vermilion, alpha: b4,
+  drawText("excess middleware bargaining surplus drops identically to zero.", 1032, 834, {
+    font: `700 20px ${FONT_SANS}`, color: PAL.vermilion, alpha: b4,
   });
 }
 
@@ -817,7 +798,7 @@ function renderScene05(t, st) {
   });
 }
 
-// Scene 6: Unification of Network, Scale & Matthew Effects
+// Scene 6: Theorem 3 Budget-Constrained Two-Layer Dichotomy & Classical Effects
 function renderScene06(t, st) {
   const b0 = beatReveal(0, st.bIdx, st.bProg);
   const b1 = beatReveal(1, st.bIdx, st.bProg);
@@ -826,49 +807,52 @@ function renderScene06(t, st) {
 
   // Top Central Anchor Formula Banner (Beat 0)
   drawCard(64, 96, 1792, 166, {
-    title: "Exact Algebraic Unification Under One Spectral Threshold",
-    badge: "SECTION 3.4 · TABLE 1",
+    title: "Theorem 3: Exact Global Dichotomy for Budget Allocation (theta_1 in [0, 1])",
+    badge: "SECTION 3.4 · LEAN 13 THMS",
     accent: PAL.cobalt,
     alpha: b0,
   });
-  drawTex("f_G_def", 320, 206, 260, 100, b0);
+  drawTex("f_thm3_dichot", 540, 206, 860, 88, b0);
   drawWrappedText(
-    "Network externalities, economies of scale, and Matthew-effect divergence are not separate qualitative heuristics—they act on distinct parameter terms inside G.",
-    520, 178, 1280, 32, { font: `500 23px ${FONT_SERIF}`, color: PAL.ink, alpha: b0 }
+    "Diversification outperforms corner focus iff cross-spillover s = sqrt(c12 * c21) strictly exceeds the strongest standalone growth g1.",
+    1000, 178, 820, 32, { font: `500 21px ${FONT_SERIF}`, color: PAL.ink, alpha: b0 }
   );
 
   // 3 Unification Cards Side-by-Side (Beats 1, 2, 3)
   const cards = [
     {
-      title: "1. Network Effects",
-      sub: "Numerator Pathway (kappa * g_M)",
+      title: "1. Focus vs. Dilution",
+      badge: "THM. 3(A)-(B)",
+      sub: "Curvature vs. Boundary (Beat 1)",
       tex: "f_eff_net",
-      thm: "Cor. 3.2 · network_effect_insufficient_when_subcritical",
-      body: "Cross-user connections boost kappa * g_M, yet trajectories remain capped at a finite steady state whenever churn (mu_eff) keeps G < 1. Also applies to non-social model weights & priors.",
-      col: PAL.cobalt,
-      bg: PAL.cobaltSoft,
+      thm: "Thm. 3(a)-(b) · budget_focus_beats_diversification",
+      body: "For c < g1*g2, rho(theta_1) is strictly convex. Even in the concave band sqrt(g1*g2) < s <= g1, boundary slope stays positive so focus theta_1*=1 wins.",
+      col: PAL.vermilion,
+      bg: PAL.vermilionSoft,
       rev: b1,
       x: 64,
     },
     {
-      title: "2. Economies of Scale",
-      sub: "Denominator Compression (mu_eff down, c_dot < 0)",
+      title: "2. Diversified Ignition",
+      badge: "THM. 3(C)",
+      sub: "Conjunctive Takeoff (Beat 2)",
       tex: "f_eff_scale",
-      thm: "Prop. 3.6 · scale_effect_raises_ceiling_but_cannot_phase_transition",
-      body: "Cutting marginal delivery friction strictly raises static ceiling F_0 / mu_eff linearly. Yet without sedimentation or feedback (kappa * g_M = 0), G = 0 identically—never igniting takeoff alone.",
-      col: PAL.amber,
-      bg: PAL.amberSoft,
+      thm: "Thm. 3(c) · budget_diversified_ignition_iff",
+      body: "When two standalone subcritical layers (g1, g2 < 1) share strong spillover s >= 1 + sqrt((1-g1)(1-g2)), optimal splitting lifts ecosystem rho* >= 1.",
+      col: PAL.sage,
+      bg: PAL.sageSoft,
       rev: b2,
       x: 672,
     },
     {
-      title: "3. Share Concentration (T2)",
-      sub: "Anti-Matthew Dilution vs. Cross-Rivalry",
+      title: "3. Cycles & Classic Scale",
+      badge: "THM. 3(D) & T2",
+      sub: "Real vs. Complex Spectrum (Beat 3)",
       tex: "f_eff_matthew",
-      thm: "Thm. T2 · share_dynamics_uncoupled_vs_coupled",
-      body: "Positive baseline inflow b dilutes leader share under uncoupled growth. Relative concentration requires coupled rivalry: (beta - gamma) * x1 * x2 > b.",
-      col: PAL.sage,
-      bg: PAL.sageSoft,
+      thm: "Thm. 3(d) · cyclic_3x3_metzler_factorization",
+      body: "While 2-layer cooperative matrices remain purely real, 3-node cycles trigger complex eigenvalues (-3r^2 < 0). Network & scale fold cleanly into G0 and share rivalry.",
+      col: PAL.amber,
+      bg: PAL.amberSoft,
       rev: b3,
       x: 1280,
     },
@@ -877,20 +861,20 @@ function renderScene06(t, st) {
   cards.forEach((cd) => {
     drawCard(cd.x, 290, 576, 610, {
       title: cd.title,
-      badge: cd.sub.split(" ")[0].toUpperCase(),
+      badge: cd.badge,
       accent: cd.col,
       alpha: cd.rev,
     });
     drawText(cd.sub, cd.x + 28, 374, { font: `700 20px ${FONT_SANS}`, color: cd.col, alpha: cd.rev });
     drawRoundRect(cd.x + 28, 408, 520, 146, 12, cd.bg, cd.col, 1.5 * clamp(cd.rev));
     drawTex(cd.tex, cd.x + 288, 481, 480, 96, cd.rev);
-    drawWrappedText(cd.body, cd.x + 28, 596, 520, 32, { font: `400 20px ${FONT_SANS}`, color: PAL.ink, alpha: cd.rev });
+    drawWrappedText(cd.body, cd.x + 28, 596, 520, 32, { font: `400 19.5px ${FONT_SANS}`, color: PAL.ink, alpha: cd.rev });
     drawRoundRect(cd.x + 28, 814, 520, 56, 8, PAL.soft, PAL.border, 1);
     drawText(cd.thm, cd.x + 288, 848, { font: `700 11px ${FONT_MONO}`, color: cd.col, align: "center", alpha: cd.rev });
   });
 }
 
-// Scene 7: Mechanized Lean 4 Proof & Empirical SEC Verdict (ending hold)
+// Scene 7: Mechanized Lean 4 Audit & 82-Firm Empirical SEC Verdict (ending hold)
 function renderScene07(t, st) {
   const b0 = beatReveal(0, st.bIdx, st.bProg);
   const b1 = beatReveal(1, st.bIdx, st.bProg);
@@ -900,7 +884,7 @@ function renderScene07(t, st) {
   const isEndingHold = st.bIdx === st.beatCount - 1 && t > st.speechEnd;
   const chromeFade = isEndingHold ? clamp(1 - (t - st.speechEnd) / 0.35) : 1;
 
-  // Left: Lean 4 Kernel Audit Card (Beats 0 & 1)
+  // Left: Lean 4 Kernel Audit Card (Beat 0)
   drawCard(64, 96, 868, 540, {
     title: "Mechanized Verification in Lean 4.36.0",
     badge: "ZERO SORRY · ZERO MATHLIB",
@@ -908,71 +892,70 @@ function renderScene07(t, st) {
     alpha: b0,
   });
   const stats = [
-    { val: "59", lbl: "Audited Lean 4 Theorems", col: PAL.cobalt },
-    { val: "0", lbl: "Parametric Choice / sorry", col: PAL.sage },
-    { val: "T5", lbl: "Excludes Oscillatory Games", col: PAL.amber },
-    { val: "Rat", lbl: "BGFOrderedField Consistency", col: PAL.sage },
+    { val: "171", lbl: "Total Lean 4 Declarations", col: PAL.cobalt },
+    { val: "84", lbl: "#print axioms Audited", col: PAL.sage },
+    { val: "82", lbl: "Axiom-Free Parametric Proofs", col: PAL.amber },
+    { val: "Rat", lbl: "Ordered-Field Consistency", col: PAL.sage },
   ];
   stats.forEach((s, idx) => {
     const col = idx % 2;
     const row = Math.floor(idx / 2);
     const sx = 96 + col * 412;
     const sy = 178 + row * 124;
-    const rev = idx < 2 ? b0 : b1;
     ctx.save();
-    ctx.globalAlpha *= clamp(rev);
+    ctx.globalAlpha *= clamp(b0);
     drawRoundRect(sx, sy, 392, 104, 12, PAL.soft, PAL.border, 1.4);
     drawText(s.val, sx + 22, sy + 56, { font: `700 36px ${FONT_MONO}`, color: s.col });
-    drawText(s.lbl, sx + 106, sy + 52, { font: `600 16.5px ${FONT_SANS}`, color: PAL.ink });
-    drawText("C1-C5 & T1-T5 audited", sx + 106, sy + 78, { font: `500 13px ${FONT_MONO}`, color: PAL.muted });
+    drawText(s.lbl, sx + 106, sy + 52, { font: `600 16px ${FONT_SANS}`, color: PAL.ink });
+    drawText("Lemma 1, Thms 2-3 & C1-C5", sx + 106, sy + 78, { font: `500 13px ${FONT_MONO}`, color: PAL.muted });
     ctx.restore();
   });
-  drawRoundRect(96, 444, 804, 158, 12, PAL.cobaltSoft, PAL.cobalt, 1.5 * clamp(b1));
-  drawTex("f_rat", 498, 502, 660, 62, b1);
-  drawText("Zero Classical.choice across parametric proofs; T5 bounds away oscillatory games.", 498, 574, {
-    font: `600 17.5px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b1,
+  drawRoundRect(96, 444, 804, 158, 12, PAL.cobaltSoft, PAL.cobalt, 1.5 * clamp(b0));
+  drawTex("f_rat", 498, 502, 740, 62, b0);
+  drawText("Parametric theorems use [] or [propext]; zero Classical.choice or external Mathlib.", 498, 574, {
+    font: `600 17px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b0,
   });
 
-  // Right: Empirical SEC 12-Firm + Segment Validation Summary (Beat 2)
+  // Right: Empirical SEC 82-Firm Panel Validation (Beats 1 & 2)
   drawCard(968, 96, 888, 540, {
-    title: "12-Firm SEC EDGAR + Fieller & Andrews Tests",
-    badge: "210 ANN · 690 QTR",
+    title: "82-Firm Post-ASC 606 SEC EDGAR Panel (2,317 Qtrs)",
+    badge: "MODULE A + MODULE B",
     accent: PAL.sage,
-    alpha: b2,
+    alpha: b1,
   });
   const rows = [
-    { e: "NVDA / MSFT / TSM", reg: "Exp (phi > 1)", mult: "68% / 24%", fit: "Nonstationary Guard (G > 1)", c: PAL.sage },
-    { e: "AWS / Apple Svcs", reg: "Segment Flywheel", mult: "5.0x / 3.1x", fit: "Audited 10-K/Q R-Schedules", c: PAL.sage },
-    { e: "Dropbox (DBX)", reg: "Congested Stat.", mult: "$2.79B/yr", fit: "Fieller 95% [$2.49B, $3.52B]", c: PAL.cobalt },
-    { e: "Chegg / Intel", reg: "Andrews (p=0.029)", mult: "27.0 / 24.9", fit: "CHGG 2024Q3 · INTC 2022Q3", c: PAL.vermilion },
-    { e: "Perm Test (I vs II)", reg: "C(10,3)=120", mult: "+15.3 pp", fit: "4Y CAGR MW 2-sided p=0.033", c: PAL.amber },
+    { e: "Mod. A · YoY HPJ", reg: "Billings B=Q+dM", mult: "kappa=+0.078", fit: "p=0.012 | rho=0.861 [0.66, 0.97]", c: PAL.cobalt, rev: b1 },
+    { e: "Mod. A · Paired TY", reg: "H0: g_Q == g_B", mult: "p = 0.005", fit: "ASC 606 amortization separation", c: PAL.amber, rev: b1 },
+    { e: "Mod. B · Base Tri.", reg: "Exp x LowBuffer", mult: "-2.81 pp", fit: "WCB p=0.009 (48/48 < 0)", c: PAL.vermilion, rev: b2 },
+    { e: "Mod. B · Controls", reg: "+Usage/SMB/OpM", mult: "Suggestive", fit: "WCB p=0.132 | M* <= 1e-4", c: PAL.muted, rev: b2 },
+    { e: "Distress + App. C", reg: "CHGG/YEXT/VERI", mult: "3/25 vs 0/57", fit: "Fisher p=0.026 | GSADF p=0.25", c: PAL.sage, rev: b2 },
   ];
   rows.forEach((r, idx) => {
     const ry = 186 + idx * 84;
     ctx.save();
-    ctx.globalAlpha *= clamp(b2);
+    ctx.globalAlpha *= clamp(r.rev);
     drawRoundRect(1000, ry, 824, 68, 10, PAL.soft, r.c, 1.4);
-    drawText(r.e, 1020, ry + 41, { font: `700 18px ${FONT_SANS}`, color: PAL.ink });
-    drawText(r.reg, 1218, ry + 41, { font: `600 15.5px ${FONT_SANS}`, color: r.c });
-    drawText(r.mult, 1485, ry + 41, { font: `700 18.5px ${FONT_MONO}`, color: r.c, align: "center" });
-    drawText(r.fit, 1806, ry + 41, { font: `500 14.2px ${FONT_MONO}`, color: PAL.muted, align: "right" });
+    drawText(r.e, 1018, ry + 41, { font: `700 16.5px ${FONT_SANS}`, color: PAL.ink });
+    drawText(r.reg, 1196, ry + 41, { font: `600 14.5px ${FONT_SANS}`, color: r.c });
+    drawText(r.mult, 1425, ry + 41, { font: `700 16.5px ${FONT_MONO}`, color: r.c, align: "center" });
+    drawText(r.fit, 1808, ry + 41, { font: `500 13.2px ${FONT_MONO}`, color: PAL.muted, align: "right" });
     ctx.restore();
   });
 
   // Bottom Full-Width Ending Card (Beat 3 + Hold)
   drawCard(64, 664, 1792, 236, {
-    title: "Strategic Conclusion: Two Necessary Conditions for Durable Moats",
+    title: "Strategic Verdict: Critical-Mass Discipline & Expansion Threshold",
     badge: "VERIFIED VERDICT",
     accent: PAL.sage,
     alpha: b3,
   });
   drawRoundRect(96, 744, 836, 124, 12, PAL.sageSoft, PAL.sage, 1.8 * clamp(b3));
-  drawText("1. Clear G = (kappa * g_M) / (delta * mu_eff) >= 1", 124, 792, { font: `700 24px ${FONT_SANS}`, color: PAL.sage, alpha: b3 });
-  drawText("Sediment cross-customer assets faster than churn & obsolescence decay.", 124, 834, { font: `400 20px ${FONT_SANS}`, color: PAL.ink, alpha: b3 });
+  drawText("1. Clear M_S(eta, theta) via Retained State theta", 124, 792, { font: `700 22.5px ${FONT_SANS}`, color: PAL.sage, alpha: b3 });
+  drawText("Subsidize below cost only when kappa * psi > 1/alpha clears durable critical mass.", 124, 834, { font: `400 18.5px ${FONT_SANS}`, color: PAL.ink, alpha: b3 });
 
   drawRoundRect(988, 744, 836, 124, 12, PAL.cobaltSoft, PAL.cobalt, 1.8 * clamp(b3));
-  drawText("2. Anchor Persistent State Lock-In (o_up << 1)", 1016, 792, { font: `700 24px ${FONT_SANS}`, color: PAL.cobalt, alpha: b3 });
-  drawText("Ensure b_mid* = (1 - o_up) * rho > 0 so upstream models remain interchangeable.", 1016, 834, { font: `400 20px ${FONT_SANS}`, color: PAL.ink, alpha: b3 });
+  drawText("2. Focus Layer 1 Until Cross-Spillover s > g_1", 1016, 792, { font: `700 22.5px ${FONT_SANS}`, color: PAL.cobalt, alpha: b3 });
+  drawText("Separate Implied Billings from GAAP amortization before expanding to Layer 2.", 1016, 834, { font: `400 18.5px ${FONT_SANS}`, color: PAL.ink, alpha: b3 });
 
   return { chromeFade };
 }

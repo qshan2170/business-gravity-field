@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""Generate business-gravity-field/site/index.html from verified Lean, timeline, and SEC empirical JSON sources."""
+"""Generate business-gravity-field/site/index.html from verified V5 Lean, HJB, timeline, and SEC EDGAR JSON sources."""
 from __future__ import annotations
 
 import html
 import json
-import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 LINES_PATH = ROOT / "lean" / "theorem_lines.json"
 TIMELINE_PATH = ROOT / "video_16x9" / "frontend" / "timeline.json"
-VAL_PATH = ROOT / "paper" / "data" / "validation_summary.json"
-TEX_PATH = ROOT / "paper" / "arxiv" / "main.tex"
+VAL_PATH = ROOT / "paper" / "data" / "validation_summary_v5.json"
+HJB_PATH = ROOT / "paper" / "data" / "hjb_skiba_results.json"
 OUT_INDEX = HERE / "index.html"
 
 GH_REPO = "https://github.com/qshan2170/business-gravity-field"
 GH_BLOB = f"{GH_REPO}/blob/main/lean/BusinessGravityField.lean"
 
-# Explicit ordered catalog of all 60 Lean 4.36.0 declarations (#print axioms ledger)
-# matching main.tex Table 2 and lean/theorem_lines.json 1-to-1
+# Ordered catalog of all 84 #print axioms-audited Lean 4.36.0 declarations
+# matching main.tex Table `tab:lean_ledger` and lean/theorem_lines.json 1-to-1.
 LEAN_CATALOG = [
+    # Secs. 1-2: Jevons & Coase (10)
     ("revenue_rate_elasticity_iff", "Prop. 4.1(1)", "jevons", "Continuous Jevons revenue elasticity iff &epsilon; &gt; 1", "Kernel only"),
-    ("discrete_revenue_elasticity_iff", "Prop. 4.1(1d)", "jevons", "Discrete revenue expansion iff volume beats inverse price cut", "Kernel only"),
+    ("discrete_revenue_elasticity_iff", "Prop. 4.1(1d)", "jevons", "Discrete revenue rebound iff volume beats inverse price cut", "Kernel only"),
     ("margin_rate_pass_through_iff", "Prop. 4.1(2)", "jevons", "Gross-margin expansion condition incl. unit-cost drift dc/dt", "propext"),
     ("discrete_margin_pass_through_iff", "Prop. 4.1(2d)", "jevons", "Discrete finite gross-profit expansion iff threshold", "Kernel only"),
     ("sticky_cost_margin_erosion", "Prop. 4.1(3a)", "jevons", "Sticky cost (dc = 0) + sub-threshold expansion erodes margin", "propext"),
@@ -31,6 +31,7 @@ LEAN_CATALOG = [
     ("symmetric_zero_friction_vulnerable", "Prop. 4.2(1b)", "jevons", "Zero-friction defection boundary special case", "Kernel only"),
     ("retention_asymmetry_necessary", "Prop. 4.2(2a)", "jevons", "Customer retention requires strict asymmetry &Phi;_in &lt; &Phi;_out", "Kernel only"),
     ("retention_asymmetry_lower_bound_chain", "Prop. 4.2(2b)", "jevons", "Exact retention wedge lower bound &Delta;p &le; &Phi;_out &minus; &Phi;_in", "propext"),
+    # Secs. 3-7 (part 1): Metzler Dynamics & Competition T1-T3, T5 (17)
     ("positive_linear_functional_id", "Sec. 4.2", "metzler", "Positive weighted drift identity dV/dt for V = g_M M + &delta; Q", "Kernel only"),
     ("metzler_discriminant_nonneg", "Sec. 4.2", "metzler", "(tr J)^2 &minus; 4 det(J) &ge; 0 (strictly real spectrum)", "propext"),
     ("metzler_det_sign_iff", "Eq. (1)", "metzler", "det(J0) &gt; 0 iff G0 &lt; 1, = 0 iff G0 = 1, &lt; 0 iff G0 &gt; 1", "propext"),
@@ -48,6 +49,7 @@ LEAN_CATALOG = [
     ("share_dynamics_uncoupled_vs_coupled", "Thm. T2", "metzler", "Uncoupled anti-Matthew dilution (b &gt; 0) vs. LV concentration (&beta;&minus;&gamma;) x1 x2 &gt; b", "propext"),
     ("congested_stability_exchange_algebraic", "Thm. T3", "metzler", "Local trace &lt; 0 and determinant &gt; 0 at congested root Q**", "propext"),
     ("metzler_2x2_excludes_oscillatory_linearization", "Thm. T5", "metzler", "Real 2&times;2 Metzler eigenvalues rule out oscillatory / mixed game cycles", "propext"),
+    # Secs. 3-7 (part 2): Conditional Ceilings C1-C5 (15)
     ("subcritical_ceiling_comparative_statics_F0", "Thm. C1(a)", "ceilings", "Subcritical ceiling Q* strictly increasing in baseline demand F0", "propext"),
     ("subcritical_ceiling_comparative_statics_feedback", "Thm. C1(b)", "ceilings", "Subcritical ceiling Q* strictly increasing in feedback &kappa; g_M", "propext"),
     ("subcritical_ceiling_comparative_statics_mu0", "Thm. C1(c)", "ceilings", "Subcritical ceiling Q* strictly decreasing in core decay &mu;0", "propext"),
@@ -62,7 +64,8 @@ LEAN_CATALOG = [
     ("congested_ceiling_subcritical_compression", "Thm. C2d", "ceilings", "Quadratic congestion compresses subcritical limit strictly below Q*", "propext"),
     ("trivial_branch_iff_zero_F0", "Thm. C3", "ceilings", "Origin (0, 0) is an equilibrium branch iff baseline F0 = 0", "Kernel only"),
     ("competitive_shock_ceiling_drop", "Thm. C4", "ceilings", "Rival drag &beta; Q_rival or quality erosion strictly lowers ceiling", "propext"),
-    ("vertical_profit_ceiling_monotone", "Thm. C5", "ceilings", "Focal profit ceiling &Pi;_focal = b_BRW &Pi;_gross monotone in split &amp; flow", "propext"),
+    ("vertical_profit_ceiling_monotone", "Thm. C5", "ceilings", "Focal profit ceiling &Pi;_focal = b_BRW &Pi;_gross monotone in split &amp; flow", "Kernel only"),
+    # Secs. 3-7 (part 3): Bargaining T4 & Expansion (10)
     ("integration_deterrence_iff", "Thm. T4(1a)", "bargain", "Forward vertical deterrence iff gain &le; C_rep + C_switch + L_order", "propext"),
     ("complement_shock_flips_deterrence", "Thm. T4(1b)", "bargain", "Replication cost collapse dC strictly flips forward deterrence sign", "Kernel only"),
     ("bilateral_core_corridor_iff", "Thm. T4(2)", "bargain", "Bilateral upstream/downstream non-foreclosure core corridor", "propext"),
@@ -70,9 +73,36 @@ LEAN_CATALOG = [
     ("brw_share_exists_unique_bounds", "Thm. T4(3b)", "bargain", "Relational BRW bargaining equilibrium split b_BRW", "propext"),
     ("bargaining_collapse_corollaries", "Thm. T4(3c)", "bargain", "Middleware rent collapse at &rho; = 0 or upstream bypass = 1", "propext"),
     ("adjacent_expansion_cost_advantage", "Sec. 4", "bargain", "Shared mass M lowers fixed, CAC &amp; delivery costs vs. standalone", "propext"),
-    ("diversification_trap", "Sec. 4", "bargain", "Unrelated distraction deducts loss dL without ecosystem synergy", "propext"),
+    ("diversification_trap", "Sec. 4", "bargain", "Unrelated distraction deducts loss dL without ecosystem synergy", "Kernel only"),
     ("diversification_degrades_gravity_number", "Sec. 4", "bargain", "Core damping hike d&mu; &gt; 0 strictly lowers Gravity Number G", "propext"),
     ("diversification_can_reverse_phase_transition", "Sec. 4", "bargain", "Severe distraction pushes supercritical G0 &ge; 1 back below 1", "propext"),
+    # Secs. 9, 10, 12: Lemma 1 Dynamic Pricing, Hill Secant & Theorem 2 Resolvent/Majorant (11)
+    ("dynamic_lerner_jevons_foc_iff", "Lemma 1(a)", "hjb", "Dynamic Lerner&ndash;Jevons FOC: (p* &minus; c + &kappa;&psi;) / p* = 1 / &epsilon;_D", "propext"),
+    ("steady_state_costate_closed_form", "Lemma 1(c)", "hjb", "Closed-form stationary costate &psi;* = (p*/&epsilon;_D) Q_M / (r + &delta; + &eta;)", "Kernel only"),
+    ("steady_state_costate_decreasing_in_hazard", "Lemma 1(c)", "hjb", "Steady-state shadow value &psi;* strictly decreasing in hazard &eta;", "propext"),
+    ("isoelastic_free_pricing_corner_iff", "Lemma 1(b)", "hjb", "Isoelastic demand free-tier pricing corner p* &le; 0 iff &kappa;&psi; &ge; c", "propext"),
+    ("exp_demand_penetration_below_cost_iff", "Lemma 1(b)", "hjb", "Exponential demand below-cost penetration p*(M) &lt; c iff &kappa;&psi; &gt; 1/&alpha;", "propext"),
+    ("hill_secant_maximum_bound", "Sec. 3.2", "hjb", "Global Hill secant bound M / (K_M^2 + M^2) &le; 1 / (2 K_M)", "propext"),
+    ("hill_fold_discriminant_iff", "Sec. 3.2", "hjb", "Bistable Hill quadratic fold discriminant characterization", "propext"),
+    ("theta_haircut_resolvent_exact_iff", "Thm. 2(a)", "hjb", "Exact &Theta;-haircut resolvent [rI &minus; A + &eta;(I &minus; &Theta;)]^-1 &ge; 0 iff G_0,eff &lt; 1", "propext"),
+    ("moat_only_haircut_dominates_total_exit", "Thm. 2(b)", "hjb", "Moat-only haircut (&theta;_M = 0, &theta;_Q = 1) dominates total exit G_0,eff", "propext"),
+    ("hazard_rate_reverses_effective_gravity", "Thm. 2(b)", "hjb", "High displacement hazard &eta; pushes supercritical G_0 &gt; 1 below 1", "propext"),
+    ("hill_congested_secant_flow_majorant", "Thm. 2(c)", "hjb", "Pointwise Hill-congested flow bounded above by linear secant majorant", "propext"),
+    # Sec. 11: Theorem 3 Budget Spillover Dichotomy & 3x3 Cyclic Spectra (13)
+    ("sub_eq_iff_eq_add", "Sec. 11", "budget", "Constructive ordered-field subtraction-addition equivalence helper", "Kernel only"),
+    ("sub_add_cancel_right", "Sec. 11", "budget", "Constructive ordered-field (a &minus; b) + b = a identity", "Kernel only"),
+    ("mul_sub", "Sec. 11", "budget", "Left distributivity over ordered-field subtraction", "Kernel only"),
+    ("sub_mul", "Sec. 11", "budget", "Right distributivity over ordered-field subtraction", "Kernel only"),
+    ("eq_of_add_left", "Sec. 11", "budget", "Left additive cancellation helper over BGFOrderedField", "Kernel only"),
+    ("budget_curvature_determinant_identity", "Thm. 3(a)", "budget", "Discriminant curvature identity 4ae &minus; b^2 = 16c(g1 g2 &minus; c)", "propext"),
+    ("budgetCharPoly", "Sec. 3.4", "budget", "Unified characteristic polynomial P(G, t) across left/right/symm scaling", "Kernel only"),
+    ("budget_focus_beats_diversification", "Thm. 3(b)", "budget", "Corner focus &theta;1* = 1 dominates diversification iff s &le; max(g1, g2)", "propext"),
+    ("budget_interior_synergy_unique_optimum", "Thm. 3(b)", "budget", "Unique interior allocation &theta;1* = (s &minus; g2)/(2s &minus; g1 &minus; g2) for s &gt; g1", "propext"),
+    ("budget_diversified_ignition_iff", "Thm. 3(c)", "budget", "Subcritical layers ignite &rho;* &ge; 1 iff (1 &minus; g1)(1 &minus; g2) &le; (s &minus; 1)^2", "propext"),
+    ("rat_budget_synergy_witness", "Thm. 3(c)", "budget", "Constructive Rat witness (g1=1, g2=1/2, s=2) &rArr; &theta;1*=3/5, &rho;*=7/5", "propext"),
+    ("cyclic_3x3_metzler_factorization", "Thm. 3(d)", "budget", "Three-node cyclic Metzler factorization x^3 &minus; r^3 = (x &minus; r)(x^2 + rx + r^2)", "propext"),
+    ("cyclic_3x3_quadratic_discriminant_neg", "Thm. 3(d)", "budget", "Cyclic subdominant discriminant &minus;3r^2 &lt; 0 marks oscillatory boundary", "propext"),
+    # Secs. 3-7 (part 4): Rat Model, Independence & Witnesses (8)
     ("instBGFOrderedFieldRat", "Model &Qopf;", "witness", "Constructive BGFOrderedField instantiation for Lean 4 Rat", "propext, choice, Quot"),
     ("independence_neg_gM_breaks_discriminant", "Axiom Check", "witness", "Negative independence counter-model: g_M &lt; 0 yields discriminant &lt; 0", "propext"),
     ("rat_subcritical_ceiling_witness", "Witness 7B", "witness", "Constructive subcritical G0 = 1/4, Q* = 2 witness over any ordered field", "propext"),
@@ -83,12 +113,45 @@ LEAN_CATALOG = [
     ("rat_model_applied_witness", "Witness 7F", "witness", "Concrete BGFModel Rat verification confirming non-vacuity", "propext, choice, Quot"),
 ]
 
+assert len(LEAN_CATALOG) == 84, f"Expected 84 audited Lean decls, got {len(LEAN_CATALOG)}"
+
 FIGURES = [
-    ("fig1_phase_diagram.svg", "Figure 1 · Metzler Phase Diagram &amp; Transcritical Bifurcation", "Separates bounded subcritical equilibria ($G_0 &lt; 1$), unbounded linear supercritical compounders ($G_0 &gt; 1, \\gamma = 0$), and positive logistic carrying capacities ($M^{**}, Q^{**}$).", True),
-    ("fig2_jevons_coase_boundary.svg", "Figure 2 · Dual-Layer Jevons Expansion &amp; Coase Retention Boundary", "(A) Price compression erodes gross profit unless unit cost declines concurrently ($\\dot{c} &lt; 0$). (B) Retention holds strictly when $\\Delta p &lt; \\Phi_{\\mathrm{out}} - \\Phi_{\\mathrm{in}}$.", False),
-    ("fig3_bargaining_deterrence.svg", "Figure 3 · BRW Bilateral Profit Share ($b_{\\mathrm{BRW}}$) &amp; Deterrence Flip", "(A) Contour of $b_{\\mathrm{BRW}} = o_{\\mathrm{mid}} + \\rho(1 - o_{\\mathrm{up}} - o_{\\mathrm{mid}})$ showing wrapper collapse as $o_{\\mathrm{up}} \\to 1$. (B) Replication shock $dC$ reversing forward deterrence (Witness 7D).", False),
-    ("fig4_empirical_sec_validation.svg", "Figure 4 · 12-Firm Audited SEC EDGAR XBRL Empirical Validation", "(A) Multi-year revenue multiples across Archetypes I–III. (B) Exact $C(10,3)=120$ permutation separation on 4Y CAGR vs. operating margin. (C) Dropbox (DBX) seasonal AR(2) + Fieller 95% ceiling band. (D) Andrews (1993) $\\sup W$ structural break profiles for Chegg and Intel.", True),
-    ("fig5_ai_supply_chain_endgame.svg", "Figure 5 · Conditional Revenue Ceilings &amp; AI Supply-Chain Endgame", "(A) Structural endgame quadrants across $(o_{\\mathrm{up}}, G_0)$. (B) Conditional revenue ceiling trajectories for C1, C2, and C4 competitive shocks across $G_0$.", True),
+    (
+        "fig1_hjb_skiba_haircut.svg",
+        "Figure 1 · Upwind Viscosity HJB, Skiba Cushioning &amp; Kamke Majorant",
+        "(A) Optimal pricing $p^*(M)$ exhibits sharp Skiba jumps into below-cost penetration ($p^* &lt; c = 1.45$, reaching free tier $p^*=0$). (B) Partial retention $\\theta \\in (0,1)$ cushions critical mass $M_S(\\eta, \\theta)$ below total exit ($\theta=0$), while $\\partial M_S / \\partial \\eta &gt; 0$ across all calibrated sweeps. (C) Pointwise Kamke gap $V_{\\mathrm{Kamke}} - V_{\\mathrm{HJB}} &gt; 0$ widens cleanly under grid refinement.",
+        True,
+    ),
+    (
+        "fig2_budget_spillover_dichotomy.svg",
+        "Figure 2 · Theorem 3 Budget-Constrained Two-Layer Spillover Phase Diagram",
+        "(A) Partitions $(g_2, s)$ at fixed $g_1 = 0.70$ into Corner Focus ($s \\le g_1$), Interior Subcritical Synergy ($g_1 &lt; s &lt; 1 + \\sqrt{(1-g_1)(1-g_2)}$), and Diversified Ignition ($\\rho^* \\ge 1$). (B) Curvature threshold $s = \\sqrt{g_1 g_2}$ separates convexity/concavity without justifying premature budget splitting until $s &gt; g_1$.",
+        True,
+    ),
+    (
+        "fig3_sec_panel_var_accounting_null.svg",
+        "Figure 3 · Module A: Growth/Toda&ndash;Yamamoto Panel VAR &amp; Pre-2022 Contract-Liability Buffers",
+        "(A) Stationary YoY-growth HPJ ($B=1,999$) vs. Toda&ndash;Yamamoto log-level lagged moat coefficients ($\\Delta_{\\mathrm{TY}} = +0.1534$, paired $p = 0.005$ rejecting Revenue-vs-Billings equality). (B) Pre-Nov-2022 median $M/Q$ buffers across 80 issuers showing all 3 distressed exits inside the $+1$ exposed cohort.",
+        True,
+    ),
+    (
+        "fig4_genai_did_event_study.svg",
+        "Figure 4 · Module B: Quarterly GenAI Event Study (`ProductExp x LowMoat`, 2021Q1&ndash;2026Q2)",
+        "Pre-trends stay flat before Nov 2022 (Wald $p = 0.377$ Billings, $p = 0.741$ Revenue) and 2022 rate placebos are null ($p = 0.651$), followed by progressive post-2023Q1 conditional deceleration in shallow-buffer exposed tools.",
+        True,
+    ),
+    (
+        "fig5_chained_threshold_heterogeneity.svg",
+        "Figure 5 · Module B 48-Cell Specification Curve &amp; Survivorship Attrition",
+        "(A) All 48 specification variants stay negative (`32/48` $p&lt;0.05$, `42/48` $p&lt;0.10$), while business-model controls attenuate Billings ($p_{\\mathrm{WCB}}=0.132$). (B) Exact one-sided Fisher distress concentration ($3/25$ vs. $0/57$, $p=0.0260$).",
+        False,
+    ),
+    (
+        "fig6_lean4_architecture_and_oos.svg",
+        "Figure 6 · Appendix C: Clark&ndash;West OOS Gains &amp; Log-Level PSY GSADF Stability",
+        "(A) Expanding-window Clark&ndash;West MSPE-adjusted $t$-statistics reject constant growth in `53.0%` of `66` SEC V5 issuers ($p&lt;0.10$, median $t=1.53$). (B) Drift-adjusted log-level GSADF yields pooled Fisher $\\chi^2 = 23.84$ ($p = 0.2495$).",
+        False,
+    ),
 ]
 
 
@@ -101,12 +164,21 @@ def fmt_mmss(sec: float) -> str:
     return f"{m}:{s:02d}"
 
 
+def fmt_p(p: float | None) -> str:
+    if p is None:
+        return "&mdash;"
+    if p < 1e-4:
+        return "&lt;10<sup>&minus;4</sup>"
+    return f"{p:.4f}"
+
+
 def main() -> None:
     theorem_lines = json.loads(LINES_PATH.read_text(encoding="utf-8"))
     timeline = json.loads(TIMELINE_PATH.read_text(encoding="utf-8"))
     val = json.loads(VAL_PATH.read_text(encoding="utf-8"))
+    hjb = json.loads(HJB_PATH.read_text(encoding="utf-8"))
 
-    # Chapter buttons from timeline.json
+    # Video chapters
     chapter_btns = []
     for i, sc in enumerate(timeline["scenes"]):
         st = float(sc["start"])
@@ -117,13 +189,13 @@ def main() -> None:
             f'<span>{i + 1}. {title}</span><span class="chapter-time">{fmt_mmss(st)}</span></button>'
         )
     chapters_html = "\n".join(chapter_btns)
+    dur_str = fmt_mmss(timeline["total_duration"])
 
-    # Dynamic counts by category for Lean filter tabs
+    # Lean catalog rows
     cat_counts: dict[str, int] = {}
     for _, _, cat, _, _ in LEAN_CATALOG:
         cat_counts[cat] = cat_counts.get(cat, 0) + 1
 
-    # Lean matrix rows from LEAN_CATALOG + exact #L anchors
     lean_rows = []
     for ident, ref, cat, prop_desc, ax in LEAN_CATALOG:
         ln = theorem_lines.get(ident)
@@ -141,73 +213,153 @@ def main() -> None:
         )
     lean_rows_html = "\n".join(lean_rows)
 
-    # Empirical summary rows directly from validation_summary.json (12 firms + 2 continuous segments)
-    ar2_map = {r["series_id"]: r for r in val["quarterly_ar2_fieller"]}
-    nls_rows = val["annual_nls_aicc"]
-    perm = val["exact_permutation_I_vs_II"]
-    cagr_stat = perm["trailing_4y_cagr_pct"]
-    opm_stat = perm["latest_op_margin_pct"]
-    brk_list = {b["series_id"]: b for b in val["andrews_structural_breaks"]["archetype_III_family_holm"]}
-    brk_dbx = val["andrews_structural_breaks"]["mature_congested_benchmark"]
+    # Module A metrics from validation_summary_v5.json
+    ma = val["module_a_hpj_var"]
+    cb = ma["calibration_bridge"]
+    ty_paired = cb["toda_yamamoto_paired_test"]
+    gr_r = ma["growth_revenue"]
+    gr_b = ma["growth_billings"]
+    gr_r19 = ma["growth_revenue_2019plus"]
+    gr_b19 = ma["growth_billings_2019plus"]
+    da_r = ma["disjoint_annual_revenue"]
+    da_b = ma["disjoint_annual_billings"]
+    ty_r = ma["toda_yamamoto"]["revenue"]
+    ty_b = ma["toda_yamamoto"]["billings"]
+    ty_b19 = ma["toda_yamamoto"]["billings_2019plus"]
 
-    arch_labels = {
-        "I_Supercritical": "I &middot; Supercritical",
-        "II_Subcritical_Congested": "II &middot; Subcritical / Congested",
-        "III_Structural_Break": "III &middot; Structural Break",
-    }
+    mod_a_rows = [
+        (
+            "YoY Growth HPJ: Revenue (&Delta;<sub>4</sub> ln Q)",
+            f"2018Q1&ndash;2026Q3 ({gr_r['n_obs']:,} / {gr_r['n_firms']})",
+            f"{gr_r['hpj']['kappa_F_to_M']:+.4f} ({gr_r['hpj']['se_kappa']:.3f})",
+            fmt_p(gr_r["hpj"]["p_emp_kappa"]),
+            f"{gr_r['hpj']['g_M_to_F']:+.4f} ({gr_r['hpj']['se_g']:.3f})",
+            fmt_p(gr_r["hpj"]["p_emp_g"]),
+            f"{gr_r['hpj']['rho']:.4f} [{gr_r['hpj']['rho_ci95'][0]:.3f}, {gr_r['hpj']['rho_ci95'][1]:.3f}]",
+        ),
+        (
+            "YoY Growth HPJ: Implied Billings (&Delta;<sub>4</sub> ln B)",
+            f"2018Q1&ndash;2026Q3 ({gr_b['n_obs']:,} / {gr_b['n_firms']})",
+            f"<strong>{gr_b['hpj']['kappa_F_to_M']:+.4f}</strong> ({gr_b['hpj']['se_kappa']:.3f})",
+            f"<strong>{fmt_p(gr_b['hpj']['p_emp_kappa'])}</strong>",
+            f"{gr_b['hpj']['g_M_to_F']:+.4f} ({gr_b['hpj']['se_g']:.3f})",
+            fmt_p(gr_b["hpj"]["p_emp_g"]),
+            f"{gr_b['hpj']['rho']:.4f} [{gr_b['hpj']['rho_ci95'][0]:.3f}, {gr_b['hpj']['rho_ci95'][1]:.3f}]",
+        ),
+        (
+            "YoY Growth HPJ: Revenue (Post-ASC 2019Q1+)",
+            f"2019Q1&ndash;2026Q3 ({gr_r19['n_obs']:,} / {gr_r19['n_firms']})",
+            f"{gr_r19['hpj']['kappa_F_to_M']:+.4f} ({gr_r19['hpj']['se_kappa']:.3f})",
+            fmt_p(gr_r19["hpj"]["p_emp_kappa"]),
+            f"{gr_r19['hpj']['g_M_to_F']:+.4f} ({gr_r19['hpj']['se_g']:.3f})",
+            fmt_p(gr_r19["hpj"]["p_emp_g"]),
+            f"{gr_r19['hpj']['rho']:.4f} [{gr_r19['hpj']['rho_ci95'][0]:.3f}, {gr_r19['hpj']['rho_ci95'][1]:.3f}]",
+        ),
+        (
+            "YoY Growth HPJ: Billings (Post-ASC 2019Q1+)",
+            f"2019Q1&ndash;2026Q3 ({gr_b19['n_obs']:,} / {gr_b19['n_firms']})",
+            f"{gr_b19['hpj']['kappa_F_to_M']:+.4f} ({gr_b19['hpj']['se_kappa']:.3f})",
+            fmt_p(gr_b19["hpj"]["p_emp_kappa"]),
+            f"{gr_b19['hpj']['g_M_to_F']:+.4f} ({gr_b19['hpj']['se_g']:.3f})",
+            fmt_p(gr_b19["hpj"]["p_emp_g"]),
+            f"{gr_b19['hpj']['rho']:.4f} [{gr_b19['hpj']['rho_ci95'][0]:.3f}, {gr_b19['hpj']['rho_ci95'][1]:.3f}]",
+        ),
+        (
+            "Disjoint Q4 Annual Within-FE: ln Q<sup>LTM</sup>",
+            f"Annual Clustered ({da_r['n_obs']} / {da_r['n_firms']})",
+            f"{da_r['within_fe']['kappa_F_to_M']:+.4f} ({da_r['within_fe']['se_kappa']:.3f})",
+            fmt_p(da_r["within_fe"]["p_kappa"]),
+            f"{da_r['within_fe']['g_M_to_F']:+.4f} ({da_r['within_fe']['se_g']:.3f})",
+            fmt_p(da_r["within_fe"]["p_g"]),
+            f"{da_r['within_fe']['rho']:.4f}",
+        ),
+        (
+            "Disjoint Q4 Annual Within-FE: ln B<sup>LTM</sup>",
+            f"Annual Clustered ({da_b['n_obs']} / {da_b['n_firms']})",
+            f"{da_b['within_fe']['kappa_F_to_M']:+.4f} ({da_b['within_fe']['se_kappa']:.3f})",
+            fmt_p(da_b["within_fe"]["p_kappa"]),
+            f"{da_b['within_fe']['g_M_to_F']:+.4f} ({da_b['within_fe']['se_g']:.3f})",
+            fmt_p(da_b["within_fe"]["p_g"]),
+            f"{da_b['within_fe']['rho']:.4f}",
+        ),
+        (
+            "Toda&ndash;Yamamoto VAR(2): ln Q<sub>t</sub>",
+            f"Log-level 2018+ ({ty_r['n_obs']:,} / {ty_r['n_firms']})",
+            f"{ty_r['lag1_F_to_M_kappa']:+.4f} ({ty_r['se_kappa']:.3f})",
+            fmt_p(ty_r["p_ty_F_to_M"]),
+            f"{ty_r['lag1_M_to_F_g']:+.4f} ({ty_r['se_g']:.3f})",
+            fmt_p(ty_r["p_ty_M_to_F"]),
+            f"Paired H<sub>0</sub>: &Delta; = {ty_paired['diff_g_Q_minus_B']:+.4f}",
+        ),
+        (
+            "Toda&ndash;Yamamoto VAR(2): ln B<sub>t</sub>",
+            f"Log-level 2018+ ({ty_b['n_obs']:,} / {ty_b['n_firms']})",
+            f"<strong>{ty_b['lag1_F_to_M_kappa']:+.4f}</strong> ({ty_b['se_kappa']:.3f})",
+            f"<strong>{fmt_p(ty_b['p_ty_F_to_M'])}</strong>",
+            f"{ty_b['lag1_M_to_F_g']:+.4f} ({ty_b['se_g']:.3f})",
+            fmt_p(ty_b["p_ty_M_to_F"]),
+            f"<strong>p = {ty_paired['p_emp_diff']:.3f}</strong> ({ty_paired['n_firms_common']} common)",
+        ),
+        (
+            "Toda&ndash;Yamamoto VAR(2): ln B<sub>t</sub> (2019Q1+)",
+            f"Log-level 2019+ ({ty_b19['n_obs']:,} / {ty_b19['n_firms']})",
+            f"{ty_b19['lag1_F_to_M_kappa']:+.4f} ({ty_b19['se_kappa']:.3f})",
+            fmt_p(ty_b19["p_ty_F_to_M"]),
+            f"{ty_b19['lag1_M_to_F_g']:+.4f} ({ty_b19['se_g']:.3f})",
+            fmt_p(ty_b19["p_ty_M_to_F"]),
+            f"G<sub>eff</sub> = {cb['effective_gravity_point']:.4f} [{cb['effective_gravity_ci95'][0]:.3f}, {cb['effective_gravity_ci95'][1]:.3f}]",
+        ),
+    ]
+    mod_a_rows_html = "\n".join(
+        f"<tr><td><strong>{a}</strong></td><td>{b}</td><td>{c}</td><td>{d}</td><td>{e}</td><td>{f}</td><td>{g}</td></tr>"
+        for a, b, c, d, e, f, g in mod_a_rows
+    )
 
-    emp_rows = []
-    for nr in nls_rows:
-        sid = nr["series_id"]
-        ar = ar2_map.get(sid)
-        arch_lbl = arch_labels.get(nr["archetype"], nr["archetype"])
-        cagr_str = f'{nr["cagr_4y_pct"]:+.2f}%' if nr.get("cagr_4y_pct") is not None else "&mdash;"
-        opm_str = f'{nr["latest_op_margin_pct"]:.1f}%' if nr.get("latest_op_margin_pct") is not None else "&mdash;"
-        daicc = nr.get("delta_aicc_logistic_vs_exp")
-        daicc_str = f'{daicc:+.2f} ({nr["best_aicc_model"][:3].title()})' if daicc is not None else "&mdash;"
-        if ar is not None:
-            phi_str = f'{ar["persistence_sum"]:.4f} ({ar["max_root_modulus"]:.3f})'
-            ttm_str = f'${ar["latest_ttm_m"]:,.0f}M'
-            if ar["ceiling_ann_m"] is not None:
-                ceil_str = (
-                    f'<strong>${ar["ceiling_ann_m"]:,.1f}M/yr</strong> '
-                    f'<span style="color:#6b7280;font-size:0.8rem;">[{ar["fieller_95_low_m"]:,.1f}, {ar["fieller_95_high_m"]:,.1f}]</span>'
-                )
-            elif ar["guard_reason"] == "nonstationary_or_unit_root":
-                ceil_str = '<span style="color:#0f766e;">Guard: Nonstationary (&phi; &ge; 1)</span>'
-            else:
-                ceil_str = '<span style="color:#b45309;">Guard: Fieller denom. unbounded</span>'
-        else:
-            phi_str = "Annual 20-F/EUR"
-            ttm_str = f'{nr["latest_rev_m"]:,.0f} {nr["currency"]}M'
-            ceil_str = f'{nr["n_years"]}Y {nr["best_aicc_model"].title()} AICc'
+    # Module B metrics from validation_summary_v5.json
+    mb = val["module_b_genai_did"]
+    sr = mb["sample_reconciliation"]
+    md = mb["main_did"]
+    yb, yq, sm, mq = md["yoy_b"], md["yoy_q"], md["sm_ratio"], md["mq_ratio"]
+    es_b, es_q, es_sm = mb["event_study"]["yoy_b"], mb["event_study"]["yoy_q"], mb["event_study"]["sm_ratio"]
+    sc = mb["specification_curve"]
+    sc_neg = sum(1 for r in sc if r["beta"] < 0)
+    sc_p05 = sum(1 for r in sc if r["p_cluster"] < 0.05)
+    sc_p10 = sum(1 for r in sc if r["p_cluster"] < 0.10)
 
-        if sid in brk_list:
-            b = brk_list[sid]
-            brk_str = f'<strong>{b["break_date"]}</strong> (supW={b["sup_wald"]:.2f}, p_H={b["holm_bonferroni_p"]:.3f})'
-        elif sid == "DBX":
-            brk_str = f'{brk_dbx["break_date"]} slowdown (supW={brk_dbx["sup_wald"]:.1f})'
-        else:
-            brk_str = "No A6 break"
+    def did_cell(entry: dict, bold: bool = False, include_fdr: bool = False) -> str:
+        b = f"{entry['beta']:+.4f}"
+        if bold:
+            b = f"<strong>{b}</strong>"
+        parts = [f"{b} ({entry['se']:.4f})"]
+        p_txt = f"p={entry['p_cluster']:.4f}"
+        if entry.get("p_wcb") is not None:
+            p_txt += f"; WCB={entry['p_wcb']:.4f}"
+        if include_fdr and entry.get("fdr_q") is not None:
+            p_txt += f"; q={entry['fdr_q']:.4f}"
+        parts.append(f'<br><span style="color:#6b7280;font-size:0.78rem;">{p_txt}</span>')
+        return "".join(parts)
 
-        emp_rows.append(
-            f'<tr>'
-            f'<td><strong>{html.escape(sid)}</strong> <span style="color:#6b7280;font-size:0.78rem;">({html.escape(nr["scope"])})</span></td>'
-            f'<td>{arch_lbl}</td>'
-            f'<td>{phi_str}</td>'
-            f'<td>{ttm_str}</td>'
-            f'<td>{ceil_str}</td>'
-            f'<td>{cagr_str}</td>'
-            f'<td>{opm_str}</td>'
-            f'<td>{daicc_str}</td>'
-            f'<td>{brk_str}</td>'
-            f'</tr>'
-        )
-    emp_rows_html = "\n".join(emp_rows)
+    mod_b_rows_html = "\n".join([
+        f"<tr><td>Unconditional Exp &times; Post</td><td>{did_cell(yb['unconditional_exp_post'])}</td><td>{did_cell(yq['unconditional_exp_post'])}</td><td>{did_cell(sm['unconditional_exp_post'])}</td><td>{did_cell(mq['unconditional_exp_post'])}</td></tr>",
+        f"<tr><td><strong>Base Triple (Exp &times; z<sub>LowMoat</sub> &times; Post)</strong></td><td>{did_cell(yb['triple_low_moat'], bold=True, include_fdr=True)}</td><td>{did_cell(yq['triple_low_moat'], bold=True, include_fdr=True)}</td><td>{did_cell(sm['triple_low_moat'], include_fdr=True)}</td><td>{did_cell(mq['triple_low_moat'], include_fdr=True)}</td></tr>",
+        f"<tr><td>+ Usage / SMB / OpMargin &times; Post</td><td>{did_cell(yb['triple_with_usage_smb_burn'])}</td><td>{did_cell(yq['triple_with_usage_smb_burn'])}</td><td>{did_cell(sm['triple_with_usage_smb_burn'])}</td><td>{did_cell(mq['triple_with_usage_smb_burn'])}</td></tr>",
+        f"<tr><td>ASU 2021-08 M&amp;A Jump Filter</td><td>{did_cell(yb['ma_jump_filtered'])}</td><td>{did_cell(yq['ma_jump_filtered'])}</td><td>{did_cell(sm['ma_jump_filtered'])}</td><td>{did_cell(mq['ma_jump_filtered'])}</td></tr>",
+        f"<tr><td>Leave-3-Out (-CHGG, YEXT, VERI; N=77)</td><td>{did_cell(yb['leave_3_out_no_distressed'])}</td><td>{did_cell(yq['leave_3_out_no_distressed'])}</td><td>{did_cell(sm['leave_3_out_no_distressed'])}</td><td>{did_cell(mq['leave_3_out_no_distressed'])}</td></tr>",
+        f"<tr><td>Active-Only Survivors (N=61)</td><td>{did_cell(yb['active_only_survivors'])}</td><td>{did_cell(yq['active_only_survivors'])}</td><td>{did_cell(sm['active_only_survivors'])}</td><td>{did_cell(mq['active_only_survivors'])}</td></tr>",
+        f"<tr><td>2022 Rate-Shock Placebo (2022Q1&ndash;Q3)</td><td>{did_cell(yb['rate_shock_placebo_2022Q1_Q3'])}</td><td>{did_cell(yq['rate_shock_placebo_2022Q1_Q3'])}</td><td>{did_cell(sm['rate_shock_placebo_2022Q1_Q3'])}</td><td>{did_cell(mq['rate_shock_placebo_2022Q1_Q3'])}</td></tr>",
+        (
+            f"<tr><td>Pre-trend Wald p (df=6) &amp; Rambachan&ndash;Roth M&#772;*</td>"
+            f"<td>p={es_b['pretrend_p']:.4f}; M&#772;*={es_b['rambachan_roth']['breakdown_M_bar_abs']:.5f}</td>"
+            f"<td>p={es_q['pretrend_p']:.4f}; M&#772;*={es_q['rambachan_roth']['breakdown_M_bar_abs']:.4f}</td>"
+            f"<td>p={es_sm['pretrend_p']:.4f}; M&#772;*={es_sm['rambachan_roth']['breakdown_M_bar_abs']:.4f}</td>"
+            f"<td>&mdash;</td></tr>"
+        ),
+    ])
 
-    dbx_ar = ar2_map["DBX"]
-    chgg_b = brk_list["CHGG"]
-    intc_b = brk_list["INTC"]
+    app_c = val["appendix_c_diagnostics"]
+    fisher_gsadf = app_c["pooled_fisher_log_gsadf"]
+    cw_v5 = app_c["clark_west_sec_v5_summary"]
+    rich0, rich1 = hjb["richardson_skiba"][0], hjb["richardson_skiba"][1]
 
     fig_cards = []
     for fname, title, desc, is_wide in FIGURES:
@@ -222,14 +374,16 @@ def main() -> None:
         )
     figures_html = "\n".join(fig_cards)
 
-    dur_str = fmt_mmss(timeline["total_duration"])
+    pm = val["panel_metadata"]
+    n_firms_tot = pm["n_firms_total"]
+    n_firms_pre = pm["n_pre2022_firms"]
 
     html_doc = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Business Gravity Field Theory · Qingyuan Shan (Maniphys Inc.)</title>
+  <title>Installed-Base Pricing, Critical Mass &amp; Multi-Layer Ecosystems &middot; Qingyuan Shan (Maniphys Inc.)</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="styles.css" />
@@ -239,7 +393,7 @@ def main() -> None:
 <body>
   <header class="site-nav">
     <div class="nav-inner">
-      <div class="nav-brand">Business Gravity Field Theory</div>
+      <div class="nav-brand">Business Gravity Field</div>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#explainer-video">Video</a>
         <a href="#framework">Theory</a>
@@ -255,41 +409,42 @@ def main() -> None:
   <section class="hero">
     <div class="container">
       <div class="hero-tag-row">
-        <span class="pill-tag">Elsevier elsarticle Preprint (Journal of Economic Behavior &amp; Organization Style)</span>
-        <span class="pill-tag">arXiv: econ.TH / cs.GT / math.DS / cs.LO &middot; JEL: D21, D23, L14, C61, C62, C78</span>
-        <span class="pill-tag sage">Lean 4.36.0 &middot; 59 Domain Theorems + Rat Instantiation &middot; Zero sorry</span>
+        <span class="pill-tag">Preprint &middot; 21 Pages &middot; ArXiv Tarball Available</span>
+        <span class="pill-tag">arXiv: econ.TH / cs.GT / math.DS / cs.LO &middot; JEL: C61, C62, C63, D21, L12, L22, O33</span>
+        <span class="pill-tag sage">Lean 4.36.0 &middot; 171 Declarations (84 Audited Theorems) &middot; Zero sorry</span>
       </div>
-      <h1>Business Gravity Field Theory: A Metzler Dynamical and Institutional Framework for Ecosystem Lock-In, Conditional Revenue Ceilings, and Formal Verification in Lean 4</h1>
+      <h1>Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence</h1>
       <div class="author-block">
         <span class="author-name">Qingyuan Shan</span>
         <span class="author-affil">Maniphys Inc.</span>
-        <span class="author-meta">Correspondence: <code>shanqingyuan@manifold-s.com</code> &middot; December 2026</span>
+        <span class="author-meta">Correspondence: <code>shanqingyuan@manifold-s.com</code> &middot; December 2026 &middot; Toolkit: <em>Business Gravity Field</em></span>
       </div>
       <p class="hero-lead">
-        Under explicit Axioms <strong>A0&ndash;A7</strong>, we model firm revenue flow $Q(t)$ and deposited ecosystem mass $M(t)$ as a coupled $2\\times 2$ Metzler dynamical system governed by $G_0 = \\kappa g_M / (\\delta \\mu_0) = R_0^2$, unifying dual-layer Jevons elasticity, Coase boundary asymmetry, five competitive-regime theorems (<strong>T1&ndash;T5</strong>, proving game theory is <em>not</em> a subset because $2\\times 2$ Metzler Jacobians strictly exclude oscillatory cycles), and five conditional revenue ceilings (<strong>C1&ndash;C5</strong>). All 59 domain theorems plus constructive <code>Rat</code> instantiation are machine-checked in pure Lean 4.36.0 with zero <code>Classical.choice</code> across parametric proofs and evaluated empirically on 12 audited SEC EDGAR firms and 2 continuous business segments.
+        Under Axioms <strong>A0&ndash;A7</strong>, we study optimal penetration pricing $p^*(M)$ over accumulated customer installed base $M_t \\ge 0$ subject to S-shaped Hill feedback, carrying-capacity congestion, and Poisson displacement shocks $(\\eta, \\theta)$ shrinking $M_t \\mapsto \\theta M_t$. <strong>Theorem 1</strong> establishes unique constrained viscosity HJB solutions, below-cost pricing near Skiba critical mass $M_S$, exact $\\partial M_S/\\partial\\eta &gt; 0$ under total exit ($\\theta=0$), and partial-haircut cushioning ($\\theta&gt;0$) via monotone Barles&ndash;Souganidis upwind finite differences. <strong>Theorem 2</strong> proves exact $\\Theta$-resolvent nonnegativity and pointwise Kamke linear majorants, while <strong>Theorem 3</strong> derives the sharp two-layer budget dichotomy: diversification beats corner specialization iff cross-spillover $s = \\sqrt{{c_{{12}} c_{{21}}}} &gt; \\max(g_1, g_2)$. A <strong>171-declaration</strong> (<strong>84</strong> audited) Lean 4.36.0 core machine-checks all finite-dimensional propositions, tested empirically across <strong>{n_firms_tot} US-GAAP SEC EDGAR SaaS/cloud issuers</strong> (2,317 firm-quarters, 2018Q1&ndash;2026Q3, incl. 19 exits).
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="business_gravity_field_paper.pdf">Download JEBO PDF (26 Pages)</a>
+        <a class="btn btn-primary" href="business_gravity_field_paper.pdf">Download ArXiv PDF (21 Pages)</a>
         <a class="btn" href="paper.html">Read Interactive HTML Paper</a>
-        <a class="btn btn-sage" href="{GH_REPO}" target="_blank" rel="noopener">Full GitHub Repository (Code, Data, Simulator &amp; Lean)</a>
+        <a class="btn btn-sage" href="{GH_REPO}" target="_blank" rel="noopener">GitHub Repo (Code, HJB, Data, Simulator &amp; Lean)</a>
+        <a class="btn" href="{GH_REPO}/raw/main/paper/arxiv_submission.tar.gz" target="_blank" rel="noopener">ArXiv Source Tarball</a>
         <a class="btn" href="#explainer-video">Watch 16:9 Explainer ({dur_str})</a>
       </div>
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-num">59 + Rat</div>
-          <div class="stat-label">Audited Lean 4.36.0 theorems; 0 <code>Classical.choice</code> across parametric proofs</div>
+          <div class="stat-num">84 / 171</div>
+          <div class="stat-label">Audited / total Lean 4.36.0 decls; 0 <code>Classical.choice</code> across 82 parametric proofs</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num">12 Firms + 2 Seg.</div>
-          <div class="stat-label">690 continuous SEC EDGAR quarters + 210 annual filings w/ exact Fieller CIs</div>
+          <div class="stat-num">{n_firms_tot} Issuers &middot; 2,317 Qtrs</div>
+          <div class="stat-label">Survivorship-aware post-ASC 606 SEC panel (2018Q1&ndash;2026Q3, incl. 19 exits)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num">A0&ndash;A7 &amp; C1&ndash;C5</div>
-          <div class="stat-label">Explicit ordered-field axioms, T1&ndash;T5 competition bounds &amp; ceiling predictor</div>
+          <div class="stat-num">p = {ty_paired['p_emp_diff']:.3f}</div>
+          <div class="stat-label">Paired TY test separates GAAP Revenue amortization vs. Implied Billings</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num">p = 0.0333</div>
-          <div class="stat-label">Exact $C(10,3)=120$ permutation gap + Andrews Holm-corrected structural breaks</div>
+          <div class="stat-num">{sc_neg} / {len(sc)} &lt; 0</div>
+          <div class="stat-label">GenAI Triple-DiD spec curve ({sc_p05}/{len(sc)} p&lt;0.05; Fisher exit p={sr['fisher_exact_distress_3_of_25_vs_0_of_57_p']:.3f}; suggestive)</div>
         </div>
       </div>
     </div>
@@ -299,9 +454,9 @@ def main() -> None:
     <div class="container">
       <div class="section-header">
         <div class="section-kicker">1080p Academic Monograph Walkthrough</div>
-        <h2 class="section-title">Video Explainer: Axioms, Ceilings, Competition &amp; SEC Validation</h2>
+        <h2 class="section-title">Video Explainer: Penetration HJB, Skiba Hazards, Multi-Layer Dichotomy &amp; SEC Data</h2>
         <p class="section-desc">
-          A rigorous 16:9 walkthrough of the planar Metzler phase transition, Coase friction wedge, conditional revenue ceilings (C1&ndash;C5), BRW bilateral bargaining and game-theory boundary (T5), four real-world cases (CUDA, ByteDance, AI coding wrappers, smartphone shock), and the 12-firm SEC EDGAR panel.
+          A rigorous 16:9 academic walkthrough covering Axioms A0&ndash;A7, dynamic Lerner&ndash;Jevons below-cost pricing (Lemma 1), viscosity Skiba jumps and partial-haircut cushioning (Theorem 1), $\\Theta$-resolvent and Kamke bounds (Theorem 2), the two-layer spillover dichotomy vs. 3&times;3 cyclic modes (Theorem 3), and the 82-firm post-ASC 606 SEC EDGAR evidence.
         </p>
       </div>
       <div class="theater-wrap">
@@ -328,32 +483,32 @@ def main() -> None:
   <section id="framework" class="section">
     <div class="container">
       <div class="section-header">
-        <div class="section-kicker">Axiomatic Mathematical Core (A0&ndash;A7, T1&ndash;T5, C1&ndash;C5)</div>
-        <h2 class="section-title">Core Equations, Conditional Ceilings &amp; Game-Theory Boundary</h2>
+        <div class="section-kicker">Axiomatic Mathematical Core (Lemma 1 &amp; Theorems 1&ndash;3)</div>
+        <h2 class="section-title">HJB Penetration Pricing, $\\Theta$-Resolvents, and Two-Layer Allocation</h2>
         <p class="section-desc">
-          Here &ldquo;business gravity field&rdquo; denotes a coupled $2\\times 2$ Metzler cooperative system mathematically isomorphic to $R_0^2$, distinct from gravity equations in international trade. Every result rests strictly on Axioms <strong>A0&ndash;A7</strong> without hidden completeness assumptions.
+          Every statement in Sections 2&ndash;5 is explicitly partitioned into four epistemic tiers: Lean 4.36.0 mechanized algebra/spectra, continuum analytical PDE/control proofs (Soner; Barles&ndash;Imbert; Dechert&ndash;Nishimura&ndash;Amir), monotone upwind finite differences, and observational SEC EDGAR econometrics.
         </p>
       </div>
       <div class="cards-2">
         <article class="card">
-          <h3>1. Metzler System, Gravity Number ($G_0$) &amp; Unification</h3>
-          <div class="math-display-box">$$\\dot{{M}} = \\kappa Q - \\delta M, \\qquad \\dot{{Q}} = F_0 + g_M M - \\mu_0 Q - \\gamma Q^2, \\qquad G_0 = \\frac{{\\kappa g_M}}{{\\delta \\mu_0}} = R_0^2$$</div>
-          <p>Under <strong>A0&ndash;A1</strong>, network effects act on $\\kappa g_M$ (still capped if churn leaves $G_0 &lt; 1$), scale compression lowers $\\mu_0$ without inducing criticality when $\\kappa g_M = 0$, and Matthew pull-away holds strictly when $G_0 &gt; 1$ and $\\gamma = 0$. Positive logistic congestion $\\gamma &gt; 0$ turns unforced runaway growth into finite capacity $(\\mu_0/\\gamma)(G_0-1)$.</p>
+          <h3>1. Dynamic Lerner&ndash;Jevons Penetration Pricing (Lemma 1)</h3>
+          <div class="math-display-box">$$\\frac{{p^* - (c - \\kappa\\psi)}}{{p^*}} = \\frac{{1}}{{\\varepsilon_D(p^*, M)}}, \\qquad \\psi^* = \\frac{{(p^*/\\varepsilon_D)\\, Q_M}}{{r + \\delta + \\eta}}$$</div>
+          <p>Under exponential demand $D(p)=e^{{-\\alpha p}}$, optimal pricing flips below marginal cost ($p^*(M) &lt; c$) whenever $\\kappa\\psi &gt; 1/\\alpha$ and hits free tier $p^*=0$ when $\\kappa\\psi \\ge c + 1/\\alpha$ (Lean: <code>exp_demand_penetration_below_cost_iff</code>), while steady-state costate $\\psi^*$ strictly declines in Poisson hazard $\\eta$.</p>
         </article>
         <article class="card sage">
-          <h3>2. Conditional Ceilings (C1&ndash;C5) &amp; Open-Source Predictor</h3>
-          <div class="math-display-box">$$Q^* = \\frac{{F_0}}{{\\mu_0(1 - G_0)}} \\; (G_0 &lt; 1), \\qquad Q^{{**}} \\in \\Big(\\frac{{\\mu_0}}{{\\gamma}}(G_0-1),\\; \\frac{{\\mu_0}}{{\\gamma}}(G_0-1)+\\frac{{\\delta F_0}}{{a}}\\Big] \\; (G_0 &gt; 1)$$</div>
-          <p>Conditional ceilings characterize exact comparative statics wrt demand $F_0$, feedback $\\kappa g_M$, churn $\\mu_0$, decay $\\delta$, congestion $\\gamma$, competitive drag $\\beta Q_{{\\mathrm{{rival}}}}$ (<strong>C4</strong>), and vertical profit split $b_{{\\mathrm{{BRW}}}}$ (<strong>C5</strong>). Implemented as exact certified rational bisection in <a href="{GH_REPO}/tree/main/simulator" target="_blank" rel="noopener"><code>simulator/ceiling_predictor.py</code></a>.</p>
+          <h3>2. Constrained HJB, Skiba Thresholds &amp; Richardson Limits (Theorem 1)</h3>
+          <div class="math-display-box">$$(r+\\eta)V(M) = \\max_{{p \\ge 0}}\\Big\\{{(p-c)Q(p,M) + V'(M)[\\kappa Q(p,M)-\\delta M]\\Big\\}} + \\eta V(\\theta M)$$</div>
+          <p>Total exit ($\\theta=0$) reduces algebraically to $r \\mapsto r+\\eta$ up to salvage constant, proving $\\partial M_S / \\partial\\eta &gt; 0$ analytically. For $\\theta \\in (0,1)$, monotone upwind schemes converge at first order ($p={rich0['observed_order_p']:.2f}$&ndash;${rich1['observed_order_p']:.2f}$, Bellman residual $&le; 2.7\\times 10^{{-12}}$): $M_S^\\infty = {rich0['richardson_limit']:.4f}$ at $(\\eta=0.20,\\theta=0)$ falls to ${rich1['richardson_limit']:.4f}$ at $(\\eta=0.24,\\theta=0.5)$.</p>
         </article>
         <article class="card vermilion">
-          <h3>3. Competition, BRW Bargaining (T4) &amp; Game-Theory Limit (T5)</h3>
-          <div class="math-display-box">$$(\\beta - \\gamma)\\,x_1 x_2 &gt; b, \\qquad b_{{\\mathrm{{BRW}}}} = o_{{\\mathrm{{mid}}}} + \\rho\\,(1 - o_{{\\mathrm{{up}}}} - o_{{\\mathrm{{mid}}}})$$</div>
-          <p><strong>Theorem T2</strong> separates anti-Matthew congestion dilution from Lotka&ndash;Volterra concentration; <strong>T4</strong> pins vertical deterrence and Binmore&ndash;Rubinstein&ndash;Wolinsky middleware capture ($b_{{\\mathrm{{BRW}}}} \\to o_{{\\mathrm{{mid}}}}$ as upstream bypass $o_{{\\mathrm{{up}}}} \\to 1$). <strong>Theorem T5</strong> proves $( \\operatorname{{tr}} J )^2 - 4\\det J \\ge 0$ unconditionally, proving general game theory is <em>not</em> a subset of $2\\times 2$ Metzler dynamics.</p>
+          <h3>3. $\\Theta$-Resolvent Nonnegativity &amp; Kamke Majorant (Theorem 2)</h3>
+          <div class="math-display-box">$$G_{{0,\\mathrm{{eff}}}}(\\eta,\\Theta) = \\frac{{\\kappa g_M}}{{(r+\\delta+\\eta(1-\\theta_M))(r+\\mu_0+\\eta(1-\\theta_Q))}} &lt; 1, \\qquad \\frac{{g_{{\\max}} M^2}}{{K_M^2+M^2}} - \\gamma Q^2 \\le \\frac{{g_{{\\max}}}}{{2 K_M}} M$$</div>
+          <p>The hazard-adjusted resolvent $[rI - A + \\eta(I-\\Theta)]^{{-1}}$ is entrywise nonnegative iff $G_{{0,\\mathrm{{eff}}}} &lt; 1$, moat-only shocks ($\\theta_M=0, \\theta_Q=1$) dominate total exit, and Kamke comparison proves $V_{{\\mathrm{{HJB}}}}(M_0) \\le V_{{\\mathrm{{Kamke}}}}(M_0)$ globally under flow-only deposition.</p>
         </article>
         <article class="card amber">
-          <h3>4. Dual-Layer Jevons Expansion &amp; Coase Retention Boundary</h3>
-          <div class="math-display-box">$$\\Delta p &lt; \\Phi_{{\\mathrm{{out}}}} - \\Phi_{{\\mathrm{{in}}}}, \\qquad \\frac{{\\dot{{Q}}}}{{Q}} &gt; -\\frac{{\\dot{{p}} - \\dot{{c}}}}{{p - c}} \\quad (\\dot{{c}} &lt; 0)$$</div>
-          <p>Retention under rival undercutting requires strictly asymmetric boundary friction ($\\Phi_{{\\mathrm{{in}}}} &lt; \\Phi_{{\\mathrm{{out}}}}$). Price cuts without concurrent unit-cost compression ($\\dot{{c}} &lt; 0$) expand unit traffic while eroding gross profit, whereas automated token/cost compression decouples margin compounding from top-line price deflation.</p>
+          <h3>4. Two-Layer Spillover Dichotomy &amp; 3&times;3 Cycles (Theorem 3)</h3>
+          <div class="math-display-box">$$\\theta_1^* = \\frac{{s - g_2}}{{2s - g_1 - g_2}} \\in (0,1), \\qquad \\rho^* = \\frac{{s^2 - g_1 g_2}}{{2s - g_1 - g_2}} \\ge 1 \\iff (1-g_1)(1-g_2) \\le (s-1)^2$$</div>
+          <p>Across left, right, and symmetric budget scalings ($0 \\le g_2 \\le g_1$, $s = \\sqrt{{c_{{12}} c_{{21}}}}$), corner specialization $\\theta_1^*=1$ strictly dominates iff $s \\le g_1$. Only for $s &gt; g_1$ does splitting raise $\\rho^*$, igniting supercriticality from subcritical layers above the ignition bound. Cyclic 3-node systems ($-3r^2 &lt; 0$) establish $n=2$ vs. $n\\ge 3$ for complex oscillations.</p>
         </article>
       </div>
     </div>
@@ -363,18 +518,20 @@ def main() -> None:
     <div class="container">
       <div class="section-header">
         <div class="section-kicker">1-to-1 Mechanized Formalization</div>
-        <h2 class="section-title">Lean 4.36.0 Verification Ledger ({len(LEAN_CATALOG)} Audited Declarations)</h2>
+        <h2 class="section-title">Lean 4.36.0 Verification Ledger ({len(LEAN_CATALOG)} Audited / 171 Total Declarations)</h2>
         <p class="section-desc">
-          Every statement in Sections 3&ndash;6 of the JEBO manuscript links directly to its exact line inside <a href="{GH_REPO}/blob/main/lean/BusinessGravityField.lean" target="_blank" rel="noopener"><code>BusinessGravityField.lean</code></a> on GitHub. All parametric proofs run constructively over <code>BGFOrderedField</code> with zero <code>Classical.choice</code>; only the concrete <code>Rat</code> instantiation declares <code>Quot.sound</code> and <code>Classical.choice</code> via core <code>Init.Data.Rat</code>.
+          Every finite-dimensional theorem in Sections 2&ndash;5 links directly to its exact line inside <a href="{GH_REPO}/blob/main/lean/BusinessGravityField.lean" target="_blank" rel="noopener"><code>BusinessGravityField.lean</code></a> (3,842 lines, zero Mathlib). All 82 parametric declarations depend exclusively on <code>[]</code> or <code>[propext]</code> (zero <code>Classical.choice</code>); only the two <code>Rat</code> instantiations inherit <code>[propext, choice, Quot]</code> via <code>Init.Data.Rat</code>.
         </p>
       </div>
       <div class="filter-bar" role="group" aria-label="Filter formal declarations">
-        <button class="filter-btn active" type="button" data-filter="all">All Declarations ({len(LEAN_CATALOG)})</button>
+        <button class="filter-btn active" type="button" data-filter="all">All Audited ({len(LEAN_CATALOG)})</button>
+        <button class="filter-btn" type="button" data-filter="hjb">HJB, Lemma 1 &amp; Thm. 2 ({cat_counts['hjb']})</button>
+        <button class="filter-btn" type="button" data-filter="budget">Thm. 3 Budget &amp; Cycles ({cat_counts['budget']})</button>
+        <button class="filter-btn" type="button" data-filter="metzler">Metzler &amp; T1&ndash;T3, T5 ({cat_counts['metzler']})</button>
+        <button class="filter-btn" type="button" data-filter="ceilings">Ceilings C1&ndash;C5 ({cat_counts['ceilings']})</button>
+        <button class="filter-btn" type="button" data-filter="bargain">Bargaining T4 ({cat_counts['bargain']})</button>
         <button class="filter-btn" type="button" data-filter="jevons">Jevons &amp; Coase ({cat_counts['jevons']})</button>
-        <button class="filter-btn" type="button" data-filter="metzler">Metzler &amp; Competition T1&ndash;T3, T5 ({cat_counts['metzler']})</button>
-        <button class="filter-btn" type="button" data-filter="ceilings">Conditional Ceilings C1&ndash;C5 ({cat_counts['ceilings']})</button>
-        <button class="filter-btn" type="button" data-filter="bargain">Bargaining T4 &amp; Expansion ({cat_counts['bargain']})</button>
-        <button class="filter-btn" type="button" data-filter="witness">Rat Model, Independence &amp; Witnesses ({cat_counts['witness']})</button>
+        <button class="filter-btn" type="button" data-filter="witness">Rat &amp; Witnesses ({cat_counts['witness']})</button>
       </div>
       <div class="table-scroll">
         <table class="data-table" id="lean-table">
@@ -397,40 +554,59 @@ def main() -> None:
   <section id="empirical" class="section">
     <div class="container">
       <div class="section-header">
-        <div class="section-kicker">Preregistered SEC EDGAR Econometrics</div>
-        <h2 class="section-title">12-Firm Audited SEC 10-K/20-F &amp; 10-Q Panel (690 Continuous Quarters)</h2>
+        <div class="section-kicker">Survivorship-Aware SEC EDGAR Econometrics (Post-ASC 606)</div>
+        <h2 class="section-title">82 US-GAAP Software &amp; Cloud Issuers (2,317 Quarters, 2018Q1&ndash;2026Q3)</h2>
         <p class="section-desc">
-          Seasonal AR(2) with Newey&ndash;West HAC covariance ($L=4$) and exact Fieller (1954) 95% intervals enforces unit-root/stationarity guards across all nonstationary platform compounders, identifies mature congested <strong>Dropbox (DBX)</strong> at <strong><span class="no-math">$</span>{dbx_ar['ceiling_ann_m']:,.1f}M/yr</strong> (95% CI <strong>[<span class="no-math">$</span>{dbx_ar['fieller_95_low_m']:,.1f}M, <span class="no-math">$</span>{dbx_ar['fieller_95_high_m']:,.1f}M]</strong>), confirms Archetype I vs. II 4-year CAGR divergence via exact $C(10,3)=120$ permutation tests (mean $+{cagr_stat['obs_diff']:.2f}$ pp, two-sided Mann&ndash;Whitney $p = {cagr_stat['mw_exact_p_two_sided']:.4f}$), and isolates Holm-corrected Andrews (1993) breaks in <strong>CHGG</strong> ($\\sup W = {chgg_b['sup_wald']:.2f}$, $p_{{\\mathrm{{Holm}}}} = {chgg_b['holm_bonferroni_p']:.3f}$) and <strong>INTC</strong> ($\\sup W = {intc_b['sup_wald']:.2f}$, $p_{{\\mathrm{{Holm}}}} = {intc_b['holm_bonferroni_p']:.3f}$). Operating margin averages {opm_stat['mean_arch_I']:.1f}% in Archetype I vs. {opm_stat['mean_arch_II']:.1f}% in Archetype II (one-sided MW $p = {opm_stat['mw_exact_p_one_sided']:.4f}$).
+          Constructing Implied Billings $B_t = Q_t + (M_t - M_{{t-1}})$ separates genuine bookings from mechanical ASC 606 contract-liability amortization ($p = {ty_paired['p_emp_diff']:.3f}$ on paired TY common $N={ty_paired['n_obs_common']:,}$, ${ty_paired['n_firms_common']}$ firms), mapping HPJ growth dynamics onto Theorem 2's subcritical bridge ($\\hat{{\\rho}} = {cb['rho_hpj_point']:.3f}$, $G_{{\\mathrm{{eff}}}} = {cb['effective_gravity_point']:.4f}$). Around Nov 2022 GenAI ({n_firms_pre} pre-shock firms = {sr['active_in_pre_shock']} active + {sr['acquired_in_pre_shock']} acquired + {sr['distressed_in_pre_shock']} distressed; excluding post-Nov-2022 XBRL starters <code>NCNO</code>, <code>TEAM</code>), unconditional exposure is null ($p={yb['unconditional_exp_post']['p_wcb']:.3f}$), while low upfront-buffer exposed tools decelerate conditionally ($-2.81$ pp, Webb WCB $p={yb['triple_low_moat']['p_wcb']:.4f}$); because business-model controls attenuate ($p_{{\\mathrm{{WCB}}}}={yb['triple_with_usage_smb_burn']['p_wcb']:.3f}$) and Rambachan&ndash;Roth $\\bar{{M}}^* \\le 10^{{-4}}$, Module B is framed strictly as suggestive evidence.
         </p>
       </div>
+
+      <h3 style="margin: 1.2rem 0 0.6rem;">Module A: Flow-to-Moat Deposition &amp; Accounting Separation</h3>
       <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Entity (Scope)</th>
-              <th>Archetype</th>
-              <th>&Sigma;&phi; (max|r|)</th>
-              <th>Latest Scale</th>
-              <th>Fieller 95% Ceiling / Guard</th>
-              <th>4Y CAGR</th>
-              <th>Op. Margin</th>
-              <th>&Delta;AICc (Log&minus;Exp)</th>
-              <th>Andrews Break (supW)</th>
+              <th>Estimator &amp; Flow Measure</th>
+              <th>Horizon (N / Firms)</th>
+              <th>&kappa;<sub>F&rarr;M</sub> (SE)</th>
+              <th>p-val</th>
+              <th>g<sub>M&rarr;F</sub> (SE)</th>
+              <th>p-val</th>
+              <th>Spectral &rho; / Paired Bridge</th>
             </tr>
           </thead>
           <tbody>
-            {emp_rows_html}
+            {mod_a_rows_html}
           </tbody>
         </table>
       </div>
+
+      <h3 style="margin: 1.8rem 0 0.6rem;">Module B: Nov 2022 GenAI DiD, Business-Model Controls &amp; Placebo Tests (2021Q1&ndash;2026Q2)</h3>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Specification / Sensitivity Check</th>
+              <th>YoY Billings (&Delta;<sub>4</sub> ln B)</th>
+              <th>YoY Revenue (&Delta;<sub>4</sub> ln Q)</th>
+              <th>S&amp;M / Q</th>
+              <th>Buffer (M / Q)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {mod_b_rows_html}
+          </tbody>
+        </table>
+      </div>
+
       <div class="cards-2" style="margin-top: 1.4rem;">
         <article class="card">
-          <h3>2026&ndash;2030 Market Structure Predictions (Section 8, P1&ndash;P4)</h3>
-          <p><strong>P1</strong> predicts gross-margin compression toward commoditized reservation floors ($b_{{\\mathrm{{BRW}}}} \\to o_{{\\mathrm{{mid}}}}$) for thin stateless AI wrappers ($o_{{\\mathrm{{up}}}} \\ge 0.6$). <strong>P2</strong> forecasts flat real growth for congested cloud utilities inside stationary Fieller bands (e.g., Dropbox) absent M&amp;A. <strong>P3</strong> projects supercritical persistence ($\\hat{{\\phi}}_1+\\hat{{\\phi}}_2 &gt; 1$, &gt;30% margins) for EUV/CoWoS/CUDA bottlenecks until $\\Phi_{{\\mathrm{{out}}}}$ is matched, while <strong>P4</strong> predicts fragmentation in multi-agent markets where $(\\beta-\\gamma)x_1 x_2 &lt; b$.</p>
+          <h3>Appendix C: Clark&ndash;West OOS &amp; Log-Level PSY GSADF</h3>
+          <p>Expanding-window Clark&ndash;West MSPE-adjusted nested OOS tests reject constant growth at $p &lt; 0.10$ in <strong>{cw_v5['frac_cw_sig_10pct']*100:.1f}%</strong> of <strong>{cw_v5['n_firms_with_T_ge_22']}</strong> SEC V5 issuers with $T \\ge 22$ quarters (median $t = {cw_v5['median_cw_tstat']:.2f}$). Drift-adjusted log-level PSY GSADF yields pooled Fisher $\\chi^2 = {fisher_gsadf['chi2']:.2f}$ ($\\mathrm{{df}}={fisher_gsadf['df']}$, $p = {fisher_gsadf['p_val']:.4f}$), consistent with aggregate Hill congestion bounds.</p>
         </article>
         <article class="card sage">
-          <h3>Historical Validity Domain &amp; Institutional Scope (Section 8)</h3>
-          <p>Because Axioms <strong>A0&ndash;A5</strong> depend strictly on recurring flow $Q$, deposited mass $M$, Coase friction wedges, and bargaining outside options, the mathematical laws remain invariant across eras matching those conditions&mdash;spanning Renaissance clearinghouses, Hanseatic hubs, Watt coal efficiency rebound, and modern semiconductors. Pre-digital physical friction suppressed $\\kappa / \\mu_0$, keeping most pre-1970 firms subcritical ($G_0 &lt; 1$); quantitative tests cover FY2006&ndash;FY2027 SEC filings and explicitly exclude spot auctions or statutory monopolies.</p>
+          <h3>Open-Source Diagnostic CLI (`simulator/ceiling_predictor.py`)</h3>
+          <p>Reproduce exact Theorem 3 two-layer allocation checks (<code>--two-layer --g1 0.70 --g2 0.55 --c12 0.90 --c21 0.85</code>), Theorem 1/2 displacement-hazard resolvents (<code>--preset ai_wrapper --eta 0.15 --theta-M 0.25 --theta-Q 0.50</code>), and Module A/B SEC Billings waterfalls (<code>--billings-firm DOCU</code>), backed by 9/9 unit tests and 6/6 Antigravity skill tests.</p>
         </article>
       </div>
     </div>
@@ -441,7 +617,7 @@ def main() -> None:
       <div class="section-header">
         <div class="section-kicker">Vector Monograph Plates</div>
         <h2 class="section-title">Publication Figures (Click Any Figure to Zoom)</h2>
-        <p class="section-desc">All diagrams are rendered directly from the paper&rsquo;s Python verification pipeline matching exact analytical equilibria and audited SEC EDGAR datasets.</p>
+        <p class="section-desc">All six plates render directly from our verified upwind HJB solver and post-ASC 606 SEC EDGAR econometric pipeline.</p>
       </div>
       <div class="figures-grid">
         {figures_html}
@@ -452,23 +628,23 @@ def main() -> None:
   <section id="citation" class="section">
     <div class="container">
       <div class="section-header">
-        <div class="section-kicker">Elsevier Disclosures, Acknowledgments &amp; Citation</div>
+        <div class="section-kicker">Disclosures, Acknowledgments &amp; Citation</div>
         <h2 class="section-title">AI Disclosure, Acknowledgments &amp; BibTeX</h2>
       </div>
       <div class="ack-box" style="margin-bottom: 1rem;">
-        <strong>Declaration of Generative AI and AI-Assisted Technologies in the Writing Process.</strong> During the preparation of this work, the author utilized <strong>Antigravity</strong> and <strong>Gemini 4 Neon</strong> as engineering and writing-assistance tools to automate SEC EDGAR XBRL ingestion pipelines, construct Matplotlib figure scripts, format LaTeX tables, and assist with Lean 4 tactic engineering, and utilized <strong>Claude Opus 5.5 High</strong> for adversarial mathematical, econometric, and citation auditing. After using these tools, the author independently reviewed, executed, and verified every Lean proof, econometric computation, historical claim, and SEC filing source, and takes full responsibility for the content of the published manuscript.
+        <strong>Declaration of Generative AI and AI-Assisted Technologies in the Writing Process.</strong> During the preparation of this work, the author utilized <strong>Antigravity</strong> and <strong>Gemini 4 Neon</strong> for SEC EDGAR XBRL ingestion pipelines, numerical upwind HJB and Matplotlib scripts, LaTeX formatting, and Lean 4 tactic engineering, and utilized <strong>Claude Opus 5.5 High</strong> for adversarial mathematical, econometric, and citation auditing. After using these tools, the author independently reviewed, executed, and verified every Lean proof, numerical residual, econometric script, historical claim, and SEC filing source.
       </div>
       <div class="ack-box">
-        <strong>Acknowledgments.</strong> The author gratefully acknowledges technical assistance from <strong>Antigravity</strong> and <strong>Gemini 4 Neon</strong> in Lean 4 proof mechanization, SEC EDGAR data engineering, and software infrastructure, as well as structured adversarial referee feedback from <strong>Claude Opus 5.5 High</strong> that sharpened the axiomatic boundaries, exact game-theory non-subset theorem (<strong>T5</strong>), Fieller interval identification guards, and structural break econometrics. Any remaining errors are solely the author&rsquo;s responsibility.
+        <strong>Acknowledgments.</strong> The author thanks <strong>Antigravity</strong> and <strong>Gemini 4 Neon</strong> for research engineering, numerical verification, and Lean 4 formalization assistance, and acknowledges adversarial theoretical and econometric review rounds conducted with <strong>Claude Opus 5.5 High</strong>. Any remaining errors are solely the author&rsquo;s responsibility.
       </div>
       <div class="bibtex-wrap">
         <button class="copy-btn" type="button" id="copy-bib">Copy BibTeX</button>
 <pre id="bib-code" style="margin:0;">@article{{shan2026businessgravity,
   author      = {{Qingyuan Shan}},
   institution = {{Maniphys Inc.}},
-  title       = {{Business Gravity Field Theory: A Metzler Dynamical and Institutional Framework for Ecosystem Lock-In, Conditional Revenue Ceilings, and Formal Verification in Lean 4}},
+  title       = {{Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence}},
   year        = {{2026}},
-  note        = {{Mechanized proofs in Lean 4.36.0 and audited SEC EDGAR pipeline at {GH_REPO}}}
+  note        = {{Mechanized 171-decl / 84-theorem Lean 4.36.0 core, upwind HJB solver, 82-firm SEC EDGAR pipeline, and open-source diagnostics at {GH_REPO}}}
 }}</pre>
       </div>
     </div>
