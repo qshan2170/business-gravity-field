@@ -1,0 +1,834 @@
+{
+  "F0": {
+    "file": "F0.png",
+    "w": 148,
+    "h": 126,
+    "ascent": 102.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "Qceil_inline": {
+    "file": "Qceil_inline.png",
+    "w": 753,
+    "h": 162,
+    "ascent": 127.6,
+    "descent": 34.4,
+    "em": 150.0
+  },
+  "t": {
+    "file": "t.png",
+    "w": 48,
+    "h": 92,
+    "ascent": 85.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "Qt": {
+    "file": "Qt.png",
+    "w": 241,
+    "h": 137,
+    "ascent": 105.6,
+    "descent": 31.4,
+    "em": 150.0
+  },
+  "Q": {
+    "file": "Q.png",
+    "w": 104,
+    "h": 135,
+    "ascent": 103.6,
+    "descent": 31.4,
+    "em": 150.0
+  },
+  "G_gt1": {
+    "file": "G_gt1.png",
+    "w": 315,
+    "h": 114,
+    "ascent": 106.6,
+    "descent": 7.4,
+    "em": 150.0
+  },
+  "G_lt1": {
+    "file": "G_lt1.png",
+    "w": 315,
+    "h": 114,
+    "ascent": 106.6,
+    "descent": 7.4,
+    "em": 150.0
+  },
+  "G0": {
+    "file": "G0.png",
+    "w": 159,
+    "h": 128,
+    "ascent": 104.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "MS_et": {
+    "file": "MS_et.png",
+    "w": 490,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "MS": {
+    "file": "MS.png",
+    "w": 190,
+    "h": 126,
+    "ascent": 102.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "s": {
+    "file": "s.png",
+    "w": 61,
+    "h": 76,
+    "ascent": 70.6,
+    "descent": 5.4,
+    "em": 150.0
+  },
+  "max_g1g2": {
+    "file": "max_g1g2.png",
+    "w": 684,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "Mt": {
+    "file": "Mt.png",
+    "w": 271,
+    "h": 137,
+    "ascent": 106.6,
+    "descent": 30.4,
+    "em": 150.0
+  },
+  "M": {
+    "file": "M.png",
+    "w": 142,
+    "h": 106,
+    "ascent": 101.6,
+    "descent": 4.4,
+    "em": 150.0
+  },
+  "et_pair": {
+    "file": "et_pair.png",
+    "w": 296,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "Q_exp_def": {
+    "file": "Q_exp_def.png",
+    "w": 1001,
+    "h": 152,
+    "ascent": 106.6,
+    "descent": 45.4,
+    "em": 150.0
+  },
+  "pstar_lt_c": {
+    "file": "pstar_lt_c.png",
+    "w": 629,
+    "h": 162,
+    "ascent": 127.6,
+    "descent": 34.4,
+    "em": 150.0
+  },
+  "kpsi_gt_inva": {
+    "file": "kpsi_gt_inva.png",
+    "w": 505,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "kpsi": {
+    "file": "kpsi.png",
+    "w": 173,
+    "h": 105,
+    "ascent": 69.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "inva": {
+    "file": "inva.png",
+    "w": 191,
+    "h": 112,
+    "ascent": 105.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "eta": {
+    "file": "eta.png",
+    "w": 73,
+    "h": 105,
+    "ascent": 69.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "theta": {
+    "file": "theta.png",
+    "w": 79,
+    "h": 112,
+    "ascent": 105.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "Theta": {
+    "file": "Theta.png",
+    "w": 107,
+    "h": 111,
+    "ascent": 104.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "delta": {
+    "file": "delta.png",
+    "w": 74,
+    "h": 110,
+    "ascent": 103.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "M_eq_KM": {
+    "file": "M_eq_KM.png",
+    "w": 474,
+    "h": 125,
+    "ascent": 102.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "theta_eq_0": {
+    "file": "theta_eq_0.png",
+    "w": 294,
+    "h": 112,
+    "ascent": 105.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "theta_gt_0": {
+    "file": "theta_gt_0.png",
+    "w": 294,
+    "h": 114,
+    "ascent": 106.6,
+    "descent": 7.4,
+    "em": 150.0
+  },
+  "r": {
+    "file": "r.png",
+    "w": 64,
+    "h": 75,
+    "ascent": 69.6,
+    "descent": 5.4,
+    "em": 150.0
+  },
+  "p": {
+    "file": "p.png",
+    "w": 91,
+    "h": 106,
+    "ascent": 70.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "c": {
+    "file": "c.png",
+    "w": 68,
+    "h": 75,
+    "ascent": 69.6,
+    "descent": 5.4,
+    "em": 150.0
+  },
+  "r_plus_eta": {
+    "file": "r_plus_eta.png",
+    "w": 273,
+    "h": 121,
+    "ascent": 85.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "p_ord": {
+    "file": "p_ord.png",
+    "w": 863,
+    "h": 142,
+    "ascent": 106.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "Gsec_ge1": {
+    "file": "Gsec_ge1.png",
+    "w": 456,
+    "h": 130,
+    "ascent": 107.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "Gsec": {
+    "file": "Gsec.png",
+    "w": 240,
+    "h": 128,
+    "ascent": 105.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "kg_eq0": {
+    "file": "kg_eq0.png",
+    "w": 365,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "F0_div_mu0": {
+    "file": "F0_div_mu0.png",
+    "w": 328,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "M_lt_MS": {
+    "file": "M_lt_MS.png",
+    "w": 461,
+    "h": 126,
+    "ascent": 102.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "M_gt_MS": {
+    "file": "M_gt_MS.png",
+    "w": 461,
+    "h": 126,
+    "ascent": 102.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "Phi_in": {
+    "file": "Phi_in.png",
+    "w": 199,
+    "h": 127,
+    "ascent": 104.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "Phi_out": {
+    "file": "Phi_out.png",
+    "w": 254,
+    "h": 127,
+    "ascent": 104.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "Phi_gap": {
+    "file": "Phi_gap.png",
+    "w": 640,
+    "h": 127,
+    "ascent": 104.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "dp_gt0": {
+    "file": "dp_gt0.png",
+    "w": 402,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "dp_le_dPhi": {
+    "file": "dp_le_dPhi.png",
+    "w": 931,
+    "h": 140,
+    "ascent": 104.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "thetaM0_Q1": {
+    "file": "thetaM0_Q1.png",
+    "w": 840,
+    "h": 147,
+    "ascent": 105.6,
+    "descent": 41.4,
+    "em": 150.0
+  },
+  "G0eff": {
+    "file": "G0eff.png",
+    "w": 325,
+    "h": 142,
+    "ascent": 104.6,
+    "descent": 37.4,
+    "em": 150.0
+  },
+  "Crep": {
+    "file": "Crep.png",
+    "w": 230,
+    "h": 150,
+    "ascent": 104.6,
+    "descent": 45.4,
+    "em": 150.0
+  },
+  "Cswitch": {
+    "file": "Cswitch.png",
+    "w": 372,
+    "h": 128,
+    "ascent": 104.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "Lorder": {
+    "file": "Lorder.png",
+    "w": 316,
+    "h": 126,
+    "ascent": 103.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "oup": {
+    "file": "oup.png",
+    "w": 181,
+    "h": 116,
+    "ascent": 70.6,
+    "descent": 45.4,
+    "em": 150.0
+  },
+  "omid": {
+    "file": "omid.png",
+    "w": 241,
+    "h": 94,
+    "ascent": 71.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "rho": {
+    "file": "rho.png",
+    "w": 85,
+    "h": 105,
+    "ascent": 69.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "oup_eq1": {
+    "file": "oup_eq1.png",
+    "w": 396,
+    "h": 152,
+    "ascent": 106.6,
+    "descent": 45.4,
+    "em": 150.0
+  },
+  "oup_ll1": {
+    "file": "oup_ll1.png",
+    "w": 433,
+    "h": 152,
+    "ascent": 106.6,
+    "descent": 45.4,
+    "em": 150.0
+  },
+  "oup_to1": {
+    "file": "oup_to1.png",
+    "w": 432,
+    "h": 152,
+    "ascent": 106.6,
+    "descent": 45.4,
+    "em": 150.0
+  },
+  "rho_to1": {
+    "file": "rho_to1.png",
+    "w": 331,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "Crep_to0": {
+    "file": "Crep_to0.png",
+    "w": 493,
+    "h": 152,
+    "ascent": 106.6,
+    "descent": 45.4,
+    "em": 150.0
+  },
+  "Rextra_gt0": {
+    "file": "Rextra_gt0.png",
+    "w": 537,
+    "h": 130,
+    "ascent": 107.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "rv_plus_Rextra": {
+    "file": "rv_plus_Rextra.png",
+    "w": 561,
+    "h": 126,
+    "ascent": 101.6,
+    "descent": 24.4,
+    "em": 150.0
+  },
+  "R2_exp": {
+    "file": "R2_exp.png",
+    "w": 741,
+    "h": 194,
+    "ascent": 128.6,
+    "descent": 65.4,
+    "em": 150.0
+  },
+  "dC_lt0": {
+    "file": "dC_lt0.png",
+    "w": 399,
+    "h": 115,
+    "ascent": 107.6,
+    "descent": 7.4,
+    "em": 150.0
+  },
+  "theta1_in01": {
+    "file": "theta1_in01.png",
+    "w": 577,
+    "h": 133,
+    "ascent": 105.6,
+    "descent": 27.4,
+    "em": 150.0
+  },
+  "s_eq_sqrt": {
+    "file": "s_eq_sqrt.png",
+    "w": 745,
+    "h": 193,
+    "ascent": 150.6,
+    "descent": 42.4,
+    "em": 150.0
+  },
+  "g1": {
+    "file": "g1.png",
+    "w": 124,
+    "h": 105,
+    "ascent": 69.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "c_lt_g1g2": {
+    "file": "c_lt_g1g2.png",
+    "w": 475,
+    "h": 119,
+    "ascent": 83.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "rho_t1": {
+    "file": "rho_t1.png",
+    "w": 313,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "concave_band": {
+    "file": "concave_band.png",
+    "w": 904,
+    "h": 193,
+    "ascent": 150.6,
+    "descent": 42.4,
+    "em": 150.0
+  },
+  "t1star_eq1": {
+    "file": "t1star_eq1.png",
+    "w": 388,
+    "h": 171,
+    "ascent": 128.6,
+    "descent": 42.4,
+    "em": 150.0
+  },
+  "g1g2_lt1": {
+    "file": "g1g2_lt1.png",
+    "w": 540,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "s_ge_ign": {
+    "file": "s_ge_ign.png",
+    "w": 1520,
+    "h": 193,
+    "ascent": 150.6,
+    "descent": 42.4,
+    "em": 150.0
+  },
+  "rhostar_ge1": {
+    "file": "rhostar_ge1.png",
+    "w": 394,
+    "h": 162,
+    "ascent": 127.6,
+    "descent": 34.4,
+    "em": 150.0
+  },
+  "neg3r2": {
+    "file": "neg3r2.png",
+    "w": 521,
+    "h": 135,
+    "ascent": 128.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "B_eq_QdM": {
+    "file": "B_eq_QdM.png",
+    "w": 741,
+    "h": 136,
+    "ascent": 104.6,
+    "descent": 31.4,
+    "em": 150.0
+  },
+  "kappa_0078": {
+    "file": "kappa_0078.png",
+    "w": 694,
+    "h": 123,
+    "ascent": 113.6,
+    "descent": 9.4,
+    "em": 150.0
+  },
+  "p_0012": {
+    "file": "p_0012.png",
+    "w": 575,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "rho_0861": {
+    "file": "rho_0861.png",
+    "w": 558,
+    "h": 148,
+    "ascent": 113.6,
+    "descent": 34.4,
+    "em": 150.0
+  },
+  "H0_gQ_gB": {
+    "file": "H0_gQ_gB.png",
+    "w": 733,
+    "h": 144,
+    "ascent": 102.6,
+    "descent": 41.4,
+    "em": 150.0
+  },
+  "p_0005": {
+    "file": "p_0005.png",
+    "w": 570,
+    "h": 142,
+    "ascent": 106.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "Exp_LowBuf": {
+    "file": "Exp_LowBuf.png",
+    "w": 802,
+    "h": 140,
+    "ascent": 102.6,
+    "descent": 37.4,
+    "em": 150.0
+  },
+  "p_0009": {
+    "file": "p_0009.png",
+    "w": 573,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "p_0132": {
+    "file": "p_0132.png",
+    "w": 575,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "Mbar_le": {
+    "file": "Mbar_le.png",
+    "w": 648,
+    "h": 147,
+    "ascent": 128.6,
+    "descent": 18.4,
+    "em": 150.0
+  },
+  "p_0026": {
+    "file": "p_0026.png",
+    "w": 575,
+    "h": 142,
+    "ascent": 106.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "p_025": {
+    "file": "p_025.png",
+    "w": 495,
+    "h": 142,
+    "ascent": 106.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "s_gt_g1": {
+    "file": "s_gt_g1.png",
+    "w": 327,
+    "h": 119,
+    "ascent": 83.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "ign_rhs": {
+    "file": "ign_rhs.png",
+    "w": 1301,
+    "h": 193,
+    "ascent": 150.6,
+    "descent": 42.4,
+    "em": 150.0
+  },
+  "sqrt_g1g2": {
+    "file": "sqrt_g1g2.png",
+    "w": 438,
+    "h": 193,
+    "ascent": 150.6,
+    "descent": 42.4,
+    "em": 150.0
+  },
+  "pstar_M": {
+    "file": "pstar_M.png",
+    "w": 412,
+    "h": 162,
+    "ascent": 127.6,
+    "descent": 34.4,
+    "em": 150.0
+  },
+  "c_145": {
+    "file": "c_145.png",
+    "w": 470,
+    "h": 113,
+    "ascent": 106.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "eta_024": {
+    "file": "eta_024.png",
+    "w": 481,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "MS_0917": {
+    "file": "MS_0917.png",
+    "w": 672,
+    "h": 130,
+    "ascent": 106.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "MS_0373": {
+    "file": "MS_0373.png",
+    "w": 669,
+    "h": 130,
+    "ascent": 106.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "theta_0": {
+    "file": "theta_0.png",
+    "w": 294,
+    "h": 112,
+    "ascent": 105.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "theta_03": {
+    "file": "theta_03.png",
+    "w": 399,
+    "h": 112,
+    "ascent": 105.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "theta_05": {
+    "file": "theta_05.png",
+    "w": 400,
+    "h": 113,
+    "ascent": 106.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "theta_07": {
+    "file": "theta_07.png",
+    "w": 402,
+    "h": 112,
+    "ascent": 105.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "pstar_0": {
+    "file": "pstar_0.png",
+    "w": 412,
+    "h": 162,
+    "ascent": 127.6,
+    "descent": 34.4,
+    "em": 150.0
+  },
+  "g2": {
+    "file": "g2.png",
+    "w": 132,
+    "h": 105,
+    "ascent": 69.6,
+    "descent": 35.4,
+    "em": 150.0
+  },
+  "s_040": {
+    "file": "s_040.png",
+    "w": 469,
+    "h": 112,
+    "ascent": 105.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "s_065": {
+    "file": "s_065.png",
+    "w": 463,
+    "h": 113,
+    "ascent": 106.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "s_095": {
+    "file": "s_095.png",
+    "w": 463,
+    "h": 115,
+    "ascent": 106.6,
+    "descent": 8.4,
+    "em": 150.0
+  },
+  "rho_star": {
+    "file": "rho_star.png",
+    "w": 160,
+    "h": 162,
+    "ascent": 127.6,
+    "descent": 34.4,
+    "em": 150.0
+  },
+  "n_2": {
+    "file": "n_2.png",
+    "w": 298,
+    "h": 111,
+    "ascent": 104.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "n_ge3": {
+    "file": "n_ge3.png",
+    "w": 292,
+    "h": 125,
+    "ascent": 105.6,
+    "descent": 19.4,
+    "em": 150.0
+  },
+  "cdot_lt0": {
+    "file": "cdot_lt0.png",
+    "w": 288,
+    "h": 114,
+    "ascent": 106.6,
+    "descent": 7.4,
+    "em": 150.0
+  }
+}

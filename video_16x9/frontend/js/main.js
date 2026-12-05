@@ -28,7 +28,7 @@ const PAL = {
 };
 
 const TEX_KEYS = [
-  "f_hjb", "f_lerner", "f_skiba", "f_G_def", "f_G_ge1", "f_Q_ceil",
+  "f_hjb", "f_lerner", "f_skiba", "f_G_def", "f_G_ge1", "f_Q_ceil", "f_thm3_mini",
   "f_coase", "f_resolvent", "f_kamke", "f_deter", "f_b_def",
   "sym_kappa", "sym_gM", "sym_delta", "sym_eta", "sym_F0",
   "f_case_bd", "f_case_coding", "f_case_nvda", "f_case_android", "f_case_video",
@@ -38,6 +38,10 @@ const TEX_KEYS = [
 const canvas = document.getElementById("stage");
 const ctx = canvas.getContext("2d", { alpha: false });
 const texImgs = {};
+const inlineTexImgs = {};
+let inlineTexMeta = {};
+const tintedInlineCache = new Map();
+const MATH_SCALE = 1.12;
 let timeline = null;
 
 // ---------------- Math & Easing Helpers ----------------
@@ -72,6 +76,111 @@ function drawRoundRect(x, y, w, h, r = 12, fill = null, stroke = null, lw = 1.5)
   }
 }
 
+function tokenizeRich(str) {
+  const s = String(str ?? "");
+  const out = [];
+  const re = /\{tex:([A-Za-z0-9_]+)\}/g;
+  let last = 0;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    if (m.index > last) out.push({ type: "text", text: s.slice(last, m.index) });
+    out.push({ type: "tex", key: m[1] });
+    last = re.lastIndex;
+  }
+  if (last < s.length) out.push({ type: "text", text: s.slice(last) });
+  return out;
+}
+
+function parseFontPx(font) {
+  const m = String(font || "").match(/(\d+(?:\.\d+)?)px\b/);
+  return m ? parseFloat(m[1]) : 22;
+}
+
+function getInlineMetrics(key, fontSize) {
+  const meta = inlineTexMeta[key];
+  const img = inlineTexImgs[key];
+  if (!meta || !img) {
+    return { w: fontSize * 0.8, h: fontSize, ascent: fontSize * 0.8, descent: fontSize * 0.2, padX: 1.5 };
+  }
+  const scale = (fontSize * MATH_SCALE) / meta.em;
+  return {
+    w: meta.w * scale,
+    h: meta.h * scale,
+    ascent: meta.ascent * scale,
+    descent: meta.descent * scale,
+    padX: Math.max(1.2, fontSize * 0.045),
+  };
+}
+
+function getTintedInlineTex(key, color) {
+  const img = inlineTexImgs[key];
+  if (!img) return null;
+  const cacheKey = `${key}|${color}`;
+  if (tintedInlineCache.has(cacheKey)) return tintedInlineCache.get(cacheKey);
+  const c = document.createElement("canvas");
+  c.width = img.width;
+  c.height = img.height;
+  const octx = c.getContext("2d");
+  octx.drawImage(img, 0, 0);
+  octx.globalCompositeOperation = "source-in";
+  octx.fillStyle = color;
+  octx.fillRect(0, 0, c.width, c.height);
+  tintedInlineCache.set(cacheKey, c);
+  return c;
+}
+
+function measureRichWidth(text, font) {
+  const fontSize = parseFontPx(font);
+  const tokens = tokenizeRich(text);
+  ctx.save();
+  ctx.font = font;
+  let w = 0;
+  for (const tok of tokens) {
+    if (tok.type === "text") {
+      w += ctx.measureText(tok.text).width;
+    } else {
+      const im = getInlineMetrics(tok.key, fontSize);
+      w += im.w + im.padX * 2;
+    }
+  }
+  ctx.restore();
+  return w;
+}
+
+const CAPTION_TEX_RULES = [
+  [/\bone plus sqrt one minus g1 times one minus g2\b/g, "{tex:ign_rhs}"],
+  [/\bsqrt g1 g2\b/g, "{tex:sqrt_g1g2}"],
+  [/\bmax g1,\s*g2\b/g, "{tex:max_g1g2}"],
+  [/\bkappa psi\b/g, "{tex:kpsi}"],
+  [/\bone over alpha\b/g, "{tex:inva}"],
+  [/\br plus eta\b/g, "{tex:r_plus_eta}"],
+  [/\bF zero\b/g, "{tex:F0}"],
+  [/p=0\.005/g, "{tex:p_0005}"],
+  [/\bG0_eff\b/g, "{tex:G0eff}"],
+  [/\bG_sec\b/g, "{tex:Gsec}"],
+  [/\bo_up\b/g, "{tex:oup}"],
+  [/\bM_S\b/g, "{tex:MS}"],
+  [/\btheta-haircut\b/g, "{tex:theta}-haircut"],
+  [/\btheta\b/g, "{tex:theta}"],
+  [/\b(?:eta)\b/g, "{tex:eta}"],
+  [/\bg1\b/g, "{tex:g1}"],
+  [/\bstock M\b/g, "stock {tex:M}"],
+  [/\bdemand Q\b/g, "demand {tex:Q}"],
+  [/\bpricing p\b/g, "pricing {tex:p}"],
+  [/\bcost c\b/g, "cost {tex:c}"],
+  [/\brate r\b/g, "rate {tex:r}"],
+  [/\bspillover s\b/g, "spillover {tex:s}"],
+  [/\bcoupling s\b/g, "coupling {tex:s}"],
+];
+
+function formatCaptionForCanvas(text) {
+  let out = String(text || "");
+  for (const [pat, rep] of CAPTION_TEX_RULES) {
+    out = out.replace(pat, rep);
+  }
+  return out;
+}
+
 function drawText(text, x, y, {
   font = `600 24px ${FONT_SANS}`,
   color = PAL.ink,
@@ -80,25 +189,60 @@ function drawText(text, x, y, {
   alpha = 1,
 } = {}) {
   if (alpha <= 0.01) return;
+  const s = String(text ?? "");
   ctx.save();
   ctx.globalAlpha *= clamp(alpha);
   ctx.font = font;
   ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.textBaseline = baseline;
-  ctx.fillText(text, x, y);
+
+  if (!s.includes("{tex:")) {
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    ctx.fillText(s, x, y);
+    ctx.restore();
+    return;
+  }
+
+  const fontSize = parseFontPx(font);
+  const tokens = tokenizeRich(s);
+  const totalW = measureRichWidth(s, font);
+  let curX = x;
+  if (align === "center") curX = x - totalW / 2;
+  else if (align === "right") curX = x - totalW;
+
+  ctx.textBaseline = "alphabetic";
+  let yBase = y;
+  if (baseline === "middle") {
+    const tm = ctx.measureText("M");
+    yBase = y + (tm.actualBoundingBoxAscent - tm.actualBoundingBoxDescent) / 2;
+  }
+
+  ctx.textAlign = "left";
+  for (const tok of tokens) {
+    if (tok.type === "text") {
+      if (tok.text) {
+        ctx.fillText(tok.text, curX, yBase);
+        curX += ctx.measureText(tok.text).width;
+      }
+    } else {
+      const im = getInlineMetrics(tok.key, fontSize);
+      const tinted = getTintedInlineTex(tok.key, color);
+      if (tinted) {
+        ctx.drawImage(tinted, curX + im.padX, yBase - im.ascent, im.w, im.h);
+      }
+      curX += im.w + im.padX * 2;
+    }
+  }
   ctx.restore();
 }
 
 function wrapLines(text, maxW, font) {
-  ctx.save();
-  ctx.font = font;
-  const words = text.split(/\s+/);
+  const words = String(text || "").split(/\s+/).filter(Boolean);
   const lines = [];
   let cur = "";
   for (const w of words) {
     const test = cur ? `${cur} ${w}` : w;
-    if (ctx.measureText(test).width <= maxW) {
+    if (measureRichWidth(test, font) <= maxW) {
       cur = test;
     } else {
       if (cur) lines.push(cur);
@@ -106,7 +250,6 @@ function wrapLines(text, maxW, font) {
     }
   }
   if (cur) lines.push(cur);
-  ctx.restore();
   return lines;
 }
 
@@ -265,7 +408,8 @@ function drawCaptions(text, alpha = 1) {
   ctx.shadowColor = "transparent";
 
   const font = `500 29px ${FONT_SANS}`;
-  const lines = wrapLines(text, bw - 96, font);
+  const richCaption = formatCaptionForCanvas(text);
+  const lines = wrapLines(richCaption, bw - 96, font);
   const lineH = 38;
   const startY = by + (bh - (lines.length - 1) * lineH) / 2 + 9;
   lines.slice(0, 2).forEach((ln, idx) => {
@@ -357,7 +501,7 @@ function renderScene01(t, st) {
   // Header Question Banner
   drawCard(64, 96, 1792, 168, {
     title: "The Empirical Puzzle Across Software & Industrial Markets",
-    badge: "SECTION 1 · MOTIVATION",
+    badge: "V5 · LEMMA 1 & THM. 1–3",
     accent: PAL.cobalt,
     alpha: b0,
   });
@@ -366,66 +510,85 @@ function renderScene01(t, st) {
     color: PAL.cobalt,
     alpha: b0,
   });
-  drawText("High standalone engineering quality (F0) + high gross margin (>85%) can still hit a finite ceiling Q* = F0 / mu_eff.", 92, 234, {
-    font: `400 22px ${FONT_SANS}`,
+  drawText("Without feedback ({tex:kg_eq0}), quality {tex:F0} hits ceiling {tex:F0_div_mu0}; partial retention {tex:theta} lowers Skiba mass {tex:MS_et}.", 92, 234, {
+    font: `400 21.5px ${FONT_SANS}`,
     color: PAL.muted,
     alpha: b0,
   });
 
-  // Left: Trajectory Chart Comparison
+  // Left: Quantitative V5 HJB Bistable Policy p*(M) Plot (from hjb_skiba_results.json)
   drawCard(64, 290, 880, 610, {
-    title: "Finite Technical Fortress vs. Supercritical Compounding",
-    badge: "METZLER PHASE SPLIT",
+    title: "Bistable HJB Policy {tex:pstar_M} Across Skiba Threshold {tex:MS}",
+    badge: "THM. 1 · HJB SOLVER",
     accent: PAL.vermilion,
     alpha: b0,
   });
   const ox = 148, oy = 815, pw = 740, ph = 390;
-  drawArrow(ox, oy, ox + pw, oy, PAL.muted, 2.5, 10, b0);
-  drawArrow(ox, oy, ox, oy - ph, PAL.muted, 2.5, 10, b0);
-  drawText("Time t / Adoption Cohorts", ox + pw - 20, oy + 36, { font: `600 18px ${FONT_SANS}`, color: PAL.muted, align: "right", alpha: b0 });
-  drawText("Active Flow Q(t)", ox + 14, oy - ph + 16, { font: `600 18px ${FONT_SANS}`, color: PAL.muted, alpha: b0 });
-
-  // Exponential supercritical curve (G > 1)
+  const mx = (mVal) => ox + (mVal / 4.0) * (pw - 30);
+  const py = (pVal) => oy - 24 - (pVal / 3.4) * (ph - 44);
+  // Below-cost penetration zone
   ctx.save();
-  ctx.globalAlpha = clamp(b0);
-  const traceP = easeOutCubic(clamp((st.sElapsed) / 2.2));
+  ctx.globalAlpha *= clamp(b0);
+  const yCost = py(1.45);
+  ctx.fillStyle = "rgba(46, 111, 94, 0.08)";
+  ctx.fillRect(ox, yCost, pw - 30, oy - 24 - yCost);
+  ctx.setLineDash([7, 5]);
   ctx.beginPath();
-  for (let i = 0; i <= 60; i++) {
-    const u = (i / 60) * traceP;
-    const px = ox + u * (pw - 40);
-    const py = oy - 35 - 310 * Math.pow(u, 2.2);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.strokeStyle = PAL.sage;
-  ctx.lineWidth = 5;
-  ctx.stroke();
-
-  // Bounded linear fortress ceiling (G < 1)
-  ctx.beginPath();
-  for (let i = 0; i <= 60; i++) {
-    const u = (i / 60) * traceP;
-    const px = ox + u * (pw - 40);
-    const py = oy - 35 - 155 * (1 - Math.exp(-4.2 * u));
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.strokeStyle = PAL.vermilion;
-  ctx.lineWidth = 4.5;
-  ctx.stroke();
-  // Asymptote dashed line
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  ctx.moveTo(ox, oy - 190);
-  ctx.lineTo(ox + pw - 35, oy - 190);
-  ctx.strokeStyle = "rgba(180, 67, 44, 0.55)";
+  ctx.moveTo(ox, yCost);
+  ctx.lineTo(ox + pw - 20, yCost);
+  ctx.strokeStyle = "rgba(180, 67, 44, 0.6)";
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.setLineDash([]);
+  drawText("{tex:c_145} (Cost Floor)", ox + pw - 24, yCost - 10, { font: `600 15px ${FONT_SANS}`, color: PAL.vermilion, align: "right" });
+
+  drawArrow(ox, oy, ox + pw, oy, PAL.muted, 2.5, 10, 1);
+  drawArrow(ox, oy, ox, oy - ph, PAL.muted, 2.5, 10, 1);
+  drawText("Installed Base {tex:M}", ox + pw - 16, oy + 36, { font: `600 18px ${FONT_SANS}`, color: PAL.muted, align: "right" });
+  drawText("Price {tex:pstar_M}", ox + 14, oy - ph + 16, { font: `600 18px ${FONT_SANS}`, color: PAL.muted });
+
+  const traceFrac = easeOutCubic(clamp((st.sElapsed) / 2.0));
+  const drawBranch = (pts, col, lw) => {
+    ctx.beginPath();
+    pts.forEach(([mVal, pVal], idx) => {
+      const px = mx(mVal), yv = py(pVal);
+      if (idx === 0) ctx.moveTo(px, yv);
+      else ctx.lineTo(px, yv);
+    });
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
+    ctx.stroke();
+  };
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(ox - 4, oy - ph - 10, (pw - 20) * traceFrac + 8, ph + 30);
+  ctx.clip();
+  // theta=0.0 baseline (M_S = 0.917)
+  drawBranch([[0,3.10],[0.26,2.95],[0.52,2.75],[0.78,2.50],[0.91,2.34]], PAL.vermilion, 4.2);
+  drawBranch([[1.04,1.33],[1.30,1.51],[1.82,1.88],[2.60,2.29],[3.90,2.65]], PAL.vermilion, 4.2);
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(mx(0.917), oy); ctx.lineTo(mx(0.917), oy - ph + 30); ctx.strokeStyle = PAL.vermilion; ctx.lineWidth = 2; ctx.stroke();
+  // theta=0.5 partial retention (M_S = 0.373)
+  ctx.setLineDash([]);
+  drawBranch([[0,3.10],[0.13,3.03],[0.26,2.94]], PAL.sage, 4.5);
+  drawBranch([[0.39,0.00],[0.65,0.00],[1.04,0.00],[1.17,0.21],[1.43,0.62],[1.95,1.21],[2.60,1.68],[3.90,2.20]], PAL.sage, 4.5);
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(mx(0.373), oy); ctx.lineTo(mx(0.373), oy - ph + 30); ctx.strokeStyle = PAL.sage; ctx.lineWidth = 2; ctx.stroke();
+  ctx.setLineDash([]);
   ctx.restore();
 
-  drawText("G > 1 · Self-Reinforcing Flywheel", ox + pw - 24, oy - 344, { font: `700 19px ${FONT_SANS}`, color: PAL.sage, align: "right", alpha: b0 });
-  drawText("G < 1 · Ceiling Q* = F0 / mu_eff", ox + pw - 24, oy - 208, { font: `700 19px ${FONT_SANS}`, color: PAL.vermilion, align: "right", alpha: b0 });
+  const supPillText = "{tex:theta_05} · {tex:MS_0373} ({tex:pstar_0} zone)";
+  const supPillFont = `700 17px ${FONT_SANS}`;
+  const supPillW = measureRichWidth(supPillText, supPillFont) + 28;
+  drawRoundRect(mx(1.12), py(0.65) - 20, supPillW, 38, 10, "rgba(255, 255, 255, 0.94)", PAL.sage, 1.5);
+  drawText(supPillText, mx(1.12) + supPillW / 2, py(0.65) + 6, { font: supPillFont, color: PAL.sage, align: "center" });
+
+  const subPillText = "{tex:theta_0} · {tex:MS_0917} ({tex:eta_024})";
+  const subPillFont = `700 17px ${FONT_SANS}`;
+  const subPillW = measureRichWidth(subPillText, subPillFont) + 28;
+  drawRoundRect(mx(1.55), py(2.85) - 20, subPillW, 38, 10, "rgba(255, 255, 255, 0.94)", PAL.vermilion, 1.5);
+  drawText(subPillText, mx(1.55) + subPillW / 2, py(2.85) + 6, { font: subPillFont, color: PAL.vermilion, align: "center" });
+  ctx.restore();
 
   // Right Top: HJB + Skiba Theorem Claim (Beat 1)
   drawCard(972, 290, 884, 290, {
@@ -434,26 +597,60 @@ function renderScene01(t, st) {
     accent: PAL.sage,
     alpha: b1,
   });
-  drawTex("f_Q_ceil", 1175, 425, 280, 105, b1);
+  drawTex("f_skiba", 1414, 412, 740, 74, b1);
   drawWrappedText(
-    "Below critical mass M_S(eta, theta), shocks collapse incumbents; splitting budget dilutes growth unless spillover s beats max(g1, g2).",
-    1350, 385, 470, 34, { font: `500 21px ${FONT_SANS}`, color: PAL.ink, alpha: b1 }
+    "Below critical mass {tex:MS_et}, shocks collapse incumbents; splitting budget dilutes growth unless spillover {tex:s} beats {tex:max_g1g2}.",
+    1014, 488, 796, 32, { font: `500 20px ${FONT_SANS}`, color: PAL.ink, alpha: b1 }
   );
 
-  // Right Bottom: Two Pillars Preview (Beat 2)
+  // Right Bottom: Two Quantitative Pillars Preview (Beat 2)
   drawCard(972, 608, 884, 292, {
-    title: "Two Core Quantitative Pillars",
-    badge: "V5 FRAMEWORK",
+    title: "Verified V5 Mathematical Core",
+    badge: "171 DECLS · 84 AUDITED",
     accent: PAL.cobalt,
     alpha: b2,
   });
+  ctx.save();
+  ctx.globalAlpha *= clamp(b2);
+  // Mini plot 1: Skiba Cushioning M_S(eta, theta)
   drawRoundRect(1002, 684, 412, 184, 10, PAL.cobaltSoft, "rgba(29,78,137,0.25)", 1.2);
-  drawText("1. Hill Secant & Skiba Mass", 1022, 722, { font: `700 20px ${FONT_SANS}`, color: PAL.cobalt, alpha: b2 });
-  drawTex("f_G_def", 1208, 798, 280, 95, b2);
+  drawText("1. Skiba Cushion {tex:MS_et}", 1020, 718, { font: `700 18.5px ${FONT_SANS}`, color: PAL.cobalt });
+  drawArrow(1030, 846, 1388, 846, PAL.muted, 1.6, 7, 1);
+  drawArrow(1030, 846, 1030, 738, PAL.muted, 1.6, 7, 1);
+  const miniTh0 = [[0.06,0.14],[0.12,0.42],[0.20,0.79],[0.28,1.03],[0.35,1.20]];
+  const miniTh5 = [[0.16,0.12],[0.24,0.37],[0.28,0.70],[0.35,1.01]];
+  [[miniTh0, PAL.vermilion], [miniTh5, PAL.sage]].forEach(([pts, col]) => {
+    ctx.beginPath();
+    pts.forEach(([ev, mv], k) => {
+      const px = 1030 + (ev / 0.37) * 345, yv = 844 - (mv / 1.3) * 94;
+      k === 0 ? ctx.moveTo(px, yv) : ctx.lineTo(px, yv);
+    });
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+  });
+  drawText("{tex:theta_0}", 1205, 762, { font: `700 14px ${FONT_SANS}`, color: PAL.vermilion });
+  drawText("{tex:theta_05}", 1280, 818, { font: `700 14px ${FONT_SANS}`, color: PAL.sage });
 
+  // Mini plot 2: Two-Layer rho(theta1) Dichotomy
   drawRoundRect(1434, 684, 394, 184, 10, PAL.amberSoft, "rgba(146,64,14,0.25)", 1.2);
-  drawText("2. Two-Layer Spillovers", 1454, 722, { font: `700 20px ${FONT_SANS}`, color: PAL.amber, alpha: b2 });
-  drawTex("f_thm3_dichot", 1631, 798, 360, 80, b2);
+  drawText("2. Spillover Threshold {tex:rho_t1}", 1452, 718, { font: `700 18.5px ${FONT_SANS}`, color: PAL.amber });
+  drawArrow(1464, 846, 1802, 846, PAL.muted, 1.6, 7, 1);
+  drawArrow(1464, 846, 1464, 738, PAL.muted, 1.6, 7, 1);
+  [[0.40, PAL.vermilion], [0.95, PAL.sage]].forEach(([sv, col]) => {
+    ctx.beginPath();
+    for (let i = 0; i <= 30; i++) {
+      const th1 = i / 30;
+      const g1 = 0.70, g2 = 0.45, a = 1 - th1;
+      const trace = g1 * th1 + g2 * a;
+      const det = g1 * g2 * th1 * a - sv * sv * th1 * a;
+      const rv = 0.5 * (trace + Math.sqrt(Math.max(0, trace * trace - 4 * det)));
+      const px = 1464 + th1 * 324, yv = 844 - ((rv - 0.35) / 0.55) * 94;
+      i === 0 ? ctx.moveTo(px, yv) : ctx.lineTo(px, yv);
+    }
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+  });
+  drawText("{tex:s_gt_g1} : Split", 1625, 756, { font: `700 14px ${FONT_SANS}`, color: PAL.sage, align: "center" });
+  drawText("{tex:t1star_eq1}", 1742, 822, { font: `700 14px ${FONT_SANS}`, color: PAL.vermilion });
+  ctx.restore();
 }
 
 // Scene 2: Lemma 1 & Theorem 1 - Dynamic HJB, Penetration Pricing & Skiba Threshold
@@ -472,28 +669,28 @@ function renderScene02(t, st) {
     alpha: b0,
   });
   drawTex("f_hjb", 494, 198, 790, 84, b0);
-  drawText("M(t): Installed base with Poisson shocks (eta, theta); Q = Q_pot(M) * exp(-alpha p)", 96, 282, {
+  drawText("{tex:Mt}: Installed base with Poisson shocks {tex:et_pair}; {tex:Q_exp_def}", 96, 282, {
     font: `500 18.5px ${FONT_SANS}`, color: PAL.muted, alpha: b0,
   });
 
   drawRoundRect(92, 336, 804, 152, 12, PAL.cobaltSoft, PAL.cobalt, 2 * clamp(b1));
   drawTex("f_lerner", 494, 394, 720, 68, b1);
-  drawText("Lemma 1 (Lean verified): Optimal penetration p*(M) < c whenever kappa * psi > 1/alpha", 494, 464, {
+  drawText("Lemma 1 (Lean verified): Optimal penetration {tex:pstar_lt_c} whenever {tex:kpsi_gt_inva}", 494, 464, {
     font: `600 17.5px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b1,
   });
 
   // Left Bottom: 4 Core Parameters (Beats 2 & 3)
   drawCard(64, 540, 860, 360, {
-    title: "Hill S-Shape, Hazard eta & Retention theta",
+    title: "Hill S-Shape, Hazard {tex:eta} & Retention {tex:theta}",
     badge: "PARAMETER DECODER",
     accent: PAL.sage,
     alpha: Math.max(b0, b2),
   });
   const syms = [
-    { img: "sym_kappa", name: "Deposition Rate", desc: "Installed-base stickiness per customer flow Q", col: PAL.cobalt, rev: b0, x: 92, y: 616 },
-    { img: "sym_gM", name: "Hill Saturation", desc: "S-shaped response peaking at secant M = K_M", col: PAL.sage, rev: b0, x: 500, y: 616 },
-    { img: "sym_delta", name: "Decay Rate delta", desc: "Baseline moat depreciation rate", col: PAL.vermilion, rev: b2, x: 92, y: 752 },
-    { img: "sym_eta", name: "Hazard & Retention", desc: "Shock arrival eta and surviving fraction theta", col: PAL.amber, rev: b3, x: 500, y: 752 },
+    { img: "sym_kappa", name: "Deposition Rate", desc: "Installed-base stickiness per customer flow {tex:Q}", col: PAL.cobalt, rev: b0, x: 92, y: 616 },
+    { img: "sym_gM", name: "Hill Saturation", desc: "S-shaped response peaking at secant {tex:M_eq_KM}", col: PAL.sage, rev: b0, x: 500, y: 616 },
+    { img: "sym_delta", name: "Decay Rate {tex:delta}", desc: "Baseline moat depreciation rate", col: PAL.vermilion, rev: b2, x: 92, y: 752 },
+    { img: "sym_eta", name: "Hazard & Retention", desc: "Shock arrival {tex:eta} and surviving fraction {tex:theta}", col: PAL.amber, rev: b3, x: 500, y: 752 },
   ];
   for (const s of syms) {
     ctx.save();
@@ -507,33 +704,71 @@ function renderScene02(t, st) {
 
   // Right Side: Skiba Critical Mass & Partial Retention (Beats 2, 3, 4)
   drawCard(952, 96, 904, 804, {
-    title: "Skiba Threshold M_S(eta, theta) & Secant Gravity",
+    title: "Skiba Threshold {tex:MS_et} & Secant Gravity",
     badge: "THM. 1 · UPWIND HJB",
     accent: st.bIdx >= 3 ? PAL.sage : PAL.vermilion,
     alpha: b2,
   });
 
-  // Top sub-card: Total-exit & partial haircut comparative statics (Beats 2 & 3)
-  drawRoundRect(984, 174, 840, 260, 12, PAL.sageSoft, PAL.sage, 1.8 * clamp(b2));
-  drawText("Hazard Rate Shifts Critical Mass Up; Partial Retention Cushions M_S", 1012, 212, { font: `700 21px ${FONT_SANS}`, color: PAL.sage, alpha: b2 });
-  drawTex("f_skiba", 1404, 294, 760, 74, b2);
+  // Top sub-card: Quantitative M_S(eta, theta) cushioning plot + Theorem 1(c) (Beats 2 & 3)
+  ctx.save();
+  ctx.globalAlpha *= clamp(b2);
+  drawRoundRect(984, 174, 840, 268, 12, PAL.sageSoft, PAL.sage, 1.8);
+  drawText("Skiba Cushioning {tex:MS_et} Under Poisson Shock {tex:eta}", 1012, 208, { font: `700 20px ${FONT_SANS}`, color: PAL.sage });
+  // Real HJB sweep plot on left (x: 1020..1420, y: 230..412)
+  const sx0 = 1028, sy0 = 408, spw = 385, sph = 162;
+  const sx = (e) => sx0 + (e / 0.36) * spw;
+  const sy = (m) => sy0 - (m / 1.28) * sph;
+  drawArrow(sx0, sy0, sx0 + spw + 12, sy0, PAL.muted, 1.8, 7, 1);
+  drawArrow(sx0, sy0, sx0, sy0 - sph - 10, PAL.muted, 1.8, 7, 1);
+  const sweepData = [
+    { pts: [[0.06,0.142],[0.08,0.235],[0.10,0.324],[0.12,0.424],[0.16,0.625],[0.20,0.786],[0.24,0.917],[0.28,1.029],[0.35,1.204]], col: PAL.vermilion, lbl: "{tex:theta_0}", lx: 0.11, ly: 0.78 },
+    { pts: [[0.10,0.096],[0.12,0.193],[0.16,0.436],[0.20,0.707],[0.24,0.866],[0.28,0.981],[0.35,1.147]], col: PAL.amber, lbl: null },
+    { pts: [[0.16,0.123],[0.20,0.221],[0.24,0.373],[0.28,0.696],[0.35,1.010]], col: PAL.sage, lbl: "{tex:theta_05}", lx: 0.255, ly: 0.36 },
+    { pts: [[0.28,0.146],[0.35,0.217]], col: PAL.cobalt, lbl: "{tex:theta_07}", lx: 0.29, ly: 0.27 },
+  ];
+  sweepData.forEach(({ pts, col, lbl, lx, ly }) => {
+    ctx.beginPath();
+    pts.forEach(([e, m], idx) => (idx === 0 ? ctx.moveTo(sx(e), sy(m)) : ctx.lineTo(sx(e), sy(m))));
+    ctx.strokeStyle = col; ctx.lineWidth = 3.2; ctx.stroke();
+    if (lbl) drawText(lbl, sx(lx), sy(ly), { font: `700 13.5px ${FONT_SANS}`, color: col });
+  });
+  // Highlight eta=0.24 drop (0.917 -> 0.373) when b3 activates
+  if (b3 > 0.05) {
+    ctx.save();
+    ctx.globalAlpha *= clamp(b3);
+    drawArrow(sx(0.24), sy(0.917) + 4, sx(0.24), sy(0.373) - 4, PAL.ink, 2.2, 7, 1);
+    ctx.fillStyle = PAL.vermilion; ctx.beginPath(); ctx.arc(sx(0.24), sy(0.917), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PAL.sage; ctx.beginPath(); ctx.arc(sx(0.24), sy(0.373), 5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  drawText("Hazard {tex:eta}", sx0 + spw, sy0 + 22, { font: `600 14px ${FONT_SANS}`, color: PAL.muted, align: "right" });
+
+  // Formula + text on right (x: 1450..1808)
+  drawTex("f_skiba", 1630, 260, 355, 58, 1);
   drawWrappedText(
-    "For theta = 0 (total exit), r maps to r + eta analytically. For theta > 0, monotone upwind HJB checks (Richardson order p = 0.85-0.89) confirm higher theta lowers M_S.",
-    1012, 366, 780, 26, { font: `400 18px ${FONT_SANS}`, color: PAL.ink, alpha: Math.max(b2, b3) }
+    "For {tex:theta_eq_0}, {tex:r} maps to {tex:r_plus_eta}. For {tex:theta_gt_0} (Richardson {tex:p_ord}), at {tex:eta_024} retention cuts {tex:MS_0917} to {tex:MS_0373}.",
+    1448, 316, 360, 25, { font: `400 16.5px ${FONT_SANS}`, color: PAL.ink, alpha: Math.max(b2, b3) }
   );
+  ctx.restore();
 
   // Bottom sub-card: Secant Criticality G_sec >= 1 vs F_0 cap (Beat 4)
-  drawRoundRect(984, 464, 840, 404, 12, PAL.amberSoft, PAL.amber, 1.8 * clamp(b4));
-  drawText("Hill Origin Flattening Requires Global Secant Criticality G_sec >= 1", 1012, 504, { font: `700 21px ${FONT_SANS}`, color: PAL.amber, alpha: b4 });
-  drawTex("f_G_ge1", 1185, 616, 310, 110, b4);
-  drawWrappedText("Standalone quality F_0 without feedback (kappa*g = 0) hits linear cap F_0/mu_0.", 1385, 566, 415, 28, { font: `500 19px ${FONT_SANS}`, color: PAL.ink, alpha: b4 });
-  drawWrappedText("Crossing G_sec >= 1 above Skiba mass M_S unlocks upper steady-state takeoff.", 1385, 636, 415, 28, { font: `600 19px ${FONT_SANS}`, color: PAL.sage, alpha: b4 });
+  if (b4 > 0.01) {
+    ctx.save();
+    ctx.globalAlpha *= clamp(b4);
+    drawRoundRect(984, 464, 840, 404, 12, PAL.amberSoft, PAL.amber, 1.8);
+    drawText("Hill Origin Flattening Requires Global Secant Criticality {tex:Gsec_ge1}", 1012, 504, { font: `700 21px ${FONT_SANS}`, color: PAL.amber });
+    drawTex("f_G_ge1", 1185, 616, 310, 110, 1);
+    drawWrappedText("Standalone quality {tex:F0} without feedback ({tex:kg_eq0}) hits linear cap {tex:F0_div_mu0}.", 1385, 566, 415, 28, { font: `500 19px ${FONT_SANS}`, color: PAL.ink });
+    drawWrappedText("Crossing {tex:Gsec_ge1} above Skiba mass {tex:MS} unlocks upper steady-state takeoff.", 1385, 636, 415, 28, { font: `600 19px ${FONT_SANS}`, color: PAL.sage });
 
-  const gx = 1030, gy = 766, gw = 740;
-  drawRoundRect(gx, gy, gw * 0.45, 40, [8, 0, 0, 8], "rgba(180,67,44,0.22)", PAL.vermilion, 1.5);
-  drawRoundRect(gx + gw * 0.45, gy, gw * 0.55, 40, [0, 8, 8, 0], "rgba(46,111,94,0.24)", PAL.sage, 1.5);
-  drawText("M < M_S : Low Trap Basin", gx + gw * 0.225, gy + 26, { font: `700 16.5px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b4 });
-  drawText("M > M_S : Below-Cost Subsidy -> Flywheel", gx + gw * 0.725, gy + 26, { font: `700 16.5px ${FONT_SANS}`, color: PAL.sage, align: "center", alpha: b4 });
+    const gx = 1030, gy = 766, gw = 740;
+    drawRoundRect(gx, gy, gw * 0.45, 40, [8, 0, 0, 8], "rgba(180,67,44,0.22)", PAL.vermilion, 1.5);
+    drawRoundRect(gx + gw * 0.45, gy, gw * 0.55, 40, [0, 8, 8, 0], "rgba(46,111,94,0.24)", PAL.sage, 1.5);
+    drawText("{tex:M_lt_MS} : Low Trap Basin", gx + gw * 0.225, gy + 26, { font: `700 16.5px ${FONT_SANS}`, color: PAL.vermilion, align: "center" });
+    drawText("{tex:M_gt_MS} : Below-Cost Subsidy → Flywheel", gx + gw * 0.725, gy + 26, { font: `700 16.5px ${FONT_SANS}`, color: PAL.sage, align: "center" });
+    ctx.restore();
+  }
 }
 
 // Scene 3: Theorem 2 Theta-Resolvent, Coase, Kamke & Deterrence
@@ -552,22 +787,22 @@ function renderScene03(t, st) {
     alpha: b0,
   });
   drawTex("f_coase", 215, 214, 240, 72, b0);
-  drawWrappedText("Inside coordination friction (Phi_in) stays strictly below outside migration cost (Phi_out). Zero friction breaks retention on any dp > 0.", 360, 194, 540, 26, {
+  drawWrappedText("Inside coordination friction ({tex:Phi_in}) stays strictly below outside migration cost ({tex:Phi_out}). Zero friction breaks retention on any {tex:dp_gt0}.", 360, 194, 540, 26, {
     font: `500 18px ${FONT_SANS}`, color: PAL.ink, alpha: b0,
   });
   drawRoundRect(94, 286, 816, 134, 10, PAL.cobaltSoft, "rgba(29,78,137,0.25)", 1);
-  drawText("Retention Tolerance: dp <= Phi_out - Phi_in", 122, 332, { font: `700 22px ${FONT_MONO}`, color: PAL.cobalt, alpha: b0 });
+  drawText("Retention Tolerance: {tex:dp_le_dPhi}", 122, 332, { font: `700 22px ${FONT_SANS}`, color: PAL.cobalt, alpha: b0 });
   drawText("Endogenous state lock-in keeps switching costs higher outside the platform.", 122, 372, { font: `400 19px ${FONT_SANS}`, color: PAL.ink, alpha: b0 });
 
   // Bottom-Left Card: Theorem 2 Resolvent & Kamke Envelope (Beats 1, 2, 3)
   drawCard(64, 480, 876, 420, {
-    title: "2. Theorem 2: Theta-Resolvent & Kamke Bound",
+    title: "2. Theorem 2: {tex:Theta}-Resolvent & Kamke Bound",
     badge: "LEAN SEC. 12",
     accent: PAL.sage,
     alpha: b1,
   });
   drawTex("f_resolvent", 502, 588, 800, 72, b1);
-  drawWrappedText("Moat-only destruction (theta_M=0, theta_Q=1) keeps higher effective risk than exit, yet high eta reverses G0_eff below 1.", 98, 646, 800, 26, {
+  drawWrappedText("Moat-only destruction ({tex:thetaM0_Q1}) keeps higher effective risk than exit, yet high {tex:eta} reverses {tex:G0eff} below 1.", 98, 646, 800, 26, {
     font: `500 17.5px ${FONT_SANS}`, color: PAL.ink, alpha: Math.max(b1, b2),
   });
   drawRoundRect(94, 720, 816, 150, 10, PAL.amberSoft, PAL.amber, 1.3 * clamp(b3));
@@ -585,15 +820,15 @@ function renderScene03(t, st) {
   });
   drawTex("f_deter", 1414, 210, 760, 72, b4);
   const cols = [
-    { k: "C_rep", l: "Replication Cost", c: PAL.vermilion, x: 1004 },
-    { k: "C_switch", l: "Migration Penalty", c: PAL.cobalt, x: 1290 },
-    { k: "L_order", l: "Wholesale Order Loss", c: PAL.sage, x: 1576 },
+    { k: "{tex:Crep}", l: "Replication Cost", c: PAL.vermilion, x: 1004 },
+    { k: "{tex:Cswitch}", l: "Migration Penalty", c: PAL.cobalt, x: 1290 },
+    { k: "{tex:Lorder}", l: "Wholesale Order Loss", c: PAL.sage, x: 1576 },
   ];
   cols.forEach((it) => {
     ctx.save();
     ctx.globalAlpha *= clamp(b4);
     drawRoundRect(it.x, 280, 252, 138, 10, PAL.soft, it.c, 1.5);
-    drawText(it.k, it.x + 126, 326, { font: `700 24px ${FONT_MONO}`, color: it.c, align: "center" });
+    drawText(it.k, it.x + 126, 326, { font: `700 26px ${FONT_SANS}`, color: it.c, align: "center" });
     drawText(it.l, it.x + 126, 368, { font: `500 18px ${FONT_SANS}`, color: PAL.ink, align: "center" });
     drawText("Downstream Shield", it.x + 126, 396, { font: `400 15px ${FONT_SANS}`, color: PAL.muted, align: "center" });
     ctx.restore();
@@ -607,15 +842,15 @@ function renderScene03(t, st) {
     alpha: b4,
   });
   drawTex("f_b_def", 1414, 598, 620, 88, b4);
-  drawText("o_up: Upstream bypass | o_mid: Midstream option | rho: Supplier substitutability", 1414, 672, {
-    font: `600 15px ${FONT_MONO}`, color: PAL.muted, align: "center", alpha: b4,
+  drawText("{tex:oup}: Upstream bypass  |  {tex:omid}: Midstream option  |  {tex:rho}: Supplier substitutability", 1414, 672, {
+    font: `600 15.5px ${FONT_SANS}`, color: PAL.muted, align: "center", alpha: b4,
   });
 
   drawRoundRect(1004, 712, 820, 156, 12, PAL.vermilionSoft, PAL.vermilion, 1.8 * clamp(b4));
   drawText("STATELESS ROUTER COLLAPSE COROLLARY", 1032, 756, {
     font: `700 20px ${FONT_SANS}`, color: PAL.vermilion, alpha: b4,
   });
-  drawText("When upstream bypass reaches o_up = 1 (no proprietary lock-in),", 1032, 798, {
+  drawText("When upstream bypass reaches {tex:oup_eq1} (no proprietary lock-in),", 1032, 798, {
     font: `600 20px ${FONT_SANS}`, color: PAL.ink, alpha: b4,
   });
   drawText("excess middleware bargaining surplus drops identically to zero.", 1032, 834, {
@@ -633,7 +868,7 @@ function renderScene04(t, st) {
   // Left Half: Case 1 - ByteDance Multi-Layer Outbidding (Beat 0)
   drawCard(64, 96, 868, 804, {
     title: "Case 1: Multi-Layer Cash-Flow Funnel",
-    badge: "PROP. 3.7 · SUPERCRITICAL",
+    badge: "THM. 1 & 3 · MULTI-LAYER",
     accent: PAL.amber,
     alpha: b0,
   });
@@ -641,8 +876,8 @@ function renderScene04(t, st) {
 
   // Vertical Stack Architecture
   const layers = [
-    { t: "Layer 3 · Indirect Surplus (R_extra > 0)", s: "In-app Live Commerce, Local Services & Brand Ads", y: 230, c: PAL.sage },
-    { t: "Layer 2 · Shared Attention & Graph Mass M(t)", s: "Cross-session taste profile & creator network", y: 368, c: PAL.cobalt },
+    { t: "Layer 3 · Indirect Surplus ({tex:Rextra_gt0})", s: "In-app Live Commerce, Local Services & Brand Ads", y: 230, c: PAL.sage },
+    { t: "Layer 2 · Shared Attention & Graph Mass {tex:Mt}", s: "Cross-session taste profile & creator network", y: 368, c: PAL.cobalt },
     { t: "Layer 1 · User Acquisition Subsidy", s: "Free content consumption outbids pure-SaaS CAC", y: 506, c: PAL.amber },
   ];
   layers.forEach((ly) => {
@@ -658,14 +893,14 @@ function renderScene04(t, st) {
 
   drawRoundRect(102, 654, 792, 208, 12, PAL.amberSoft, PAL.amber, 1.5 * clamp(b0));
   drawTex("f_case_bd", 498, 728, 720, 70, b0);
-  drawText("Single-layer tools cannot match multi-layer LTV bid ceiling r_v + R_extra.", 498, 818, {
+  drawText("Single-layer tools cannot match multi-layer LTV bid ceiling {tex:rv_plus_Rextra}.", 498, 818, {
     font: `600 20px ${FONT_SANS}`, color: PAL.ink, align: "center", alpha: b0,
   });
 
   // Right Half: Case 2 - AI Coding Wrapper Margin Squeeze (Beats 1, 2, 3)
   drawCard(968, 96, 888, 804, {
     title: "Case 2: AI Coding Wrappers vs. Model Labs",
-    badge: "COR. 3.3(i) · MARGIN SQUEEZE",
+    badge: "THM. 2 & T4 · BYPASS",
     accent: PAL.vermilion,
     alpha: b1,
   });
@@ -678,21 +913,21 @@ function renderScene04(t, st) {
 
   drawRoundRect(1468, 232, 344, 118, 12, PAL.vermilionSoft, PAL.vermilion, 2 * clamp(b1));
   drawText("Thin Coding Wrappers", 1640, 278, { font: `700 22px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b1 });
-  drawText("C_rep -> 0 (Weeks to replicate)", 1640, 314, { font: `600 17px ${FONT_MONO}`, color: PAL.vermilion, align: "center", alpha: b1 });
+  drawText("{tex:Crep_to0} (Weeks to replicate)", 1640, 314, { font: `600 17px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b1 });
   drawArrow(1356, 291, 1464, 291, PAL.vermilion, 3.5, 11, b1);
 
   // Beat 2: Local Code Repos -> o_up -> 1
   drawRoundRect(1012, 386, 800, 194, 12, PAL.soft, PAL.border, 1.5 * clamp(b2));
-  drawText("Why Bypass Efficiency o_up Collapses Toward 1:", 1040, 428, { font: `700 22px ${FONT_SANS}`, color: PAL.ink, alpha: b2 });
+  drawText("Why Bypass Efficiency {tex:oup} Collapses Toward 1:", 1040, 428, { font: `700 22px ${FONT_SANS}`, color: PAL.ink, alpha: b2 });
   drawWrappedText(
-    "Source repositories live locally on developer machines (Git, standard files) rather than inside a proprietary cloud state graph. Migration cost C_switch approaches zero.",
+    "Source repositories live locally on developer machines (Git, standard files) rather than inside a proprietary cloud state graph. Migration cost {tex:Cswitch} approaches zero.",
     1040, 468, 744, 30, { font: `400 20px ${FONT_SANS}`, color: PAL.muted, alpha: b2 }
   );
 
   // Beat 3: Multi-model routing -> b_mid* -> 0
   drawRoundRect(1012, 608, 800, 254, 12, PAL.vermilionSoft, PAL.vermilion, 2 * clamp(b3));
   drawTex("f_case_coding", 1412, 686, 680, 76, b3);
-  drawText("Multi-model routing (rho -> 1) yields ZERO margin protection when o_up -> 1.", 1412, 774, {
+  drawText("Multi-model routing ({tex:rho_to1}) yields ZERO margin protection when {tex:oup_to1}.", 1412, 774, {
     font: `700 21px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b3,
   });
   drawText("User subscription dollars pass straight upstream to API token inference costs.", 1412, 816, {
@@ -717,7 +952,7 @@ function renderScene05(t, st) {
     alpha: b0,
   });
   drawText("NVIDIA + CUDA Ecosystem", 92, 178, { font: `700 28px ${FONT_SERIF}`, color: PAL.sage, alpha: b0 });
-  drawWrappedText("Twenty years of CUDA kernels & tooling build huge Coase gap Phi_out >> Phi_in.", 92, 224, 520, 30, {
+  drawWrappedText("Twenty years of CUDA kernels & tooling build huge Coase gap {tex:Phi_gap}.", 92, 224, 520, 30, {
     font: `400 20px ${FONT_SANS}`, color: PAL.muted, alpha: b0,
   });
 
@@ -729,12 +964,12 @@ function renderScene05(t, st) {
     const bh = clamp(b1) * (val / 98) * 185;
     drawRoundRect(bx, 540 - bh, 34, bh, [4, 4, 0, 0], idx >= 7 ? PAL.sage : PAL.cobalt);
   });
-  drawText("Audited Gross Profit: $3.03B -> $97.86B", 352, 352, { font: `700 20px ${FONT_SANS}`, color: PAL.sage, align: "center", alpha: b1 });
-  drawText("32.31x Multiplier | 47.1% CAGR | R2_exp = 0.970", 352, 562, { font: `600 15px ${FONT_MONO}`, color: PAL.muted, align: "center", alpha: b1 });
+  drawText("Audited Gross Profit: $3.03B → $97.86B", 352, 352, { font: `700 20px ${FONT_SANS}`, color: PAL.sage, align: "center", alpha: b1 });
+  drawText("32.31× Multiplier  |  47.1% CAGR  |  {tex:R2_exp}", 352, 562, { font: `600 15.5px ${FONT_SANS}`, color: PAL.muted, align: "center", alpha: b1 });
 
   drawRoundRect(92, 608, 520, 250, 12, PAL.sageSoft, PAL.sage, 1.5 * clamp(b1));
   drawTex("f_case_nvda", 352, 692, 470, 74, b1);
-  drawWrappedText("Falling $/FLOP + ecosystem mass drives convex margin expansion (60.5% -> 75.0%).", 114, 780, 476, 28, {
+  drawWrappedText("Falling $/FLOP + ecosystem mass drives convex margin expansion (60.5% → 75.0%).", 114, 780, 476, 28, {
     font: `500 19px ${FONT_SANS}`, color: PAL.ink, alpha: b1,
   });
 
@@ -746,7 +981,7 @@ function renderScene05(t, st) {
     alpha: b2,
   });
   drawText("Apple Active Base vs. Android", 700, 178, { font: `700 28px ${FONT_SERIF}`, color: PAL.cobalt, alpha: b2 });
-  drawWrappedText("Apple anchors downstream services on 2.35B active devices (o_up << 1). Earlier, closed OS stacks insulated incumbents with massive C_rep.", 700, 224, 520, 28, {
+  drawWrappedText("Apple anchors downstream services on 2.35B active devices ({tex:oup_ll1}). Earlier, closed OS stacks insulated incumbents with massive {tex:Crep}.", 700, 224, 520, 28, {
     font: `400 19px ${FONT_SANS}`, color: PAL.muted, alpha: b2,
   });
 
@@ -762,26 +997,26 @@ function renderScene05(t, st) {
     drawText(`${pt.v}%`, px, 532 - h, { font: `700 15px ${FONT_MONO}`, color: PAL.ink, align: "center", alpha: b3 });
     drawText(pt.y, px, 566, { font: `600 14px ${FONT_MONO}`, color: PAL.muted, align: "center", alpha: b3 });
   });
-  drawText("Android Global OS Share Shock (dC < 0)", 960, 376, { font: `700 19px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b3 });
+  drawText("Android Global OS Share Shock ({tex:dC_lt0})", 960, 376, { font: `700 19px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b3 });
 
   drawRoundRect(700, 608, 520, 250, 12, PAL.cobaltSoft, PAL.cobalt, 1.5 * clamp(b3));
   drawTex("f_case_android", 960, 692, 470, 74, b3);
-  drawWrappedText("Open-source Android collapsed C_rep, flipping Prop. 3.9 and letting Samsung take #1 handset share.", 722, 774, 476, 28, {
+  drawWrappedText("Open-source Android collapsed {tex:Crep}, flipping Lean T4 deterrence and letting Samsung take #1 handset share.", 722, 774, 476, 28, {
     font: `500 19px ${FONT_SANS}`, color: PAL.ink, alpha: b3,
   });
 
   // Col 3: AI Video & World Model Endgame (Beat 4)
   drawCard(1280, 96, 576, 804, {
     title: "Case 4b: Video & World Models",
-    badge: "SEC. 6 ARCHETYPES",
+    badge: "SEC. 7 · ENDGAME",
     accent: PAL.amber,
     alpha: b4,
   });
   drawText("Three Surviving Supercritical Hubs", 1308, 178, { font: `700 28px ${FONT_SERIF}`, color: PAL.amber, alpha: b4 });
   const hubs = [
-    { h: "I. Compute & Physics Runtimes", d: "Deterministic solvers & CUDA kernels (Phi_out >> Phi_in)", c: PAL.cobalt, y: 232 },
-    { h: "II. Stateful Scene & Compliance Hubs", d: "Persistent 3D graphs & enterprise audit state (o_up << 1)", c: PAL.sage, y: 374 },
-    { h: "III. Multi-Layer Consumer Funnels", d: "Indirect ad & marketplace LTV (R_extra > 0)", c: PAL.amber, y: 516 },
+    { h: "I. Compute & Physics Runtimes", d: "Deterministic solvers & CUDA kernels ({tex:Phi_gap})", c: PAL.cobalt, y: 232 },
+    { h: "II. Stateful Scene & Compliance Hubs", d: "Persistent 3D graphs & enterprise audit state ({tex:oup_ll1})", c: PAL.sage, y: 374 },
+    { h: "III. Multi-Layer Consumer Funnels", d: "Indirect ad & marketplace LTV ({tex:Rextra_gt0})", c: PAL.amber, y: 516 },
   ];
   hubs.forEach((hb) => {
     ctx.save();
@@ -807,14 +1042,14 @@ function renderScene06(t, st) {
 
   // Top Central Anchor Formula Banner (Beat 0)
   drawCard(64, 96, 1792, 166, {
-    title: "Theorem 3: Exact Global Dichotomy for Budget Allocation (theta_1 in [0, 1])",
+    title: "Theorem 3: Exact Global Dichotomy for Budget Allocation ({tex:theta1_in01})",
     badge: "SECTION 3.4 · LEAN 13 THMS",
     accent: PAL.cobalt,
     alpha: b0,
   });
   drawTex("f_thm3_dichot", 540, 206, 860, 88, b0);
   drawWrappedText(
-    "Diversification outperforms corner focus iff cross-spillover s = sqrt(c12 * c21) strictly exceeds the strongest standalone growth g1.",
+    "Diversification outperforms corner focus iff cross-spillover {tex:s_eq_sqrt} strictly exceeds the strongest standalone growth {tex:g1}.",
     1000, 178, 820, 32, { font: `500 21px ${FONT_SERIF}`, color: PAL.ink, alpha: b0 }
   );
 
@@ -826,7 +1061,7 @@ function renderScene06(t, st) {
       sub: "Curvature vs. Boundary (Beat 1)",
       tex: "f_eff_net",
       thm: "Thm. 3(a)-(b) · budget_focus_beats_diversification",
-      body: "For c < g1*g2, rho(theta_1) is strictly convex. Even in the concave band sqrt(g1*g2) < s <= g1, boundary slope stays positive so focus theta_1*=1 wins.",
+      body: "For {tex:c_lt_g1g2}, {tex:rho_t1} is strictly convex. Even in the concave band {tex:concave_band}, boundary slope stays positive so focus {tex:t1star_eq1} wins.",
       col: PAL.vermilion,
       bg: PAL.vermilionSoft,
       rev: b1,
@@ -838,7 +1073,7 @@ function renderScene06(t, st) {
       sub: "Conjunctive Takeoff (Beat 2)",
       tex: "f_eff_scale",
       thm: "Thm. 3(c) · budget_diversified_ignition_iff",
-      body: "When two standalone subcritical layers (g1, g2 < 1) share strong spillover s >= 1 + sqrt((1-g1)(1-g2)), optimal splitting lifts ecosystem rho* >= 1.",
+      body: "When two standalone subcritical layers ({tex:g1g2_lt1}) share strong spillover {tex:s_ge_ign}, optimal splitting lifts ecosystem {tex:rhostar_ge1}.",
       col: PAL.sage,
       bg: PAL.sageSoft,
       rev: b2,
@@ -850,7 +1085,7 @@ function renderScene06(t, st) {
       sub: "Real vs. Complex Spectrum (Beat 3)",
       tex: "f_eff_matthew",
       thm: "Thm. 3(d) · cyclic_3x3_metzler_factorization",
-      body: "While 2-layer cooperative matrices remain purely real, 3-node cycles trigger complex eigenvalues (-3r^2 < 0). Network & scale fold cleanly into G0 and share rivalry.",
+      body: "While 2-layer cooperative matrices remain purely real, 3-node cycles trigger complex eigenvalues ({tex:neg3r2}). Network & scale fold cleanly into {tex:G0} and share rivalry.",
       col: PAL.amber,
       bg: PAL.amberSoft,
       rev: b3,
@@ -858,17 +1093,102 @@ function renderScene06(t, st) {
     },
   ];
 
-  cards.forEach((cd) => {
+  cards.forEach((cd, idx) => {
     drawCard(cd.x, 290, 576, 610, {
       title: cd.title,
       badge: cd.badge,
       accent: cd.col,
       alpha: cd.rev,
     });
-    drawText(cd.sub, cd.x + 28, 374, { font: `700 20px ${FONT_SANS}`, color: cd.col, alpha: cd.rev });
-    drawRoundRect(cd.x + 28, 408, 520, 146, 12, cd.bg, cd.col, 1.5 * clamp(cd.rev));
-    drawTex(cd.tex, cd.x + 288, 481, 480, 96, cd.rev);
-    drawWrappedText(cd.body, cd.x + 28, 596, 520, 32, { font: `400 19.5px ${FONT_SANS}`, color: PAL.ink, alpha: cd.rev });
+    drawText(cd.sub, cd.x + 28, 366, { font: `700 18.5px ${FONT_SANS}`, color: cd.col, alpha: cd.rev });
+    drawRoundRect(cd.x + 28, 392, 520, 108, 12, cd.bg, cd.col, 1.5 * clamp(cd.rev));
+    drawTex(cd.tex, cd.x + 288, 446, 480, 82, cd.rev);
+    drawWrappedText(cd.body, cd.x + 28, 526, 520, 25, { font: `400 17px ${FONT_SANS}`, color: PAL.ink, alpha: cd.rev });
+
+    // Quantitative Theorem 3 mini-plots inside y=634..800
+    ctx.save();
+    ctx.globalAlpha *= clamp(cd.rev);
+    const px0 = cd.x + 28, py0 = 636, pw0 = 520, ph0 = 160;
+    drawRoundRect(px0, py0, pw0, ph0, 10, PAL.soft, PAL.border, 1.2);
+    if (idx === 0) {
+      // rho(theta1) focus vs interior split
+      const ax = px0 + 48, ay = py0 + 136, aw = 432, ah = 104;
+      drawArrow(ax, ay, ax + aw, ay, PAL.muted, 1.5, 6, 1);
+      drawArrow(ax, ay, ax, ay - ah, PAL.muted, 1.5, 6, 1);
+      [[0.40, PAL.vermilion], [0.65, PAL.amber], [0.95, PAL.sage]].forEach(([sv, col]) => {
+        ctx.beginPath();
+        for (let k = 0; k <= 36; k++) {
+          const th1 = k / 36, a = 1 - th1, tr = 0.7 * th1 + 0.45 * a;
+          const det = 0.7 * 0.45 * th1 * a - sv * sv * th1 * a;
+          const rv = 0.5 * (tr + Math.sqrt(Math.max(0, tr * tr - 4 * det)));
+          const x1 = ax + th1 * (aw - 14), y1 = ay - ((rv - 0.35) / 0.55) * (ah - 14);
+          k === 0 ? ctx.moveTo(x1, y1) : ctx.lineTo(x1, y1);
+        }
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.stroke();
+      });
+      drawText("{tex:rho_t1}", ax + 10, ay - ah + 14, { font: `600 13.5px ${FONT_SANS}`, color: PAL.muted });
+      drawText("{tex:theta1_in01}", ax + aw - 12, ay + 16, { font: `600 13.5px ${FONT_SANS}`, color: PAL.muted, align: "right" });
+      drawText("{tex:s_095}", px0 + 265, py0 + 36, { font: `700 13.5px ${FONT_SANS}`, color: PAL.sage });
+      drawText("{tex:s_065}", px0 + 355, py0 + 72, { font: `700 13.5px ${FONT_SANS}`, color: PAL.amber });
+      drawText("{tex:s_040}", px0 + 220, py0 + 122, { font: `700 13.5px ${FONT_SANS}`, color: PAL.vermilion });
+    } else if (idx === 1) {
+      // (g2, s) Parameter Plane Dichotomy
+      const ax = px0 + 54, ay = py0 + 136, aw = 426, ah = 104;
+      const gx = (g2) => ax + (g2 / 0.7) * (aw - 20);
+      const sy = (sv) => ay - (sv / 1.48) * (ah - 8);
+      ctx.fillStyle = "rgba(180,67,44,0.16)";
+      ctx.fillRect(ax, sy(0.70), aw - 20, ay - sy(0.70));
+      ctx.fillStyle = "rgba(46,111,94,0.18)";
+      ctx.beginPath();
+      ctx.moveTo(gx(0), sy(1.48));
+      for (let k = 0; k <= 20; k++) {
+        const g2v = (k / 20) * 0.70;
+        const sign = 1 + Math.sqrt((1 - 0.70) * (1 - g2v));
+        ctx.lineTo(gx(g2v), sy(Math.min(1.48, sign)));
+      }
+      ctx.lineTo(gx(0.70), sy(1.48));
+      ctx.closePath(); ctx.fill();
+      ctx.beginPath();
+      for (let k = 0; k <= 20; k++) {
+        const g2v = (k / 20) * 0.70, sign = 1 + Math.sqrt((1 - 0.70) * (1 - g2v));
+        k === 0 ? ctx.moveTo(gx(g2v), sy(sign)) : ctx.lineTo(gx(g2v), sy(sign));
+      }
+      ctx.strokeStyle = PAL.sage; ctx.lineWidth = 2.8; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax, sy(0.70)); ctx.lineTo(gx(0.70), sy(0.70));
+      ctx.strokeStyle = PAL.vermilion; ctx.lineWidth = 2.2; ctx.stroke();
+      drawArrow(ax, ay, ax + aw, ay, PAL.muted, 1.5, 6, 1);
+      drawArrow(ax, ay, ax, ay - ah, PAL.muted, 1.5, 6, 1);
+      drawText("{tex:rhostar_ge1} Ignition", gx(0.52), sy(1.36), { font: `700 13.5px ${FONT_SANS}`, color: PAL.sage, align: "center" });
+      drawText("Interior Split ({tex:s_gt_g1})", gx(0.35), sy(0.88), { font: `600 13.5px ${FONT_SANS}`, color: PAL.cobalt, align: "center" });
+      drawText("Focus Trap ({tex:t1star_eq1})", gx(0.35), sy(0.32), { font: `700 13.5px ${FONT_SANS}`, color: PAL.vermilion, align: "center" });
+      drawText("{tex:g2}", ax + aw - 10, ay + 16, { font: `600 13.5px ${FONT_SANS}`, color: PAL.muted, align: "right" });
+    } else {
+      // n=2 Real Eigenvalues vs n>=3 Complex Cycle Roots
+      const c1x = px0 + 132, cy = py0 + 82;
+      drawArrow(c1x - 90, cy, c1x + 90, cy, PAL.muted, 1.4, 5, 1);
+      drawArrow(c1x, cy + 54, c1x, cy - 54, PAL.muted, 1.4, 5, 1);
+      ctx.fillStyle = PAL.cobalt; ctx.beginPath(); ctx.arc(c1x - 42, cy, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = PAL.cobalt; ctx.beginPath(); ctx.arc(c1x + 56, cy, 6, 0, Math.PI * 2); ctx.fill();
+      drawText("{tex:n_2}: Pure Real", c1x, py0 + 26, { font: `700 14px ${FONT_SANS}`, color: PAL.cobalt, align: "center" });
+      drawText("No cycle oscillations", c1x, py0 + 146, { font: `500 13px ${FONT_SANS}`, color: PAL.muted, align: "center" });
+
+      const c2x = px0 + 392;
+      drawArrow(c2x - 90, cy, c2x + 90, cy, PAL.muted, 1.4, 5, 1);
+      drawArrow(c2x, cy + 54, c2x, cy - 54, PAL.muted, 1.4, 5, 1);
+      ctx.beginPath(); ctx.arc(c2x, cy, 42, 0, Math.PI * 2); ctx.strokeStyle = "rgba(146,64,14,0.35)"; ctx.lineWidth = 1.6; ctx.stroke();
+      const angs = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+      ctx.beginPath();
+      angs.forEach((ag, k) => {
+        const px = c2x + 42 * Math.cos(ag), py = cy - 42 * Math.sin(ag);
+        k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      });
+      ctx.closePath(); ctx.strokeStyle = PAL.amber; ctx.lineWidth = 1.8; ctx.stroke();
+      angs.forEach((ag) => { ctx.fillStyle = PAL.vermilion; ctx.beginPath(); ctx.arc(c2x + 42 * Math.cos(ag), cy - 42 * Math.sin(ag), 5.5, 0, Math.PI * 2); ctx.fill(); });
+      drawText("{tex:n_ge3}: Complex Roots", c2x, py0 + 26, { font: `700 14px ${FONT_SANS}`, color: PAL.amber, align: "center" });
+      drawText("Oscillation band ({tex:neg3r2})", c2x, py0 + 146, { font: `600 13px ${FONT_SANS}`, color: PAL.vermilion, align: "center" });
+    }
+    ctx.restore();
+
     drawRoundRect(cd.x + 28, 814, 520, 56, 8, PAL.soft, PAL.border, 1);
     drawText(cd.thm, cd.x + 288, 848, { font: `700 11px ${FONT_MONO}`, color: cd.col, align: "center", alpha: cd.rev });
   });
@@ -924,11 +1244,11 @@ function renderScene07(t, st) {
     alpha: b1,
   });
   const rows = [
-    { e: "Mod. A · YoY HPJ", reg: "Billings B=Q+dM", mult: "kappa=+0.078", fit: "p=0.012 | rho=0.861 [0.66, 0.97]", c: PAL.cobalt, rev: b1 },
-    { e: "Mod. A · Paired TY", reg: "H0: g_Q == g_B", mult: "p = 0.005", fit: "ASC 606 amortization separation", c: PAL.amber, rev: b1 },
-    { e: "Mod. B · Base Tri.", reg: "Exp x LowBuffer", mult: "-2.81 pp", fit: "WCB p=0.009 (48/48 < 0)", c: PAL.vermilion, rev: b2 },
-    { e: "Mod. B · Controls", reg: "+Usage/SMB/OpM", mult: "Suggestive", fit: "WCB p=0.132 | M* <= 1e-4", c: PAL.muted, rev: b2 },
-    { e: "Distress + App. C", reg: "CHGG/YEXT/VERI", mult: "3/25 vs 0/57", fit: "Fisher p=0.026 | GSADF p=0.25", c: PAL.sage, rev: b2 },
+    { e: "Mod. A · YoY HPJ", reg: "Billings {tex:B_eq_QdM}", mult: "{tex:kappa_0078}", fit: "{tex:p_0012} | {tex:rho_0861} [0.66, 0.97]", c: PAL.cobalt, rev: b1 },
+    { e: "Mod. A · Paired TY", reg: "{tex:H0_gQ_gB}", mult: "{tex:p_0005}", fit: "ASC 606 amortization separation", c: PAL.amber, rev: b1 },
+    { e: "Mod. B · Base Tri.", reg: "{tex:Exp_LowBuf}", mult: "-2.81 pp", fit: "WCB {tex:p_0009} (48/48 < 0)", c: PAL.vermilion, rev: b2 },
+    { e: "Mod. B · Controls", reg: "+Usage/SMB/OpM", mult: "Suggestive", fit: "WCB {tex:p_0132} | {tex:Mbar_le}", c: PAL.muted, rev: b2 },
+    { e: "Distress + App. C", reg: "CHGG/YEXT/VERI", mult: "3/25 vs 0/57", fit: "Fisher {tex:p_0026} | GSADF {tex:p_025}", c: PAL.sage, rev: b2 },
   ];
   rows.forEach((r, idx) => {
     const ry = 186 + idx * 84;
@@ -936,9 +1256,9 @@ function renderScene07(t, st) {
     ctx.globalAlpha *= clamp(r.rev);
     drawRoundRect(1000, ry, 824, 68, 10, PAL.soft, r.c, 1.4);
     drawText(r.e, 1018, ry + 41, { font: `700 16.5px ${FONT_SANS}`, color: PAL.ink });
-    drawText(r.reg, 1196, ry + 41, { font: `600 14.5px ${FONT_SANS}`, color: r.c });
-    drawText(r.mult, 1425, ry + 41, { font: `700 16.5px ${FONT_MONO}`, color: r.c, align: "center" });
-    drawText(r.fit, 1808, ry + 41, { font: `500 13.2px ${FONT_MONO}`, color: PAL.muted, align: "right" });
+    drawText(r.reg, 1192, ry + 41, { font: `600 15px ${FONT_SANS}`, color: r.c });
+    drawText(r.mult, 1435, ry + 41, { font: `700 16.5px ${FONT_SANS}`, color: r.c, align: "center" });
+    drawText(r.fit, 1808, ry + 41, { font: `500 14px ${FONT_SANS}`, color: PAL.muted, align: "right" });
     ctx.restore();
   });
 
@@ -950,11 +1270,11 @@ function renderScene07(t, st) {
     alpha: b3,
   });
   drawRoundRect(96, 744, 836, 124, 12, PAL.sageSoft, PAL.sage, 1.8 * clamp(b3));
-  drawText("1. Clear M_S(eta, theta) via Retained State theta", 124, 792, { font: `700 22.5px ${FONT_SANS}`, color: PAL.sage, alpha: b3 });
-  drawText("Subsidize below cost only when kappa * psi > 1/alpha clears durable critical mass.", 124, 834, { font: `400 18.5px ${FONT_SANS}`, color: PAL.ink, alpha: b3 });
+  drawText("1. Clear {tex:MS_et} via Retained State {tex:theta}", 124, 792, { font: `700 22.5px ${FONT_SANS}`, color: PAL.sage, alpha: b3 });
+  drawText("Subsidize below cost only when {tex:kpsi_gt_inva} clears durable critical mass.", 124, 834, { font: `400 18.5px ${FONT_SANS}`, color: PAL.ink, alpha: b3 });
 
   drawRoundRect(988, 744, 836, 124, 12, PAL.cobaltSoft, PAL.cobalt, 1.8 * clamp(b3));
-  drawText("2. Focus Layer 1 Until Cross-Spillover s > g_1", 1016, 792, { font: `700 22.5px ${FONT_SANS}`, color: PAL.cobalt, alpha: b3 });
+  drawText("2. Focus Layer 1 Until Cross-Spillover {tex:s_gt_g1}", 1016, 792, { font: `700 22.5px ${FONT_SANS}`, color: PAL.cobalt, alpha: b3 });
   drawText("Separate Implied Billings from GAAP amortization before expanding to Layer 2.", 1016, 834, { font: `400 18.5px ${FONT_SANS}`, color: PAL.ink, alpha: b3 });
 
   return { chromeFade };
@@ -999,13 +1319,20 @@ function loadImage(url) {
 }
 
 async function initResources() {
-  const resp = await fetch("./timeline.json");
-  timeline = await resp.json();
-  await Promise.all(
-    TEX_KEYS.map(async (k) => {
+  const [tlResp, inlineMetaResp] = await Promise.all([
+    fetch("./timeline.json"),
+    fetch("./assets/tex_inline/manifest.json"),
+  ]);
+  timeline = await tlResp.json();
+  inlineTexMeta = await inlineMetaResp.json();
+  await Promise.all([
+    ...TEX_KEYS.map(async (k) => {
       texImgs[k] = await loadImage(`./assets/tex/${k}.png`);
-    })
-  );
+    }),
+    ...Object.entries(inlineTexMeta).map(async ([k, meta]) => {
+      inlineTexImgs[k] = await loadImage(`./assets/tex_inline/${meta.file}`);
+    }),
+  ]);
 }
 
 function resolveMuxerCodec(codec) {
