@@ -498,7 +498,7 @@ def main() -> None:
         <article class="card sage">
           <h3>2. Constrained HJB, Skiba Thresholds &amp; Richardson Limits (Theorem 1)</h3>
           <div class="math-display-box">$$(r+\\eta)V(M) = \\max_{{p \\ge 0}}\\Big\\{{(p-c)Q(p,M) + V'(M)[\\kappa Q(p,M)-\\delta M]\\Big\\}} + \\eta V(\\theta M)$$</div>
-          <p>Total exit ($\\theta=0$) reduces algebraically to $r \\mapsto r+\\eta$ up to salvage constant, proving $\\partial M_S / \\partial\\eta &gt; 0$ analytically. For $\\theta \\in (0,1)$, monotone upwind schemes converge at first order ($p={rich0['observed_order_p']:.2f}$&ndash;${rich1['observed_order_p']:.2f}$, Bellman residual $&le; 2.7\\times 10^{{-12}}$): $M_S^\\infty = {rich0['richardson_limit']:.4f}$ at $(\\eta=0.20,\\theta=0)$ falls to ${rich1['richardson_limit']:.4f}$ at $(\\eta=0.24,\\theta=0.5)$.</p>
+          <p>Total exit ($\\theta=0$) reduces algebraically to $r \\mapsto r+\\eta$ up to salvage constant, proving $\\partial M_S / \\partial\\eta &gt; 0$ analytically. For $\\theta \\in (0,1)$, monotone upwind schemes converge at first order ($p={rich0['observed_order_p']:.2f}$&ndash;${rich1['observed_order_p']:.2f}$, Bellman residual $\\le 2.7\\times 10^{{-12}}$): $M_S^\\infty = {rich0['richardson_limit']:.4f}$ at $(\\eta=0.20,\\theta=0)$ falls to ${rich1['richardson_limit']:.4f}$ at $(\\eta=0.24,\\theta=0.5)$.</p>
         </article>
         <article class="card vermilion">
           <h3>3. $\\Theta$-Resolvent Nonnegativity &amp; Kamke Majorant (Theorem 2)</h3>
