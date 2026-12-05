@@ -1,46 +1,4 @@
 Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
-/Users/qingyuanshan/Library/Mobile Documents/com~apple~CloudDocs/Manifolds-ai/AIGC_RnD/Code/Projects/business-gravity-field/lean/BusinessGravityField.lean:2957:12: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  -(kappa * psi) + kappa * psi + ?c
-in the target expression
-  c + 1 / alpha + (-(kappa * psi) + (kappa * psi + -(1 / alpha))) = c
-
-F : Type
-OF : BGFOrderedField F
-c alpha kappa psi : F
-_ha : 0 < alpha
-⊢ c + 1 / alpha + (-(kappa * psi) + (kappa * psi + -(1 / alpha))) = c
-/Users/qingyuanshan/Library/Mobile Documents/com~apple~CloudDocs/Manifolds-ai/AIGC_RnD/Code/Projects/business-gravity-field/lean/BusinessGravityField.lean:2962:60: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  -?a + ?a
-in the target expression
-  -(c + 1 / alpha - kappa * psi) + (c + (c + 1 / alpha - kappa * psi)) = c
-
-F : Type
-OF : BGFOrderedField F
-c alpha kappa psi : F
-_ha : 0 < alpha
-h1 : c + 1 / alpha - kappa * psi + (kappa * psi - 1 / alpha) = c
-h2 : c - (c + 1 / alpha - kappa * psi + (kappa * psi - 1 / alpha)) = c - c
-⊢ -(c + 1 / alpha - kappa * psi) + (c + (c + 1 / alpha - kappa * psi)) = c
-/Users/qingyuanshan/Library/Mobile Documents/com~apple~CloudDocs/Manifolds-ai/AIGC_RnD/Code/Projects/business-gravity-field/lean/BusinessGravityField.lean:2966:65: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
-  ?a + -?a
-in the target expression
-  c - (c + 1 / alpha - kappa * psi) =
-    c + 1 / alpha - kappa * psi + (kappa * psi - 1 / alpha + -(c + 1 / alpha - kappa * psi))
-
-F : Type
-OF : BGFOrderedField F
-c alpha kappa psi : F
-_ha : 0 < alpha
-h1 : c + 1 / alpha - kappa * psi + (kappa * psi - 1 / alpha) = c
-h2 : c - (c + 1 / alpha - kappa * psi + (kappa * psi - 1 / alpha)) = c - c
-hsub1 : c - (c + 1 / alpha - kappa * psi) + (c + 1 / alpha - kappa * psi) = c
-hsub2 :
-  c - (c + 1 / alpha - kappa * psi) + (c + 1 / alpha - kappa * psi) =
-    c + 1 / alpha - kappa * psi + (kappa * psi - 1 / alpha)
-ha :
-  c - (c + 1 / alpha - kappa * psi) =
-    c + 1 / alpha - kappa * psi + (kappa * psi - 1 / alpha + -(c + 1 / alpha - kappa * psi))
-⊢ c - (c + 1 / alpha - kappa * psi) = kappa * psi - 1 / alpha
 'BusinessGravityField.revenue_rate_elasticity_iff' does not depend on any axioms
 'BusinessGravityField.discrete_revenue_elasticity_iff' does not depend on any axioms
 'BusinessGravityField.margin_rate_pass_through_iff' depends on axioms: [propext]
@@ -105,7 +63,7 @@ ha :
 'BusinessGravityField.steady_state_costate_closed_form' does not depend on any axioms
 'BusinessGravityField.steady_state_costate_decreasing_in_hazard' depends on axioms: [propext]
 'BusinessGravityField.isoelastic_free_pricing_corner_iff' depends on axioms: [propext]
-'BusinessGravityField.exp_demand_penetration_below_cost_iff' depends on axioms: [propext, sorryAx]
+'BusinessGravityField.exp_demand_penetration_below_cost_iff' depends on axioms: [propext]
 'BusinessGravityField.hill_secant_maximum_bound' depends on axioms: [propext]
 'BusinessGravityField.hill_fold_discriminant_iff' depends on axioms: [propext]
 'BusinessGravityField.sub_eq_iff_eq_add' does not depend on any axioms
@@ -125,3 +83,7 @@ ha :
 'BusinessGravityField.moat_only_haircut_dominates_total_exit' depends on axioms: [propext]
 'BusinessGravityField.hazard_rate_reverses_effective_gravity' depends on axioms: [propext]
 'BusinessGravityField.hill_congested_secant_flow_majorant' depends on axioms: [propext]
+'BusinessGravityField.static_lerner_limit_zero_deposition' depends on axioms: [propext]
+'BusinessGravityField.static_lerner_limit_zero_feedback' depends on axioms: [propext]
+'BusinessGravityField.theta_resolvent_reduces_to_classic_G0' does not depend on any axioms
+Verification succeeded cleanly (exit 0).

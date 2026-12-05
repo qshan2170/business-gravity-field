@@ -4,13 +4,13 @@
 
 - **Author:** Qingyuan Shan (Maniphys Inc.) &middot; Correspondence: `shanqingyuan@manifold-s.com`
 - **Interactive Monograph Homepage & Video Player:** [https://qshan2170.github.io/business-gravity-field/](https://qshan2170.github.io/business-gravity-field/)
-- **Manuscript Formats (21-Page Standard ArXiv Preprint):**
-  [Download ArXiv PDF (21 Pages)](paper/business_gravity_field_paper.pdf) &middot;
+- **Manuscript Formats (23-Page Standard ArXiv Preprint):**
+  [Download ArXiv PDF (23 Pages)](paper/business_gravity_field_paper.pdf) &middot;
   [ArXiv Submission Bundle (`arxiv_submission.tar.gz`)](paper/arxiv_submission.tar.gz) &middot;
   [Read Interactive HTML Paper (Live)](https://qshan2170.github.io/business-gravity-field/paper.html) &middot;
   [Local HTML Source](paper/business_gravity_field_paper.html) &middot;
   [LaTeX Source (`main.tex`)](paper/arxiv/main.tex)
-- **Standalone Formalization:** Lean `4.36.0` &middot; **171 declarations (`3,842` lines), 84 `#print axioms`-audited theorems** (`0` `sorry`, `0` Mathlib dependencies, `0` `Classical.choice` across all `82` parametric proofs)
+- **Standalone Formalization:** Lean `4.36.0` &middot; **177 declarations (`3,891` lines), 87 `#print axioms`-audited theorems** (`0` `sorry`, `0` Mathlib dependencies, `0` `Classical.choice` across all `85` parametric proofs)
 - **Empirical Panel:** **82 US-GAAP SEC EDGAR SaaS/cloud issuers (`2,317` firm-quarters, 2018Q1–2026Q3, incl. `19` acquired/distressed exits)** + **Upwind Viscosity HJB Solver** + **Open-Source Conditional Revenue Ceiling Predictor** (`simulator/ceiling_predictor.py`)
 
 ---
@@ -43,6 +43,12 @@ Here, *"business gravity field"* denotes the open-source computational toolkit a
 | :---: | :---: |
 | ![Upwind HJB Solution and Kamke Majorant](paper/figures/fig1_hjb_skiba_haircut.png) | ![Two-Layer Budget Spillover Dichotomy](paper/figures/fig2_budget_spillover_dichotomy.png) |
 
+### 2.1 Classical Theories as Special Cases & Explicit Non-Subset Scope
+
+**Seven strict limiting cases (`Proposition 1`):** (1) **Static Lerner (1934)** emerges at $`\kappa = 0`$, $`Q_M = 0`$, or $`\eta \to \infty`$ ($`\psi^* \to 0`$, `static_lerner_limit_zero_*`); (2) **Classic Jevons (1865)** volume rebound ($`\varepsilon > 1`$) emerges at constant unit cost $`\dot{c} = 0`$; (3) **Coase (1937) spot limit** emerges at symmetric/zero friction ($`\Phi_{\mathrm{in}} = \Phi_{\mathrm{out}}`$, `retention_asymmetry_necessary`); (4) **Deterministic Skiba (1978)** recovers at $`\eta = 0`$, and total exit $`\theta = 0`$ algebraically shifts $`r \mapsto r + \eta`$; (5) **Network effects & scale economies** stay plateaued at $`F_0 / (\mu_0(1 - G_0))`$ when $`G_0 < 1`$ or collapse to linear scale $`F_0 / \mu_0`$ when $`\kappa g_M = 0`$ ($`r = \eta = 0 \implies G_{0,\mathrm{eff}} = G_0`$, `theta_resolvent_reduces_to_classic_G0`); (6) **Verhulst logistic saturation** $`(\mu_0/\gamma)(G_0 - 1)`$ recovers at $`F_0 = 0, G_0 > 1`$ and **Matthew share divergence** holds iff $`(\beta - \gamma)x_1 x_2 > b`$; (7) **Static Nash (1950) / Coase core & foreclosure deterrence** emerge at $`\kappa = 0`$, $`o_{\mathrm{up}} \to 1`$, or $`C_{\mathrm{rep}} \downarrow 0`$ (`bargaining_collapse_corollaries`, `complement_shock_flips_deterrence`).
+
+**Explicit non-subset boundaries:** General non-cooperative games (mixed-strategy cycles, incomplete-information Bayesian games, Folk theorems; ruled out for cooperative $`2\times 2`$ firms by `metzler_2x2_excludes_oscillatory_linearization`), negative cross-feedback ecologies ($`g_M < 0`$, disproved by `independence_neg_gM_breaks_discriminant`), and macroeconomic general equilibrium are **not** subsets of this theory.
+
 ---
 
 ## 3. Empirical Validation Across 82 Post-ASC 606 SEC EDGAR Issuers
@@ -67,8 +73,8 @@ Constructed directly from SEC EDGAR XBRL `companyfacts` (`2018Q1–2026Q3`, `2,3
 
 | Directory | Contents | Purpose |
 | :--- | :--- | :--- |
-| [`lean/`](lean/) | [`BusinessGravityField.lean`](lean/BusinessGravityField.lean), [`verify.sh`](lean/verify.sh), [`verification_output.txt`](lean/verification_output.txt), [`theorem_lines.json`](lean/theorem_lines.json) | Standalone Lean `4.36.0` core (`3,842` lines, `171` declarations, `84` `#print axioms`-audited theorems covering `BGFModel`, Propositions, Ceilings `C1–C5`, Lemma `1`, Theorem `2` resolvent/majorant, Theorem `3` spillover dichotomy + `3×3` cycles, and constructive `Rat` witnesses). |
-| [`paper/`](paper/) | [`arxiv/main.tex`](paper/arxiv/main.tex), [`arxiv/references.bib`](paper/arxiv/references.bib), [`hjb_skiba_solver.py`](paper/hjb_skiba_solver.py), [`data/fetch_sec_panel_v5.py`](paper/data/fetch_sec_panel_v5.py), [`empirical_validation_v5.py`](paper/empirical_validation_v5.py), [`build_figures.py`](paper/build_figures.py), [`verify_latex.py`](paper/verify_latex.py), [`arxiv_submission.tar.gz`](paper/arxiv_submission.tar.gz), [`business_gravity_field_paper.pdf`](paper/business_gravity_field_paper.pdf) | 21-page standard ArXiv manuscript + `anc/` verification bundle, monotone upwind Barles–Souganidis HJB solver (`hjb_skiba_results.json`), 82-firm survivorship-aware SEC EDGAR fetcher & provenance log (`DATA_PROVENANCE_V5.md`), HPJ/TY/DiD econometric pipeline, publication figure generator, and automated Lean-to-LaTeX parity checker. |
+| [`lean/`](lean/) | [`BusinessGravityField.lean`](lean/BusinessGravityField.lean), [`verify.sh`](lean/verify.sh), [`verification_output.txt`](lean/verification_output.txt), [`theorem_lines.json`](lean/theorem_lines.json) | Standalone Lean `4.36.0` core (`3,891` lines, `177` declarations, `87` `#print axioms`-audited theorems covering `BGFModel`, Propositions, Ceilings `C1–C5`, Lemma `1`, Theorem `2` resolvent/majorant, Proposition `1` limiting reductions, Theorem `3` spillover dichotomy + `3×3` cycles, and constructive `Rat` witnesses). |
+| [`paper/`](paper/) | [`arxiv/main.tex`](paper/arxiv/main.tex), [`arxiv/references.bib`](paper/arxiv/references.bib), [`hjb_skiba_solver.py`](paper/hjb_skiba_solver.py), [`data/fetch_sec_panel_v5.py`](paper/data/fetch_sec_panel_v5.py), [`empirical_validation_v5.py`](paper/empirical_validation_v5.py), [`build_figures.py`](paper/build_figures.py), [`verify_latex.py`](paper/verify_latex.py), [`arxiv_submission.tar.gz`](paper/arxiv_submission.tar.gz), [`business_gravity_field_paper.pdf`](paper/business_gravity_field_paper.pdf) | 23-page standard ArXiv manuscript + `anc/` verification bundle, monotone upwind Barles–Souganidis HJB solver (`hjb_skiba_results.json`), 82-firm survivorship-aware SEC EDGAR fetcher & provenance log (`DATA_PROVENANCE_V5.md`), HPJ/TY/DiD econometric pipeline, publication figure generator, and automated Lean-to-LaTeX parity checker. |
 | [`simulator/`](simulator/) | [`ceiling_predictor.py`](simulator/ceiling_predictor.py), [`test_ceiling_predictor.py`](simulator/test_ceiling_predictor.py), [`README.md`](simulator/README.md) | Open-source **Conditional Revenue Ceiling & Multi-Layer Allocator** implementing exact rational `Fraction` root certification (`C1–C5`), Theorem 2 $`\Theta`$-resolvent screening (`--eta`), Theorem 3 two-layer allocation (`--two-layer`), ASC 606 Billings waterfall (`--billings-firm`), and SEC AR(2) + Fieller backtests (`9/9` unit tests). |
 | [`video_16x9/`](video_16x9/) | [`business_gravity_field_explainer_16x9.mp4`](video_16x9/business_gravity_field_explainer_16x9.mp4), [`script.json`](video_16x9/script.json), [`frontend/`](video_16x9/frontend/), `*.vtt`, `*.srt`, [`poster_16x9.png`](video_16x9/poster_16x9.png) | English 1080p 30fps explainer video, synchronized subtitles, timeline metadata, and Chrome WebCodecs rendering bundle. |
 | [`docs/`](docs/) | `index.html`, `paper.html`, `business_gravity_field_paper.pdf`, `styles.css`, `assets/`, `vendor/katex/` | Deployed static GitHub Pages monograph site ([live URL](https://qshan2170.github.io/business-gravity-field/)), generated directly by [`site/build_site.py`](site/build_site.py). |
@@ -78,7 +84,7 @@ Constructed directly from SEC EDGAR XBRL `companyfacts` (`2018Q1–2026Q3`, `2,3
 ## 5. Reproducing Verification, HJB Solver, Econometrics, Simulator & Paper Locally
 
 ```bash
-# 1. Verify all 84 audited Lean 4.36.0 theorems (171 total decls) and inspect #print axioms output
+# 1. Verify all 87 audited Lean 4.36.0 theorems (177 total decls) and inspect #print axioms output
 bash lean/verify.sh
 
 # 2. Run simulator unit tests & CLI diagnostics (two-layer Theorem 3, hazard resolvent, SEC backtest)
@@ -111,6 +117,6 @@ python3 site/build_site.py
   institution = {Maniphys Inc.},
   title       = {Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence},
   year        = {2026},
-  note        = {Mechanized 171-decl / 84-theorem Lean 4.36.0 core, upwind HJB solver, 82-firm SEC EDGAR pipeline, and open-source diagnostics at https://github.com/qshan2170/business-gravity-field}
+  note        = {Mechanized 177-decl / 87-theorem Lean 4.36.0 core, upwind HJB solver, 82-firm SEC EDGAR pipeline, and open-source diagnostics at https://github.com/qshan2170/business-gravity-field}
 }
 ```

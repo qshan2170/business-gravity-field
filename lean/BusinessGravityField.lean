@@ -2952,18 +2952,18 @@ theorem exp_demand_penetration_below_cost_iff {F : Type} [OF : BGFOrderedField F
   constructor
   · rw [← sub_pos_iff c (c + (1 : F) / alpha - kappa * psi)]
     have hid : c - (c + (1 : F) / alpha - kappa * psi) = kappa * psi - (1 : F) / alpha := by
-      have h1 : (c + (1 : F) / alpha - kappa * psi) + (kappa * psi - (1 : F) / alpha) = c := by
-        rw [OF.sub_eq_add_neg, OF.sub_eq_add_neg, OF.add_assoc,
-            OF.add_assoc (-(kappa * psi)) (kappa * psi), OF.add_left_neg, add_zero,
-            OF.add_comm ((1 : F) / alpha), ← OF.add_assoc, OF.add_assoc c, OF.add_left_neg, add_zero]
-      have h2 := congrArg (c - ·) h1
-      -- Direct additive symmetry via sub_eq_iff:
-      have hsub1 : c - (c + (1 : F) / alpha - kappa * psi) + (c + (1 : F) / alpha - kappa * psi) = c := by
-        rw [OF.sub_eq_add_neg, OF.add_comm c, OF.add_assoc, OF.add_left_neg, add_zero]
-      have hsub2 := hsub1.trans h1.symm
-      -- Cancel `(c + 1/alpha - kappa*psi)` on the right:
-      have ha := congrArg (· + (-(c + (1 : F) / alpha - kappa * psi))) hsub2
-      rwa [OF.add_assoc, add_neg_cancel, add_zero, OF.add_assoc, add_neg_cancel, add_zero] at ha
+      let X := c + (1 : F) / alpha - kappa * psi
+      let Y := kappa * psi - (1 : F) / alpha
+      have h1 : X + Y = c := by
+        dsimp [X, Y]
+        rw [OF.sub_eq_add_neg, OF.sub_eq_add_neg, ← OF.add_assoc,
+            OF.add_assoc (c + (1 : F) / alpha), OF.add_left_neg, add_zero,
+            OF.add_assoc, add_neg_cancel, add_zero]
+      calc c - X
+          = (X + Y) - X := by rw [← h1]
+        _ = (Y + X) + -X := by rw [OF.sub_eq_add_neg, OF.add_comm X Y]
+        _ = Y + (X + -X) := by rw [OF.add_assoc]
+        _ = Y := by rw [add_neg_cancel, add_zero]
     rw [hid, sub_pos_iff]
   · constructor
     · intro h
@@ -3748,6 +3748,53 @@ theorem hill_congested_secant_flow_majorant {F : Type} [OF : BGFOrderedField F]
     rwa [add_zero, sub_add_cancel_right] at h0
   exact le_trans hsub_le hg_hill
 
+/-- **Proposition 1a (Static Lerner 1934 Limit under Zero Flow Deposition)**:
+    When flow-to-moat deposition vanishes (`kappa = 0`), the dynamic Lerner–Jevons
+    FOC reduces identically to the static Lerner monopoly rule `(p - c) / p = 1 / epsD`. -/
+theorem static_lerner_limit_zero_deposition {F : Type} [OF : BGFOrderedField F]
+    (p c psi Q neg_Qp : F)
+    (hp : (0 : F) < p) (hQ : (0 : F) < Q) (hQp : (0 : F) < neg_Qp) :
+    let epsD := (p * neg_Qp) / Q
+    (p - c + (0 : F) * psi) * neg_Qp = Q ↔ (p - c) / p = (1 : F) / epsD := by
+  intro epsD
+  have hf := dynamic_lerner_jevons_foc_iff p c (0 : F) psi Q neg_Qp hp hQ hQp
+  have hz : ((0 : F) * psi) / p = (0 : F) := by
+    rw [zero_mul, OF.div_eq_mul_inv, zero_mul]
+  dsimp only at hf
+  rw [hz, sub_zero] at hf
+  exact hf
+
+/-- **Proposition 1b (Static Lerner 1934 Limit under Zero Installed-Base Feedback)**:
+    When demand has zero moat sensitivity (`Q_M = 0`), the steady-state shadow value
+    vanishes (`psi = 0`) and dynamic optimal pricing reduces to static Lerner `(p - c) / p`. -/
+theorem static_lerner_limit_zero_feedback {F : Type} [OF : BGFOrderedField F]
+    (r delta eta p c kappa psi Q neg_Qp : F)
+    (hp : (0 : F) < p) (hQ : (0 : F) < Q) (hQp : (0 : F) < neg_Qp)
+    (hs : (0 : F) < r + delta + eta)
+    (hfoc : (p - c + kappa * psi) * neg_Qp = Q)
+    (hcos : (r + delta + eta) * psi = (p - c + kappa * psi) * (0 : F)) :
+    psi = (0 : F) ∧ (p - c) / p = (1 : F) / ((p * neg_Qp) / Q) := by
+  have hpsi : psi = (0 : F) := by
+    have hcs := steady_state_costate_closed_form r delta eta p c kappa psi Q neg_Qp (0 : F) hp hQ hQp hs hfoc hcos
+    dsimp only at hcs
+    rw [mul_zero, OF.div_eq_mul_inv, zero_mul] at hcs
+    exact hcs
+  refine ⟨hpsi, ?_⟩
+  have hf := (dynamic_lerner_jevons_foc_iff p c kappa psi Q neg_Qp hp hQ hQp).mp hfoc
+  rw [hpsi, mul_zero, OF.div_eq_mul_inv (0 : F) p, zero_mul, sub_zero] at hf
+  exact hf
+
+/-- **Proposition 1c (Resolvent Reduction to Classic Stationary Gravity Number)**:
+    Setting discount rate `r = 0` and displacement hazard `eta = 0` reduces the
+    `Theta`-haircut effective gravity number `G_{0,eff}` identically to `G_0 = (kappa * gM) / (delta * mu0)`. -/
+theorem theta_resolvent_reduces_to_classic_G0 {F : Type} [OF : BGFOrderedField F]
+    (delta mu0 kappa gM thetaM thetaQ : F) :
+    (kappa * gM) /
+      (((0 : F) + delta + (0 : F) * ((1 : F) - thetaM)) *
+       ((0 : F) + mu0 + (0 : F) * ((1 : F) - thetaQ))) =
+    (kappa * gM) / (delta * mu0) := by
+  rw [OF.zero_add, OF.zero_add, zero_mul, zero_mul, add_zero, add_zero]
+
 end HaircutResolventCore
 
 -- 8. Complete Kernel Axiom Audit (`#print axioms` on every declaration)
@@ -3837,5 +3884,8 @@ end HaircutResolventCore
 #print axioms moat_only_haircut_dominates_total_exit
 #print axioms hazard_rate_reverses_effective_gravity
 #print axioms hill_congested_secant_flow_majorant
+#print axioms static_lerner_limit_zero_deposition
+#print axioms static_lerner_limit_zero_feedback
+#print axioms theta_resolvent_reduces_to_classic_G0
 
 end BusinessGravityField

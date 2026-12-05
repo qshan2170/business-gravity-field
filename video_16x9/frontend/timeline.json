@@ -1,5 +1,5 @@
 {
-  "total_duration": 201.9486,
+  "total_duration": 205.0683,
   "speed": 1.25,
   "scenes": [
     {
@@ -65,8 +65,8 @@
       "id": "02_formula_G",
       "title": "Lemma 1 & Theorem 1: Penetration Pricing & Skiba Critical Mass",
       "start": 19.8764,
-      "end": 56.2749,
-      "duration": 36.3985,
+      "end": 55.1686,
+      "duration": 35.2922,
       "beats": [
         "Customers deposit durable installed-base stock M, driving S-shaped Hill demand Q under Poisson displacement risk eta.",
         "Dynamic Lerner-Jevons Lemma one proves pricing p below marginal cost c is optimal whenever kappa psi beats one over alpha.",
@@ -94,59 +94,59 @@
           "beatIndex": 1,
           "text": "Dynamic Lerner-Jevons Lemma one proves pricing p below marginal cost c is optimal whenever kappa psi beats one over alpha.",
           "start": 26.6689,
-          "end": 34.2063,
-          "speech_end": 33.9463,
-          "duration": 7.5375,
+          "end": 33.1001,
+          "speech_end": 32.8401,
+          "duration": 6.4312,
           "clauses": [
             {
               "text": "Dynamic Lerner-Jevons Lemma one proves pricing p below marginal cost c is optimal whenever kappa psi beats one over alpha.",
               "start": 26.6689,
-              "end": 34.2063
+              "end": 33.1001
             }
           ]
         },
         {
           "beatIndex": 2,
           "text": "Total exit shifts discount rate r to r plus eta, strictly raising the Skiba critical-mass threshold M_S.",
-          "start": 34.2063,
-          "end": 40.1109,
-          "speech_end": 39.8509,
+          "start": 33.1001,
+          "end": 39.0046,
+          "speech_end": 38.7446,
           "duration": 5.9045,
           "clauses": [
             {
               "text": "Total exit shifts discount rate r to r plus eta, strictly raising the Skiba critical-mass threshold M_S.",
-              "start": 34.2063,
-              "end": 40.1109
+              "start": 33.1001,
+              "end": 39.0046
             }
           ]
         },
         {
           "beatIndex": 3,
           "text": "Partial moat retention theta lifts post-shock value and cushions critical mass downward in monotone upwind HJB checks.",
-          "start": 40.1109,
-          "end": 48.0479,
-          "speech_end": 47.7879,
+          "start": 39.0046,
+          "end": 46.9416,
+          "speech_end": 46.6816,
           "duration": 7.937,
           "clauses": [
             {
               "text": "Partial moat retention theta lifts post-shock value and cushions critical mass downward in monotone upwind HJB checks.",
-              "start": 40.1109,
-              "end": 48.0479
+              "start": 39.0046,
+              "end": 46.9416
             }
           ]
         },
         {
           "beatIndex": 4,
           "text": "Zero sedimentation F zero caps at a finite linear plateau; Hill secant G_sec above one unlocks bistable takeoff.",
-          "start": 48.0479,
-          "end": 56.2749,
-          "speech_end": 55.9549,
+          "start": 46.9416,
+          "end": 55.1686,
+          "speech_end": 54.8486,
           "duration": 8.227,
           "clauses": [
             {
               "text": "Zero sedimentation F zero caps at a finite linear plateau; Hill secant G_sec above one unlocks bistable takeoff.",
-              "start": 48.0479,
-              "end": 56.2749
+              "start": 46.9416,
+              "end": 55.1686
             }
           ]
         }
@@ -155,8 +155,8 @@
     {
       "id": "03_engines_and_deterrence",
       "title": "Theorem 2, Coase Friction & Supply-Chain Deterrence",
-      "start": 56.2749,
-      "end": 90.4939,
+      "start": 55.1686,
+      "end": 89.3876,
       "duration": 34.219,
       "beats": [
         "Customer retention requires asymmetric Coase friction, keeping inside cost strictly below outside reconstruction friction.",
@@ -169,75 +169,75 @@
         {
           "beatIndex": 0,
           "text": "Customer retention requires asymmetric Coase friction, keeping inside cost strictly below outside reconstruction friction.",
-          "start": 56.2749,
-          "end": 63.1953,
-          "speech_end": 62.9353,
+          "start": 55.1686,
+          "end": 62.0891,
+          "speech_end": 61.8291,
           "duration": 6.9205,
           "clauses": [
             {
               "text": "Customer retention requires asymmetric Coase friction, keeping inside cost strictly below outside reconstruction friction.",
-              "start": 56.2749,
-              "end": 63.1953
+              "start": 55.1686,
+              "end": 62.0891
             }
           ]
         },
         {
           "beatIndex": 1,
           "text": "Theorem two characterizes the theta-haircut resolvent: finite value requires effective gravity G0_eff below one.",
-          "start": 63.1953,
-          "end": 71.3723,
-          "speech_end": 71.1123,
+          "start": 62.0891,
+          "end": 70.2661,
+          "speech_end": 70.0061,
           "duration": 8.177,
           "clauses": [
             {
               "text": "Theorem two characterizes the theta-haircut resolvent: finite value requires effective gravity G0_eff below one.",
-              "start": 63.1953,
-              "end": 71.3723
+              "start": 62.0891,
+              "end": 70.2661
             }
           ]
         },
         {
           "beatIndex": 2,
           "text": "Destroying switching moats before demand inertia leaves higher effective risk, yet steep eta reverses every finite gain.",
-          "start": 71.3723,
-          "end": 77.9348,
-          "speech_end": 77.6748,
+          "start": 70.2661,
+          "end": 76.8285,
+          "speech_end": 76.5685,
           "duration": 6.5625,
           "clauses": [
             {
               "text": "Destroying switching moats before demand inertia leaves higher effective risk, yet steep eta reverses every finite gain.",
-              "start": 71.3723,
-              "end": 77.9348
+              "start": 70.2661,
+              "end": 76.8285
             }
           ]
         },
         {
           "beatIndex": 3,
           "text": "Kamke comparison bounds congested nonlinear value pointwise above by the linear secant majorant solution.",
-          "start": 77.9348,
-          "end": 83.2447,
-          "speech_end": 82.9847,
+          "start": 76.8285,
+          "end": 82.1385,
+          "speech_end": 81.8785,
           "duration": 5.3099,
           "clauses": [
             {
               "text": "Kamke comparison bounds congested nonlinear value pointwise above by the linear secant majorant solution.",
-              "start": 77.9348,
-              "end": 83.2447
+              "start": 76.8285,
+              "end": 82.1385
             }
           ]
         },
         {
           "beatIndex": 4,
           "text": "Upstream deterrence and Nash bargaining hinge on replication cost plus persistent proprietary lock-in keeping bypass below one.",
-          "start": 83.2447,
-          "end": 90.4939,
-          "speech_end": 90.1739,
+          "start": 82.1385,
+          "end": 89.3876,
+          "speech_end": 89.0676,
           "duration": 7.2492,
           "clauses": [
             {
               "text": "Upstream deterrence and Nash bargaining hinge on replication cost plus persistent proprietary lock-in keeping bypass below one.",
-              "start": 83.2447,
-              "end": 90.4939
+              "start": 82.1385,
+              "end": 89.3876
             }
           ]
         }
@@ -246,73 +246,73 @@
     {
       "id": "04_cases_bytedance_ai_coding",
       "title": "Multi-Layer Outbidding vs. Thin-Shell Bypass",
-      "start": 90.4939,
-      "end": 113.0115,
-      "duration": 22.5177,
+      "start": 89.3876,
+      "end": 113.3793,
+      "duration": 23.9917,
       "beats": [
-        "Multi-layer platforms with cross-layer commerce cash flows clear higher Skiba thresholds than single-layer software.",
-        "Stateless AI coding wrappers face steep displacement eta as frontier labs ship native coding agents downstream.",
-        "Because repositories stay local, switching friction nears zero, driving upstream bypass o_up toward one.",
+        "ByteDance pairs Douyin short video with live commerce, clearing higher Skiba thresholds than single-layer software.",
+        "AI coding shells like Cursor face steep displacement eta as Anthropic Claude Code and Codex ship natively downstream.",
+        "Because Git repositories stay local on disk, switching friction nears zero, driving upstream bypass o_up toward one.",
         "Multi-model routing adds zero leverage when shallow upfront buffers cannot deter upstream replication."
       ],
       "beat_timings": [
         {
           "beatIndex": 0,
-          "text": "Multi-layer platforms with cross-layer commerce cash flows clear higher Skiba thresholds than single-layer software.",
-          "start": 90.4939,
-          "end": 96.3317,
-          "speech_end": 96.0718,
-          "duration": 5.8379,
+          "text": "ByteDance pairs Douyin short video with live commerce, clearing higher Skiba thresholds than single-layer software.",
+          "start": 89.3876,
+          "end": 95.2073,
+          "speech_end": 94.9473,
+          "duration": 5.8197,
           "clauses": [
             {
-              "text": "Multi-layer platforms with cross-layer commerce cash flows clear higher Skiba thresholds than single-layer software.",
-              "start": 90.4939,
-              "end": 96.3317
+              "text": "ByteDance pairs Douyin short video with live commerce, clearing higher Skiba thresholds than single-layer software.",
+              "start": 89.3876,
+              "end": 95.2073
             }
           ]
         },
         {
           "beatIndex": 1,
-          "text": "Stateless AI coding wrappers face steep displacement eta as frontier labs ship native coding agents downstream.",
-          "start": 96.3317,
-          "end": 102.8509,
-          "speech_end": 102.5909,
-          "duration": 6.5192,
+          "text": "AI coding shells like Cursor face steep displacement eta as Anthropic Claude Code and Codex ship natively downstream.",
+          "start": 95.2073,
+          "end": 102.7434,
+          "speech_end": 102.4834,
+          "duration": 7.5361,
           "clauses": [
             {
-              "text": "Stateless AI coding wrappers face steep displacement eta as frontier labs ship native coding agents downstream.",
-              "start": 96.3317,
-              "end": 102.8509
+              "text": "AI coding shells like Cursor face steep displacement eta as Anthropic Claude Code and Codex ship natively downstream.",
+              "start": 95.2073,
+              "end": 102.7434
             }
           ]
         },
         {
           "beatIndex": 2,
-          "text": "Because repositories stay local, switching friction nears zero, driving upstream bypass o_up toward one.",
-          "start": 102.8509,
-          "end": 108.2196,
-          "speech_end": 107.9596,
-          "duration": 5.3687,
+          "text": "Because Git repositories stay local on disk, switching friction nears zero, driving upstream bypass o_up toward one.",
+          "start": 102.7434,
+          "end": 108.5873,
+          "speech_end": 108.3273,
+          "duration": 5.8439,
           "clauses": [
             {
-              "text": "Because repositories stay local, switching friction nears zero, driving upstream bypass o_up toward one.",
-              "start": 102.8509,
-              "end": 108.2196
+              "text": "Because Git repositories stay local on disk, switching friction nears zero, driving upstream bypass o_up toward one.",
+              "start": 102.7434,
+              "end": 108.5873
             }
           ]
         },
         {
           "beatIndex": 3,
           "text": "Multi-model routing adds zero leverage when shallow upfront buffers cannot deter upstream replication.",
-          "start": 108.2196,
-          "end": 113.0115,
-          "speech_end": 112.6915,
+          "start": 108.5873,
+          "end": 113.3793,
+          "speech_end": 113.0593,
           "duration": 4.792,
           "clauses": [
             {
               "text": "Multi-model routing adds zero leverage when shallow upfront buffers cannot deter upstream replication.",
-              "start": 108.2196,
-              "end": 113.0115
+              "start": 108.5873,
+              "end": 113.3793
             }
           ]
         }
@@ -321,8 +321,8 @@
     {
       "id": "05_cases_nvidia_apple_video",
       "title": "Compute Stacks, Deterrence Flip & World-Model State",
-      "start": 113.0115,
-      "end": 143.5349,
+      "start": 113.3793,
+      "end": 143.9026,
       "duration": 30.5233,
       "beats": [
         "NVIDIA pairs shrinking compute cost per flop with CUDA software ecosystem lock-in.",
@@ -335,75 +335,75 @@
         {
           "beatIndex": 0,
           "text": "NVIDIA pairs shrinking compute cost per flop with CUDA software ecosystem lock-in.",
-          "start": 113.0115,
-          "end": 118.5965,
-          "speech_end": 118.3365,
+          "start": 113.3793,
+          "end": 118.9643,
+          "speech_end": 118.7043,
           "duration": 5.585,
           "clauses": [
             {
               "text": "NVIDIA pairs shrinking compute cost per flop with CUDA software ecosystem lock-in.",
-              "start": 113.0115,
-              "end": 118.5965
+              "start": 113.3793,
+              "end": 118.9643
             }
           ]
         },
         {
           "beatIndex": 1,
           "text": "Over ten years, NVIDIA compounded gross profit thirty-two fold across developer stacks.",
-          "start": 118.5965,
-          "end": 124.7808,
-          "speech_end": 124.5208,
+          "start": 118.9643,
+          "end": 125.1485,
+          "speech_end": 124.8885,
           "duration": 6.1842,
           "clauses": [
             {
               "text": "Over ten years, NVIDIA compounded gross profit thirty-two fold across developer stacks.",
-              "start": 118.5965,
-              "end": 124.7808
+              "start": 118.9643,
+              "end": 125.1485
             }
           ]
         },
         {
           "beatIndex": 2,
           "text": "Apple anchors deterrence on billions of active devices, keeping upstream supplier bypass near zero.",
-          "start": 124.7808,
-          "end": 131.4007,
-          "speech_end": 131.1407,
+          "start": 125.1485,
+          "end": 131.7685,
+          "speech_end": 131.5085,
           "duration": 6.6199,
           "clauses": [
             {
               "text": "Apple anchors deterrence on billions of active devices, keeping upstream supplier bypass near zero.",
-              "start": 124.7808,
-              "end": 131.4007
+              "start": 125.1485,
+              "end": 131.7685
             }
           ]
         },
         {
           "beatIndex": 3,
           "text": "Open-source Android slashed replication cost in 2009, flipping upstream deterrence across handsets.",
-          "start": 131.4007,
-          "end": 136.9657,
-          "speech_end": 136.7057,
+          "start": 131.7685,
+          "end": 137.3335,
+          "speech_end": 137.0735,
           "duration": 5.565,
           "clauses": [
             {
               "text": "Open-source Android slashed replication cost in 2009, flipping upstream deterrence across handsets.",
-              "start": 131.4007,
-              "end": 136.9657
+              "start": 131.7685,
+              "end": 137.3335
             }
           ]
         },
         {
           "beatIndex": 4,
           "text": "In generative video and three-D simulation, stateless wrappers compress while persistent compliance state endures.",
-          "start": 136.9657,
-          "end": 143.5349,
-          "speech_end": 143.2149,
+          "start": 137.3335,
+          "end": 143.9026,
+          "speech_end": 143.5826,
           "duration": 6.5692,
           "clauses": [
             {
               "text": "In generative video and three-D simulation, stateless wrappers compress while persistent compliance state endures.",
-              "start": 136.9657,
-              "end": 143.5349
+              "start": 137.3335,
+              "end": 143.9026
             }
           ]
         }
@@ -412,73 +412,73 @@
     {
       "id": "06_classic_effects_unified",
       "title": "Theorem 3: Spillover Dichotomy & Classical Effects",
-      "start": 143.5349,
-      "end": 168.212,
-      "duration": 24.6772,
+      "start": 143.9026,
+      "end": 172.6276,
+      "duration": 28.725,
       "beats": [
         "Theorem three solves budget splitting: diversification beats focus iff cross-spillover s exceeds max g1, g2.",
         "Between geometric mean sqrt g1 g2 and g1, local concavity masks a global dilution trap.",
-        "Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth from subcritical layers.",
-        "Whereas two-layer matrices stay strictly real, three-node cycles trigger complex oscillations, unifying classic scale and share limits."
+        "Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth, while n equals three introduces cycles.",
+        "Lerner, Jevons, Coase, Skiba, logistic scale, and Nash bargaining emerge as strict limits, while general games and negative feedback lie outside."
       ],
       "beat_timings": [
         {
           "beatIndex": 0,
           "text": "Theorem three solves budget splitting: diversification beats focus iff cross-spillover s exceeds max g1, g2.",
-          "start": 143.5349,
-          "end": 149.8657,
-          "speech_end": 149.6057,
+          "start": 143.9026,
+          "end": 150.2335,
+          "speech_end": 149.9735,
           "duration": 6.3309,
           "clauses": [
             {
               "text": "Theorem three solves budget splitting: diversification beats focus iff cross-spillover s exceeds max g1, g2.",
-              "start": 143.5349,
-              "end": 149.8657
+              "start": 143.9026,
+              "end": 150.2335
             }
           ]
         },
         {
           "beatIndex": 1,
           "text": "Between geometric mean sqrt g1 g2 and g1, local concavity masks a global dilution trap.",
-          "start": 149.8657,
-          "end": 154.8117,
-          "speech_end": 154.5517,
+          "start": 150.2335,
+          "end": 155.1794,
+          "speech_end": 154.9194,
           "duration": 4.9459,
           "clauses": [
             {
               "text": "Between geometric mean sqrt g1 g2 and g1, local concavity masks a global dilution trap.",
-              "start": 149.8657,
-              "end": 154.8117
+              "start": 150.2335,
+              "end": 155.1794
             }
           ]
         },
         {
           "beatIndex": 2,
-          "text": "Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth from subcritical layers.",
-          "start": 154.8117,
-          "end": 161.2216,
-          "speech_end": 160.9616,
-          "duration": 6.4099,
+          "text": "Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth, while n equals three introduces cycles.",
+          "start": 155.1794,
+          "end": 165.0279,
+          "speech_end": 164.7679,
+          "duration": 9.8485,
           "clauses": [
             {
-              "text": "Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth from subcritical layers.",
-              "start": 154.8117,
-              "end": 161.2216
+              "text": "Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth, while n equals three introduces cycles.",
+              "start": 155.1794,
+              "end": 165.0279
             }
           ]
         },
         {
           "beatIndex": 3,
-          "text": "Whereas two-layer matrices stay strictly real, three-node cycles trigger complex oscillations, unifying classic scale and share limits.",
-          "start": 161.2216,
-          "end": 168.212,
-          "speech_end": 167.892,
-          "duration": 6.9905,
+          "text": "Lerner, Jevons, Coase, Skiba, logistic scale, and Nash bargaining emerge as strict limits, while general games and negative feedback lie outside.",
+          "start": 165.0279,
+          "end": 172.6276,
+          "speech_end": 172.3076,
+          "duration": 7.5997,
           "clauses": [
             {
-              "text": "Whereas two-layer matrices stay strictly real, three-node cycles trigger complex oscillations, unifying classic scale and share limits.",
-              "start": 161.2216,
-              "end": 168.212
+              "text": "Lerner, Jevons, Coase, Skiba, logistic scale, and Nash bargaining emerge as strict limits, while general games and negative feedback lie outside.",
+              "start": 165.0279,
+              "end": 172.6276
             }
           ]
         }
@@ -487,11 +487,11 @@
     {
       "id": "07_lean_verdict",
       "title": "Lean 4.36 Audit & 82-Firm SEC EDGAR Evidence",
-      "start": 168.212,
-      "end": 201.9486,
-      "duration": 33.7365,
+      "start": 172.6276,
+      "end": 205.0683,
+      "duration": 32.4407,
       "beats": [
-        "One hundred seventy-one Lean declarations with eighty-four audited theorems verify all finite propositions without sorry.",
+        "One hundred seventy-seven Lean declarations with eighty-seven audited theorems verify all finite propositions and reductions without sorry.",
         "Across eighty-two SEC software issuers, Implied Billings separates real bookings from deferred-revenue amortization.",
         "Suggestive GenAI DiD shows exposed shallow-buffer firms lag two point eight points in Billings, housing all three distressed exits.",
         "Durable moats clear critical mass via retained state theta and expand layers only when spillover s beats g1."
@@ -499,66 +499,66 @@
       "beat_timings": [
         {
           "beatIndex": 0,
-          "text": "One hundred seventy-one Lean declarations with eighty-four audited theorems verify all finite propositions without sorry.",
-          "start": 168.212,
-          "end": 176.447,
-          "speech_end": 176.187,
-          "duration": 8.235,
+          "text": "One hundred seventy-seven Lean declarations with eighty-seven audited theorems verify all finite propositions and reductions without sorry.",
+          "start": 172.6276,
+          "end": 179.5668,
+          "speech_end": 179.3068,
+          "duration": 6.9392,
           "clauses": [
             {
-              "text": "One hundred seventy-one Lean declarations with eighty-four audited theorems verify all finite propositions without sorry.",
-              "start": 168.212,
-              "end": 176.447
+              "text": "One hundred seventy-seven Lean declarations with eighty-seven audited theorems verify all finite propositions and reductions without sorry.",
+              "start": 172.6276,
+              "end": 179.5668
             }
           ]
         },
         {
           "beatIndex": 1,
           "text": "Across eighty-two SEC software issuers, Implied Billings separates real bookings from deferred-revenue amortization.",
-          "start": 176.447,
-          "end": 183.009,
-          "speech_end": 182.749,
+          "start": 179.5668,
+          "end": 186.1287,
+          "speech_end": 185.8687,
           "duration": 6.5619,
           "clauses": [
             {
               "text": "Across eighty-two SEC EDGAR software issuers, Implied Billings strips mechanical ASC 606 amortization from GAAP revenue, p=0.005.",
-              "start": 176.447,
-              "end": 183.009
+              "start": 179.5668,
+              "end": 186.1287
             }
           ]
         },
         {
           "beatIndex": 2,
           "text": "Suggestive GenAI DiD shows exposed shallow-buffer firms lag two point eight points in Billings, housing all three distressed exits.",
-          "start": 183.009,
-          "end": 191.226,
-          "speech_end": 190.966,
+          "start": 186.1287,
+          "end": 194.3457,
+          "speech_end": 194.0857,
           "duration": 8.217,
           "clauses": [
             {
               "text": "Suggestive GenAI DiD shows exposed shallow-buffer firms lag two point eight points in Billings, housing all three distressed exits.",
-              "start": 183.009,
-              "end": 191.226
+              "start": 186.1287,
+              "end": 194.3457
             }
           ]
         },
         {
           "beatIndex": 3,
           "text": "Durable moats clear critical mass via retained state theta and expand layers only when spillover s beats g1.",
-          "start": 191.226,
-          "end": 201.9486,
-          "speech_end": 199.5486,
+          "start": 194.3457,
+          "end": 205.0683,
+          "speech_end": 202.6683,
           "duration": 10.7226,
           "clauses": [
             {
               "text": "Durable moats clear critical mass via retained state theta and expand layers only when spillover s beats g1.",
-              "start": 191.226,
-              "end": 199.7086
+              "start": 194.3457,
+              "end": 202.8283
             },
             {
               "text": "",
-              "start": 199.7086,
-              "end": 201.9486
+              "start": 202.8283,
+              "end": 205.0683
             }
           ]
         }

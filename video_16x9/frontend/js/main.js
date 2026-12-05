@@ -33,6 +33,7 @@ const TEX_KEYS = [
   "sym_kappa", "sym_gM", "sym_delta", "sym_eta", "sym_F0",
   "f_case_bd", "f_case_coding", "f_case_nvda", "f_case_android", "f_case_video",
   "f_thm3_dichot", "f_eff_net", "f_eff_scale", "f_eff_matthew", "f_rat",
+  "f_wp_bd", "f_wp_cursor", "f_wp_nvda", "f_wp_apple", "f_wp_video",
 ];
 
 const canvas = document.getElementById("stage");
@@ -606,7 +607,7 @@ function renderScene01(t, st) {
   // Right Bottom: Two Quantitative Pillars Preview (Beat 2)
   drawCard(972, 608, 884, 292, {
     title: "Verified V5 Mathematical Core",
-    badge: "171 DECLS · 84 AUDITED",
+    badge: "177 DECLS · 87 AUDITED",
     accent: PAL.cobalt,
     alpha: b2,
   });
@@ -867,71 +868,97 @@ function renderScene04(t, st) {
 
   // Left Half: Case 1 - ByteDance Multi-Layer Outbidding (Beat 0)
   drawCard(64, 96, 868, 804, {
-    title: "Case 1: Multi-Layer Cash-Flow Funnel",
+    title: "Case 1: ByteDance Multi-Layer Funnel",
     badge: "THM. 1 & 3 · MULTI-LAYER",
     accent: PAL.amber,
     alpha: b0,
   });
-  drawText("ByteDance / Douyin Ecosystem", 96, 180, { font: `700 30px ${FONT_SERIF}`, color: PAL.amber, alpha: b0 });
+  drawText("ByteDance (Douyin / TikTok) Ecosystem", 96, 180, { font: `700 28px ${FONT_SERIF}`, color: PAL.amber, alpha: b0 });
 
   // Vertical Stack Architecture
   const layers = [
-    { t: "Layer 3 · Indirect Surplus ({tex:Rextra_gt0})", s: "In-app Live Commerce, Local Services & Brand Ads", y: 230, c: PAL.sage },
-    { t: "Layer 2 · Shared Attention & Graph Mass {tex:Mt}", s: "Cross-session taste profile & creator network", y: 368, c: PAL.cobalt },
-    { t: "Layer 1 · User Acquisition Subsidy", s: "Free content consumption outbids pure-SaaS CAC", y: 506, c: PAL.amber },
+    { t: "Layer 3 · Indirect Surplus ({tex:Rextra_gt0})", s: "In-app Live Commerce, Local Services & Brand Ads", y: 224, c: PAL.sage },
+    { t: "Layer 2 · Shared Attention & Graph Mass {tex:Mt}", s: "Cross-session taste profile & creator network", y: 354, c: PAL.cobalt },
+    { t: "Layer 1 · User Acquisition Subsidy", s: "Free content consumption outbids pure-SaaS CAC", y: 484, c: PAL.amber },
   ];
   layers.forEach((ly) => {
     ctx.save();
     ctx.globalAlpha *= clamp(b0);
-    drawRoundRect(102, ly.y, 792, 108, 12, PAL.soft, ly.c, 2);
-    drawText(ly.t, 128, ly.y + 42, { font: `700 22px ${FONT_SANS}`, color: ly.c });
-    drawText(ly.s, 128, ly.y + 80, { font: `400 19px ${FONT_SANS}`, color: PAL.ink });
+    drawRoundRect(102, ly.y, 792, 98, 12, PAL.soft, ly.c, 2);
+    drawText(ly.t, 128, ly.y + 39, { font: `700 21px ${FONT_SANS}`, color: ly.c });
+    drawText(ly.s, 128, ly.y + 74, { font: `400 18px ${FONT_SANS}`, color: PAL.ink });
     ctx.restore();
   });
-  drawArrow(498, 342, 498, 364, PAL.cobalt, 3, 10, b0);
-  drawArrow(498, 480, 498, 502, PAL.amber, 3, 10, b0);
+  drawArrow(498, 326, 498, 350, PAL.cobalt, 3, 10, b0);
+  drawArrow(498, 456, 498, 480, PAL.amber, 3, 10, b0);
 
-  drawRoundRect(102, 654, 792, 208, 12, PAL.amberSoft, PAL.amber, 1.5 * clamp(b0));
-  drawTex("f_case_bd", 498, 728, 720, 70, b0);
-  drawText("Single-layer tools cannot match multi-layer LTV bid ceiling {tex:rv_plus_Rextra}.", 498, 818, {
-    font: `600 20px ${FONT_SANS}`, color: PAL.ink, align: "center", alpha: b0,
+  // Whole-Picture Equation + Animated Threshold Bar
+  drawRoundRect(102, 608, 792, 266, 12, PAL.amberSoft, PAL.amber, 1.6 * clamp(b0));
+  drawText("WHOLE-PICTURE HJB & SKIBA CROSSING", 126, 638, { font: `700 13px ${FONT_MONO}`, color: PAL.amber, alpha: b0 });
+  drawTex("f_wp_bd", 498, 692, 745, 72, b0);
+  const bdGx = 136, bdGy = 768, bdGw = 724, bdGh = 18;
+  ctx.save(); ctx.globalAlpha *= clamp(b0);
+  drawRoundRect(bdGx, bdGy, bdGw, bdGh, 9, "rgba(19,23,32,0.12)", PAL.border, 1);
+  drawRoundRect(bdGx, bdGy, Math.max(18, bdGw * lerp(0.28, 0.91, clamp(b0))), bdGh, 9, PAL.sage, null, 0);
+  const bdThX = bdGx + bdGw * 0.44;
+  ctx.strokeStyle = PAL.amber; ctx.lineWidth = 3; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(bdThX, bdGy - 8); ctx.lineTo(bdThX, bdGy + bdGh + 8); ctx.stroke(); ctx.setLineDash([]);
+  drawText("Threshold {tex:MS_et}", bdThX, bdGy - 14, { font: `700 13.5px ${FONT_SANS}`, color: PAL.amber, align: "center" });
+  ctx.restore();
+  drawText("{tex:M_gt_MS} & {tex:Rextra_gt0}: Multi-layer LTV outbids single-layer SaaS ({tex:rv_plus_Rextra}).", 498, 824, {
+    font: `600 18.5px ${FONT_SANS}`, color: PAL.ink, align: "center", alpha: b0,
+  });
+  drawText("{tex:kappa} ↑ lowers {tex:MS} while spillover shifts pricing ceiling above competitors.", 498, 854, {
+    font: `500 16px ${FONT_SANS}`, color: PAL.amber, align: "center", alpha: b0,
   });
 
-  // Right Half: Case 2 - AI Coding Wrapper Margin Squeeze (Beats 1, 2, 3)
+  // Right Half: Case 2 - Cursor vs Claude Code / Codex (Beats 1, 2, 3)
   drawCard(968, 96, 888, 804, {
-    title: "Case 2: AI Coding Wrappers vs. Model Labs",
+    title: "Case 2: Cursor vs. Claude Code & Codex",
     badge: "THM. 2 & T4 · BYPASS",
     accent: PAL.vermilion,
     alpha: b1,
   });
-  drawText("Upstream Model Labs Ship Native Agents", 1000, 180, { font: `700 30px ${FONT_SERIF}`, color: PAL.vermilion, alpha: b1 });
+  drawText("Anthropic Claude Code & OpenAI Codex Ship Natively", 1000, 180, { font: `700 26px ${FONT_SERIF}`, color: PAL.vermilion, alpha: b1 });
 
-  // Flow diagram showing upstream squeeze
-  drawRoundRect(1012, 232, 340, 118, 12, PAL.cobaltSoft, PAL.cobalt, 2 * clamp(b1));
-  drawText("Upstream Model Labs", 1182, 278, { font: `700 22px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b1 });
-  drawText("Weights + Native CLI/IDE Agents", 1182, 314, { font: `400 17px ${FONT_SANS}`, color: PAL.muted, align: "center", alpha: b1 });
+  drawRoundRect(1012, 224, 348, 108, 12, PAL.cobaltSoft, PAL.cobalt, 2 * clamp(b1));
+  drawText("Claude Code / Codex", 1186, 266, { font: `700 21px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b1 });
+  drawText("Frontier Native Terminal Agents", 1186, 300, { font: `400 16px ${FONT_SANS}`, color: PAL.muted, align: "center", alpha: b1 });
 
-  drawRoundRect(1468, 232, 344, 118, 12, PAL.vermilionSoft, PAL.vermilion, 2 * clamp(b1));
-  drawText("Thin Coding Wrappers", 1640, 278, { font: `700 22px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b1 });
-  drawText("{tex:Crep_to0} (Weeks to replicate)", 1640, 314, { font: `600 17px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b1 });
-  drawArrow(1356, 291, 1464, 291, PAL.vermilion, 3.5, 11, b1);
+  drawRoundRect(1468, 224, 344, 108, 12, PAL.vermilionSoft, PAL.vermilion, 2 * clamp(b1));
+  drawText("Cursor & Thin Shells", 1640, 266, { font: `700 21px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b1 });
+  drawText("{tex:Crep_to0} (Weeks to replicate)", 1640, 300, { font: `600 16px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b1 });
+  drawArrow(1364, 278, 1464, 278, PAL.vermilion, 3.5, 11, b1);
 
   // Beat 2: Local Code Repos -> o_up -> 1
-  drawRoundRect(1012, 386, 800, 194, 12, PAL.soft, PAL.border, 1.5 * clamp(b2));
-  drawText("Why Bypass Efficiency {tex:oup} Collapses Toward 1:", 1040, 428, { font: `700 22px ${FONT_SANS}`, color: PAL.ink, alpha: b2 });
+  drawRoundRect(1012, 358, 800, 174, 12, PAL.soft, PAL.border, 1.5 * clamp(b2));
+  drawText("Why Bypass Efficiency {tex:oup} Collapses Toward 1:", 1040, 396, { font: `700 20.5px ${FONT_SANS}`, color: PAL.ink, alpha: b2 });
   drawWrappedText(
-    "Source repositories live locally on developer machines (Git, standard files) rather than inside a proprietary cloud state graph. Migration cost {tex:Cswitch} approaches zero.",
-    1040, 468, 744, 30, { font: `400 20px ${FONT_SANS}`, color: PAL.muted, alpha: b2 }
+    "Git repositories remain local on developer machines rather than inside a proprietary cloud state graph. Migration cost {tex:Cswitch} approaches zero.",
+    1040, 432, 744, 28, { font: `400 18.5px ${FONT_SANS}`, color: PAL.muted, alpha: b2 }
   );
 
-  // Beat 3: Multi-model routing -> b_mid* -> 0
-  drawRoundRect(1012, 608, 800, 254, 12, PAL.vermilionSoft, PAL.vermilion, 2 * clamp(b3));
-  drawTex("f_case_coding", 1412, 686, 680, 76, b3);
-  drawText("Multi-model routing ({tex:rho_to1}) yields ZERO margin protection when {tex:oup_to1}.", 1412, 774, {
-    font: `700 21px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b3,
+  // Beat 3: Whole-Picture Deterrence Collapse + Animated Shield Meter
+  drawRoundRect(1012, 558, 800, 316, 12, PAL.vermilionSoft, PAL.vermilion, 2 * clamp(b3));
+  drawText("WHOLE-PICTURE DETERRENCE REVERSAL & BRW COLLAPSE", 1036, 588, { font: `700 13px ${FONT_MONO}`, color: PAL.vermilion, alpha: b3 });
+  drawTex("f_wp_cursor", 1412, 646, 750, 74, b3);
+  const cuGx = 1048, cuGy = 724, cuGw = 728, cuGh = 18;
+  ctx.save(); ctx.globalAlpha *= clamp(b3);
+  drawRoundRect(cuGx, cuGy, cuGw, cuGh, 9, "rgba(19,23,32,0.12)", PAL.border, 1);
+  drawRoundRect(cuGx, cuGy, Math.max(16, cuGw * lerp(0.68, 0.16, clamp(b3))), cuGh, 9, PAL.vermilion, null, 0);
+  const cuThX = cuGx + cuGw * 0.78;
+  ctx.strokeStyle = PAL.amber; ctx.lineWidth = 3; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(cuThX, cuGy - 8); ctx.lineTo(cuThX, cuGy + cuGh + 8); ctx.stroke(); ctx.setLineDash([]);
+  drawText("Upstream Surplus {tex:Rextra_gt0}", cuThX - 10, cuGy - 14, { font: `700 13.5px ${FONT_SANS}`, color: PAL.amber, align: "right" });
+  ctx.restore();
+  drawText("Routing ({tex:rho_to1}) cannot defend margin once {tex:oup_to1} ({tex:bBRW_to0}).", 1412, 782, {
+    font: `700 19.5px ${FONT_SANS}`, color: PAL.vermilion, align: "center", alpha: b3,
   });
-  drawText("User subscription dollars pass straight upstream to API token inference costs.", 1412, 816, {
-    font: `500 19px ${FONT_SANS}`, color: PAL.ink, align: "center", alpha: b3,
+  drawText("User subscription dollars pass straight upstream to API inference costs.", 1412, 816, {
+    font: `500 18px ${FONT_SANS}`, color: PAL.ink, align: "center", alpha: b3,
+  });
+  drawText("Theorem 2 + Lean T4: shallow {tex:Lorder} cannot sustain surplus.", 1412, 850, {
+    font: `600 15.5px ${FONT_MONO}`, color: PAL.muted, align: "center", alpha: b3,
   });
 }
 
@@ -967,10 +994,17 @@ function renderScene05(t, st) {
   drawText("Audited Gross Profit: $3.03B → $97.86B", 352, 352, { font: `700 20px ${FONT_SANS}`, color: PAL.sage, align: "center", alpha: b1 });
   drawText("32.31× Multiplier  |  47.1% CAGR  |  {tex:R2_exp}", 352, 562, { font: `600 15.5px ${FONT_SANS}`, color: PAL.muted, align: "center", alpha: b1 });
 
-  drawRoundRect(92, 608, 520, 250, 12, PAL.sageSoft, PAL.sage, 1.5 * clamp(b1));
-  drawTex("f_case_nvda", 352, 692, 470, 74, b1);
-  drawWrappedText("Falling $/FLOP + ecosystem mass drives convex margin expansion (60.5% → 75.0%).", 114, 780, 476, 28, {
-    font: `500 19px ${FONT_SANS}`, color: PAL.ink, alpha: b1,
+  drawRoundRect(92, 594, 520, 276, 12, PAL.sageSoft, PAL.sage, 1.5 * clamp(b1));
+  drawText("WHOLE-PICTURE CRITICALITY", 112, 622, { font: `700 12.5px ${FONT_MONO}`, color: PAL.sage, alpha: b1 });
+  drawTex("f_wp_nvda", 352, 672, 480, 66, b1);
+  ctx.save(); ctx.globalAlpha *= clamp(b1);
+  drawRoundRect(116, 738, 472, 16, 8, "rgba(19,23,32,0.12)", PAL.border, 1);
+  drawRoundRect(116, 738, Math.max(16, 472 * lerp(0.32, 0.94, clamp(b1))), 16, 8, PAL.sage, null, 0);
+  ctx.strokeStyle = PAL.amber; ctx.lineWidth = 3; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(116 + 472 * 0.42, 730); ctx.lineTo(116 + 472 * 0.42, 762); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  drawWrappedText("Falling $/FLOP ({tex:cdot_lt0}) + {tex:Phi_gap} keeps {tex:Gsec_gg1} (60.5% → 75.0% margin).", 114, 780, 476, 26, {
+    font: `500 18px ${FONT_SANS}`, color: PAL.ink, alpha: b1,
   });
 
   // Col 2: Apple/Android Deterrence Flip (Beats 2 & 3)
@@ -999,10 +1033,18 @@ function renderScene05(t, st) {
   });
   drawText("Android Global OS Share Shock ({tex:dC_lt0})", 960, 376, { font: `700 19px ${FONT_SANS}`, color: PAL.cobalt, align: "center", alpha: b3 });
 
-  drawRoundRect(700, 608, 520, 250, 12, PAL.cobaltSoft, PAL.cobalt, 1.5 * clamp(b3));
-  drawTex("f_case_android", 960, 692, 470, 74, b3);
-  drawWrappedText("Open-source Android collapsed {tex:Crep}, flipping Lean T4 deterrence and letting Samsung take #1 handset share.", 722, 774, 476, 28, {
-    font: `500 19px ${FONT_SANS}`, color: PAL.ink, alpha: b3,
+  drawRoundRect(700, 594, 520, 276, 12, PAL.cobaltSoft, PAL.cobalt, 1.5 * clamp(b3));
+  drawText("WHOLE-PICTURE DETERRENCE FLIP", 720, 622, { font: `700 12.5px ${FONT_MONO}`, color: PAL.cobalt, alpha: b3 });
+  drawTex("f_wp_apple", 960, 672, 480, 66, b3);
+  ctx.save(); ctx.globalAlpha *= clamp(b3);
+  drawRoundRect(724, 738, 472, 16, 8, "rgba(19,23,32,0.12)", PAL.border, 1);
+  const apRatio = lerp(0.88, 0.22, clamp(b3));
+  drawRoundRect(724, 738, Math.max(16, 472 * apRatio), 16, 8, apRatio > 0.5 ? PAL.cobalt : PAL.vermilion, null, 0);
+  ctx.strokeStyle = PAL.amber; ctx.lineWidth = 3; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(724 + 472 * 0.55, 730); ctx.lineTo(724 + 472 * 0.55, 762); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  drawWrappedText("Android {tex:Crep_dn} flipped T4 shield, while Apple {tex:oup_ll1} locks 2.35B devices.", 722, 780, 476, 26, {
+    font: `500 18px ${FONT_SANS}`, color: PAL.ink, alpha: b3,
   });
 
   // Col 3: AI Video & World Model Endgame (Beat 4)
@@ -1026,10 +1068,17 @@ function renderScene05(t, st) {
     drawWrappedText(hb.d, 1330, hb.y + 76, 476, 26, { font: `400 18px ${FONT_SANS}`, color: PAL.ink });
     ctx.restore();
   });
-  drawRoundRect(1308, 668, 520, 190, 12, PAL.sageSoft, PAL.sage, 1.5 * clamp(b4));
-  drawTex("f_case_video", 1568, 738, 475, 68, b4);
-  drawText("Models commoditize when downstream owns state!", 1568, 822, {
-    font: `700 20px ${FONT_SANS}`, color: PAL.sage, align: "center", alpha: b4,
+  drawRoundRect(1308, 646, 520, 224, 12, PAL.sageSoft, PAL.sage, 1.5 * clamp(b4));
+  drawText("WHOLE-PICTURE RETENTION MOAT", 1328, 672, { font: `700 12.5px ${FONT_MONO}`, color: PAL.sage, alpha: b4 });
+  drawTex("f_wp_video", 1568, 720, 480, 62, b4);
+  ctx.save(); ctx.globalAlpha *= clamp(b4);
+  drawRoundRect(1332, 778, 472, 16, 8, "rgba(19,23,32,0.12)", PAL.border, 1);
+  drawRoundRect(1332, 778, Math.max(16, 472 * lerp(0.30, 0.88, clamp(b4))), 16, 8, PAL.sage, null, 0);
+  ctx.strokeStyle = PAL.amber; ctx.lineWidth = 3; ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(1332 + 472 * 0.44, 770); ctx.lineTo(1332 + 472 * 0.44, 802); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+  drawText("Models commoditize when downstream owns state!", 1568, 834, {
+    font: `700 19px ${FONT_SANS}`, color: PAL.sage, align: "center", alpha: b4,
   });
 }
 
@@ -1080,12 +1129,12 @@ function renderScene06(t, st) {
       x: 672,
     },
     {
-      title: "3. Cycles & Classic Scale",
-      badge: "THM. 3(D) & T2",
-      sub: "Real vs. Complex Spectrum (Beat 3)",
+      title: "3. Reductions & Scope Limits",
+      badge: "PROP. 1 & THM. 3(D)",
+      sub: "Classical Limits vs. Exclusions (Beat 3)",
       tex: "f_eff_matthew",
-      thm: "Thm. 3(d) · cyclic_3x3_metzler_factorization",
-      body: "While 2-layer cooperative matrices remain purely real, 3-node cycles trigger complex eigenvalues ({tex:neg3r2}). Network & scale fold cleanly into {tex:G0} and share rivalry.",
+      thm: "Prop. 1 Reductions | Excl: Gen. Games & {tex:gM_lt0}",
+      body: "7 Limits: Lerner, Jevons, Coase, Skiba, Network/Scale, Logistic/Matthew, Nash. Excludes general games, {tex:gM_lt0}, & macro GE; {tex:n_ge3} triggers {tex:neg3r2} cycles.",
       col: PAL.amber,
       bg: PAL.amberSoft,
       rev: b3,
@@ -1212,9 +1261,9 @@ function renderScene07(t, st) {
     alpha: b0,
   });
   const stats = [
-    { val: "171", lbl: "Total Lean 4 Declarations", col: PAL.cobalt },
-    { val: "84", lbl: "#print axioms Audited", col: PAL.sage },
-    { val: "82", lbl: "Axiom-Free Parametric Proofs", col: PAL.amber },
+    { val: "177", lbl: "Total Lean 4 Declarations", col: PAL.cobalt },
+    { val: "87", lbl: "#print axioms Audited", col: PAL.sage },
+    { val: "85", lbl: "Axiom-Free Parametric Proofs", col: PAL.amber },
     { val: "Rat", lbl: "Ordered-Field Consistency", col: PAL.sage },
   ];
   stats.forEach((s, idx) => {
@@ -1227,7 +1276,7 @@ function renderScene07(t, st) {
     drawRoundRect(sx, sy, 392, 104, 12, PAL.soft, PAL.border, 1.4);
     drawText(s.val, sx + 22, sy + 56, { font: `700 36px ${FONT_MONO}`, color: s.col });
     drawText(s.lbl, sx + 106, sy + 52, { font: `600 16px ${FONT_SANS}`, color: PAL.ink });
-    drawText("Lemma 1, Thms 2-3 & C1-C5", sx + 106, sy + 78, { font: `500 13px ${FONT_MONO}`, color: PAL.muted });
+    drawText("Lemma 1, Prop. 1, Thms 2-3 & C1-C5", sx + 106, sy + 78, { font: `500 12.5px ${FONT_MONO}`, color: PAL.muted });
     ctx.restore();
   });
   drawRoundRect(96, 444, 804, 158, 12, PAL.cobaltSoft, PAL.cobalt, 1.5 * clamp(b0));

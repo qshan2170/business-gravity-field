@@ -60,13 +60,19 @@ FORMULAS = {
     "f_case_nvda": (r"\dot{c} < 0, \;\; \Phi_{\mathrm{in}} \ll \Phi_{\mathrm{out}} \Rightarrow 32\times\;\mathrm{GP}", "#2E6F5E", 21),
     "f_case_android": (r"dC \downarrow \Rightarrow C_{\mathrm{rep}} \downarrow \;\; (\mathrm{Flip:\; T4})", "#1D4E89", 20),
     "f_case_video": (r"o_{\mathrm{up}} \ll 1, \;\; C_{\mathrm{switch}} + L_{\mathrm{order}} \uparrow, \;\; \rho \to 1", "#2E6F5E", 20),
+    # Whole-Picture Case Governing Equations (Scene 4 & Scene 5)
+    "f_wp_bd": (r"(r+\eta)V = \max_{p \geq 0}\{(p - c + R_{\mathrm{extra}})Q + V'(\kappa Q - \delta M)\} + \eta V(\theta M)", "#92400E", 17),
+    "f_wp_cursor": (r"C_{\mathrm{rep}} + C_{\mathrm{switch}} + L_{\mathrm{order}} < R_{\mathrm{extra}} \;\Rightarrow\; o_{\mathrm{up}} \to 1,\;\; b_{\mathrm{BRW}} \to 0", "#B4432C", 18),
+    "f_wp_nvda": (r"p^*-(c-\kappa\psi)=\frac{p^*}{\varepsilon_D},\;\; \dot{c}<0,\;\; \Phi_{\mathrm{out}}\gg\Phi_{\mathrm{in}} \Rightarrow G_{\mathrm{sec}} \gg 1", "#2E6F5E", 18),
+    "f_wp_apple": (r"C_{\mathrm{rep}} + C_{\mathrm{switch}} + L_{\mathrm{order}} > R_{\mathrm{extra}} \;\;\mathrm{vs.}\;\; C_{\mathrm{rep}}\!\downarrow\!0 \Rightarrow \mathrm{Flip}", "#1D4E89", 18),
+    "f_wp_video": (r"M > M_S(\theta),\;\; C_{\mathrm{switch}} + L_{\mathrm{order}} > R_{\mathrm{extra}} \Rightarrow o_{\mathrm{up}} \ll 1,\;\; b_{\mathrm{BRW}} \uparrow", "#2E6F5E", 18),
     # Scene 6: Theorem 3 Two-Layer Spillover Dichotomy & Unification
     "f_thm3_dichot": (r"s = \sqrt{c_{12}c_{21}} > \max(g_1, g_2) \Leftrightarrow \theta_1^* = \frac{s - g_2}{2s - g_1 - g_2} \in (0, 1)", "#1D4E89", 20),
     "f_eff_net": (r"s \leq g_1 \Rightarrow \theta_1^* = 1 \;\; (\mathrm{Focus\; Beats\; Dilution})", "#B4432C", 20),
     "f_eff_scale": (r"(1 - g_1)(1 - g_2) \leq (s - 1)^2 \Rightarrow \rho^* \geq 1 \;\; (\mathrm{Ignition})", "#2E6F5E", 20),
     "f_eff_matthew": (r"x^3 - r^3 = (x-r)(x^2 + rx + r^2) \;\; (-3r^2 < 0,\; n \geq 3)", "#92400E", 19),
     # Scene 7: Lean 4 & 82-Firm SEC Validation
-    "f_rat": (r"\mathrm{BGFOrderedField}\;\mathbb{Q} \quad (\mathrm{171\;Decls,\; 84\;Audited,\; 0\;sorry})", "#1D4E89", 20),
+    "f_rat": (r"\mathrm{BGFOrderedField}\;\mathbb{Q} \quad (\mathrm{177\;Decls,\; 87\;Audited,\; 0\;sorry})", "#1D4E89", 20),
 }
 
 # Pure white RGBA inline tokens tinted dynamically by canvas color at draw time
@@ -175,6 +181,11 @@ INLINE_TEX = {
     "n_2": r"n = 2",
     "n_ge3": r"n \geq 3",
     "cdot_lt0": r"\dot{c} < 0",
+    "Gsec_gg1": r"G_{\mathrm{sec}} \gg 1",
+    "bBRW_to0": r"b_{\mathrm{BRW}} \to 0",
+    "Crep_dn": r"C_{\mathrm{rep}} \downarrow 0",
+    "kappa": r"\kappa",
+    "gM_lt0": r"g_M < 0",
 }
 
 

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Gravity Field Theory — Formal ArXiv Preprint</title>
+  <link rel="icon" href="data:," />
+  
+  <link rel="stylesheet" href="vendor/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg: #FAF8F4;
+      --paper: #FFFFFF;
+      --ink: #131720;
+      --muted: #4B5563;
+      --accent: #1D4E89;
+      --vermilion: #B4432C;
+      --sage: #2E6F5E;
+      --border: #E5E7EB;
+      --soft: #F3F5F8;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      margin: 0;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "STIXGeneral", Georgia, "Times New Roman", serif;
+      font-size: 17.5px;
+      line-height: 1.66;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      background: #F1F5F9;
+      padding: 0.1em 0.35em;
+      border-radius: 3px;
+      color: #0F172A;
+    }
+    .lean-badge { text-decoration: none; }
+    .lean-badge code {
+      background: #E0F2FE;
+      color: #0369A1;
+      border: 1px solid #BAE6FD;
+      font-weight: 600;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 2rem;
+      background: #131720;
+      color: #F8FAFC;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.88rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid #1E293B;
+    }
+    .topbar a { color: #93C5FD; margin-left: 1.2rem; font-weight: 500; }
+    .layout {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 840px);
+      justify-content: center;
+      gap: 2.5rem;
+      padding: 2.2rem 1.5rem 5rem;
+    }
+    .sidebar {
+      display: block;
+      position: sticky;
+      top: 4.4rem;
+      align-self: start;
+      max-height: calc(100vh - 5.5rem);
+      overflow-y: auto;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 0.83rem;
+      border-right: 1px solid var(--border);
+      padding-right: 1.2rem;
+    }
+    .sidebar-title {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+    }
+    .toc-l1, .toc-l2 {
+      display: block;
+      padding: 0.28rem 0;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .toc-l1 { font-weight: 600; margin-top: 0.25rem; }
+    .toc-l2 { padding-left: 0.85rem; color: var(--muted); font-size: 0.79rem; }
+    .paper-sheet {
+      background: var(--paper);
+      min-width: 0;
+      overflow-wrap: break-word;
+      padding: 2.8rem 3.3rem;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 24px rgba(19,23,32,0.05);
+      border-radius: 6px;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      max-width: 100%;
+    }
+    .katex { position: relative; }
+    .katex .katex-mathml {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+    .arxiv-header {
+      border-bottom: 1.5px solid var(--ink);
+      padding-bottom: 1.4rem;
+      margin-bottom: 1.6rem;
+    }
+    .arxiv-tag {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.76rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.45rem;
+    }
+    h1.paper-title {
+      font-size: 2.05rem;
+      line-height: 1.2;
+      margin: 0 0 0.75rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .authors {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    .meta-line {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .abstract-box {
+      background: #F8FAFC;
+      border-left: 3.5px solid var(--accent);
+      padding: 1.1rem 1.4rem;
+      margin: 1rem 0 1.3rem;
+      font-size: 0.96rem;
+    }
+    .abstract-label {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-size: 0.8em;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    h2.sec-h {
+      font-size: 1.42rem;
+      margin: 1.6rem 0 0.65rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--border);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h3.sub-h {
+      font-size: 1.16rem;
+      margin: 1.2rem 0 0.45rem;
+      color: var(--accent);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    h4.para-h {
+      display: inline;
+      font-size: inherit;
+      font-weight: 700;
+      margin-right: 0.4em;
+    }
+    h4.para-h + p { display: inline; }
+    p { margin: 0.55rem 0; text-align: justify; }
+    .eq-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      margin: 0.65rem 0;
+      gap: 1rem;
+      break-inside: avoid;
+    }
+    .eq-math { overflow-x: auto; text-align: center; }
+    .eq-num { color: var(--muted); font-size: 0.92em; }
+    .thm-box {
+      margin: 0.85rem 0;
+      padding: 0.95rem 1.2rem;
+      background: #FBFBFD;
+      border: 1px solid #E2E8F0;
+      border-left: 3.5px solid var(--accent);
+      border-radius: 4px;
+      break-inside: avoid;
+    }
+    .thm-theorem { border-left-color: var(--vermilion); background: #FFFCFB; }
+    .thm-corollary { border-left-color: var(--sage); background: #FAFCFB; }
+    .thm-head {
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: var(--ink);
+    }
+    .env-opt { font-weight: 600; color: var(--muted); }
+    .thm-body p { margin: 0.25rem 0; }
+    .proof-box {
+      margin: 0.45rem 0 0.9rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.96em;
+      break-inside: avoid;
+    }
+    .qed { float: right; font-weight: 700; }
+    .paper-figure {
+      margin: 1.2rem 0;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 4px;
+      text-align: center;
+      break-inside: avoid;
+    }
+    .paper-figure img {
+      width: 100%;
+      max-height: 520px;
+      object-fit: contain;
+    }
+    figcaption {
+      margin-top: 0.55rem;
+      font-size: 0.88em;
+      color: var(--muted);
+      text-align: left;
+      line-height: 1.45;
+    }
+    .table-wrap {
+      margin: 1.1rem 0;
+      overflow-x: auto;
+      
+    }
+    .table-caption {
+      font-size: 0.9em;
+      margin-bottom: 0.4rem;
+      color: var(--ink);
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      padding: 0.48rem 0.65rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      border-top: 1.5px solid var(--ink);
+      border-bottom: 1.2px solid var(--ink);
+      background: #F8FAFC;
+      font-weight: 700;
+    }
+    tr { break-inside: avoid; }
+    .bib-list {
+      font-size: 0.89em;
+      padding-left: 1.4rem;
+      line-height: 1.48;
+    }
+    .bib-list li { margin-bottom: 0.45rem; break-inside: avoid; }
+    .bibtex-card {
+      display: block;
+      margin-top: 2rem;
+      padding: 1rem 1.2rem;
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 6px;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+    }
+    @media print {
+      @page {
+        size: letter;
+        margin: 0.72in 0.78in 0.78in;
+      }
+      body { font-size: 10pt; }
+    }
+    @media (max-width: 960px) {
+      .topbar { padding: 0.65rem 1rem; flex-wrap: wrap; gap: 0.4rem; }
+      .topbar a { margin-left: 0; margin-right: 0.85rem; }
+      .layout { display: block; padding: 0.75rem; max-width: 100%; overflow-x: hidden; }
+      .sidebar { display: none; }
+      .paper-sheet { padding: 1.15rem; max-width: 100%; overflow-x: hidden; overflow-wrap: anywhere; }
+      .abstract-box, .thm-box, .proof-box { max-width: 100%; overflow-x: auto; }
+      h1.paper-title { font-size: 1.45rem; }
+    }
+  </style>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/auto-render.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div><strong>Business Gravity Field Theory</strong> &middot; Lean 4.36.0 Verified Preprint</div>
+    <nav>
+      <a href="index.html">Project Homepage</a>
+      <a href="business_gravity_field_paper.pdf" target="_blank">Download PDF</a>
+      <a href="https://github.com/qshan2170/business-gravity-field" target="_blank" rel="noopener">GitHub Repo</a>
+    </nav>
+  </header>
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">Contents</div>
+      <a class="toc-l1" href="#sec:intro">1. Introduction</a>
+<a class="toc-l1" href="#sec:model">2. Model Primitives, Axioms, and Scope</a>
+<a class="toc-l2" href="#sub-2-1">2.1 Foundational Axioms</a>
+<a class="toc-l2" href="#sub-2-2">2.2 Optimal Pricing HJB Formulation</a>
+<a class="toc-l1" href="#sec:theorems">3. Main Theoretical Results</a>
+<a class="toc-l2" href="#sub-3-1">3.1 Dynamic Penetration Pricing and Steady-State Costates</a>
+<a class="toc-l2" href="#sub-3-2">3.2 Secant Criticality, Viscosity HJB, and Haircut-Hazard Comparative Statics</a>
+<a class="toc-l2" href="#sub-3-3">3.3 Partial-Haircut Resolvent and Kamke Linear Majorant Dominance</a>
+<a class="toc-l2" href="#sub-3-4">3.4 Budget-Constrained Two-Layer Spillovers and Cyclic Spectra</a>
+<a class="toc-l2" href="#sec:classical_reductions">3.5 Classical Theories as Parametric Special Cases and Explicit Non-Subset Boundaries</a>
+<a class="toc-l1" href="#sec:numerical">4. Numerical HJB Solution and Comparative Statics</a>
+<a class="toc-l1" href="#sec:lean">5. Formal Verification in Lean 4</a>
+<a class="toc-l1" href="#sec:empirics">6. Empirical Validation on Post-ASC 606 SEC EDGAR Filings</a>
+<a class="toc-l2" href="#sub-6-1">6.1 Survivorship-Aware Panel Construction (82 Firms, 2018Q1–2026Q3)</a>
+<a class="toc-l2" href="#sub-6-2">6.2 Module A: Toda–Yamamoto Tests, Stationary Growth HPJ VAR, and Accounting Separation</a>
+<a class="toc-l2" href="#sub-6-3">6.3 Module B: Upfront Contract-Liability Buffers and Suggestive GenAI DiD Evidence</a>
+<a class="toc-l1" href="#sec:strategy">7. Strategic Decision Rules and Scope Boundaries</a>
+<a class="toc-l1" href="#sec:conclusion">8. Conclusion</a>
+<a class="toc-l1" href="#sec-acknowledgments">Acknowledgments</a>
+<a class="toc-l1" href="#sec-references">References</a>
+    </aside>
+    <article class="paper-sheet">
+      <div class="arxiv-header">
+        <div class="arxiv-tag">arXiv Working Paper (JEDC / JEBO Target) &middot; econ.TH / math.OC / cs.GT / cs.LO &middot; Lean 4.36.0 (84 Audited Declarations)</div>
+        <h1 class="paper-title">Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence</h1>
+        <div class="authors">Qingyuan Shan</div>
+        <div class="meta-line"><strong>Maniphys Inc.</strong> &middot; <code>shanqingyuan@manifold-s.com</code> &middot; Archive: <a href="https://github.com/qshan2170/business-gravity-field" target="_blank" rel="noopener">github.com/qshan2170/business-gravity-field</a> &middot; December 2026</div>
+        <div class="meta-line">JEL: C61, C62, C63, D21, L12, L22, O33</div>
+      </div>
+      <div class="abstract-box">
+        <div class="abstract-label">Abstract</div>
+        <p>Why do some multi-product firms sustain below-cost penetration pricing to cross a durable adoption threshold while rivals collapse under modular shocks, and when should a resource-constrained firm concentrate on a single layer versus diversify? We model a coupled customer installed-base stock $M_t \ge 0$ and pricing control $p_t \ge 0$ under Hill S-shaped feedback, congestion, and Poisson displacement shocks $(\eta, \theta)$ shrinking $M_t \mapsto \theta M_t$ ($\theta \in [0, 1)$). <strong>Theorem 1</strong> characterizes the viscosity Hamilton&ndash;Jacobi&ndash;Bellman (HJB) solution with dynamic Lerner&ndash;Jevons penetration pricing ($p^*(M) < c$ near critical mass), proves equivalence to discount elevation $r \mapsto r+\eta$ and $\partial M_S/\partial\eta > 0$ under total exit ($\theta=0$), and validates partial-haircut cushioning ($\theta>0$) via monotone upwind finite differences with Richardson extrapolation ($p \approx 0.85\text{--}0.89$). <strong>Theorem 2</strong> proves exact $M$-matrix nonnegativity for $[rI - A + \eta(I-\Theta)]^{-1}$ and bounds nonlinear trajectories via a Kamke linear majorant. <strong>Theorem 3</strong> proves a sharp two-layer allocation dichotomy: diversification beats corner focus iff cross-spillover $s = \sqrt{c_{12}c_{21}} > \max(g_1, g_2)$, yields closed-form $(\theta_1^*, \rho^*)$, ignites supercriticality from subcritical layers when $(1-g_1)(1-g_2) \le (s-1)^2$, and separates two-layer monotone dynamics from $n \ge 3$ cycles. A 177-declaration Lean 4.36.0 core (87 <code>#print axioms</code>-audited theorems, zero <code>sorry</code>) certifies all finite-dimensional propositions and limiting reductions. On 82 US-GAAP SEC EDGAR SaaS/cloud issuers (2,317 firm-quarters, 2018Q1&ndash;2026Q3, including 19 exits), Toda&ndash;Yamamoto VAR(2) and YoY-growth HPJ VARs ($B=1,999$) confirm flow-to-moat deposition ($\hat{\kappa}=0.078, p=0.012$ in Billings; $\chi^2=8.52, p=0.0035$) and reject Revenue-vs-Billings feedback equality ($p=0.005$) from mechanical ASC 606 amortization. Around Nov 2022 GenAI (2021Q1&ndash;2026Q2), unconditional exposure is null ($p=0.764$), whereas shallow upfront contract-liability buffers ($M/Q$) show suggestive conditional Billings deceleration ($\hat{\beta}=-0.0281$, Webb WCB $p=0.0090$) and distressed exit concentration ($3/25$ vs. $0/57$, Fisher $p=0.026$), tempered by business-model control attenuation ($p_{\mathrm{WCB}}=0.132$) and tight Rambachan&ndash;Roth bounds ($\bar{M}^*\le 10^{-4}$).</p>
+      </div>
+      <h2 id="sec:intro" class="sec-h">1. Introduction</h2>
+<p>Firm growth in software, platform, infrastructure, and networked service industries hinges on two coupled feedback loops: current demand flows deposit durable installed-base capital (switching costs, data lock-in, workflow habits, and ecosystem complements), and that accumulated installed base amplifies future demand and unit profitability <a class="cite-link" href="#ref-arthur1989">[11]</a>, <a class="cite-link" href="#ref-katz1985">[12]</a>, <a class="cite-link" href="#ref-beggsklemperer1992">[72]</a>, <a class="cite-link" href="#ref-farrellklemperer2007">[71]</a>. Classical static analyses&mdash;from the <a class="cite-link" href="#ref-jevons1865">Jevons (1865) [1]</a> rebound observation that efficiency improvements can raise total consumption when demand elasticity exceeds unity, to the <a class="cite-link" href="#ref-coase1937">Coase (1937) [2]</a> and <a class="cite-link" href="#ref-williamson1975">Williamson (1975) [3]</a>, <a class="cite-link" href="#ref-williamson1985">Williamson (1985) [4]</a> boundary of the firm, to structural models of endogenous sunk costs <a class="cite-link" href="#ref-sutton1991">[48]</a>&mdash;illuminate isolated pieces of this architecture. Yet a unified dynamical characterization linking optimal dynamic pricing across critical-mass thresholds, multi-layer resource allocation, sudden displacement hazards, machine-checked formal verification, and observable balance-sheet accounting counterparts has remained fragmented.</p>
+<p>This paper constructs and tests such a synthesis. (We refer to the open-source computational suite, Lean 4 codebase, and diagnostic tooling accompanying this article as the <em>Business Gravity Field) repository; all formal claims in the text are stated in standard economic-dynamic, control-theoretic, and matrix-analytic terminology.</em> First, rather than treating installed-base growth as an exogenous diffusion curve <a class="cite-link" href="#ref-bass1969">[47]</a>, we study an explicit optimal pricing control problem in which a firm balances myopic flow margins $(p - c)Q(p, M)$ against dynamic shadow value $V'(M)$ of accumulating durable moat stock $M_t$, subject to S-shaped <a class="cite-link" href="#ref-hill1910">Hill (1910) [81]</a> / logistic adoption nonlinearities, carrying-capacity congestion $\gamma Q^2$, and Poisson displacement arrival $\eta > 0$ that induces either total obsolescence ($\theta = 0$) or a partial multiplicative haircut $M_t \mapsto \theta M_t$ ($\theta \in (0, 1)$). Crucially, displacement shocks act not merely by eroding cash flows proportionally, but by shifting the endogenous <a class="cite-link" href="#ref-skiba1978">Skiba (1978) [65]</a> critical-mass indifference threshold $M_S(\eta, \theta)$ above a firm's accumulated stock, precipitating abrupt bifurcation toward a low-revenue trap or exit.</p>
+<p>Second, we confront the persistent ambiguity over when multi-product or multi-layer investment pays off versus triggers premature dilution. Extending classical cooperative Metzler matrix analysis <a class="cite-link" href="#ref-kamke1932">[69]</a>, <a class="cite-link" href="#ref-hirsch1985">[70]</a> to a budget simplex $\theta_1 \in [0, 1]$ across two interacting layers, Theorem 3 proves a sharp scalar dichotomy: under all admissible diagonal and symmetric resource scalings ($D_\theta A$, $A D_\theta$, $D_\theta^{1/2} A D_\theta^{1/2}$), corner specialization strictly dominates diversification whenever cross-layer spillover $s = \sqrt{c_{12}c_{21}} \le \max(g_1, g_2)$, whereas strong cross-layer feedback $s > \max(g_1, g_2)$ yields a unique interior optimum $\theta_1^*$ and can cross the critical eigenvalue threshold $\rho^* \ge 1$ even when neither standalone layer is self-sustaining ($g_1, g_2 < 1$).</p>
+<p>Third, to separate mathematical necessity from numerical heuristics and empirical correlation, Table <a href="#tab:lean_summary">2</a> explicitly partitions every claim in the paper into four epistemic tiers: (i) a <strong>machine-checked Lean 4.36.0 algebraic core</strong> (\citealt{demoura2021}; 177 declarations and 87 <code>#print axioms</code>-audited theorems over an ordered field without <code>Mathlib</code>, with zero <code>sorry</code>s and zero <code>Classical.choice</code> axioms across all 85 parametric proofs); (ii) <strong>analytical PDE and control proofs</strong> in Appendix <a href="#app:proofs">?</a>; (iii) <strong>monotone <a class="cite-link" href="#ref-barlessouganidis1991">Barles (1991) [68]</a> upwind finite-difference evidence</strong> with Richardson grid extrapolation in Section <a href="#sec:numerical">4</a>; and (iv) <strong>observational SEC EDGAR econometric evidence</strong> in Section <a href="#sec:empirics">6</a>.</p>
+<p>Fourth, we take the theory to an objective, survivorship-aware SEC EDGAR panel under post-ASC 606 accounting rules (82 US-GAAP enterprise software and cloud issuers, 2,317 quarterly filings across 2018Q1&ndash;2026Q3, resolving historical SEC CIKs for 19 acquired, taken-private, or distressed firms). In Module A, because ASC 606 Contract Liabilities ($M_t$, deferred revenue) automatically amortize into GAAP Revenue ($Q_t$) in subsequent quarters, standard revenue regressions risk conflating bookkeeping release with genuine customer expansion. Constructing consecutive-quarter <strong>Implied Billings</strong> $B_t = Q_t + \Delta M_t$ removes this baseline waterfall. Using both <a class="cite-link" href="#ref-todayamamoto1995">Toda (1995) [87]</a> lag-augmented log-level VAR(2) Wald tests and stationary YoY-growth <a class="cite-link" href="#ref-dhaene2015">Dhaene (2015) [73]</a> Half-Panel Jackknife (HPJ) VARs ($B=1,999$), we find strong flow-to-moat deposition ($\hat{\kappa} = 0.0777, p = 0.012$ in Billings growth; $\chi^2 = 8.52, p = 0.0035$ in levels), while a formal paired bootstrap test in log-levels rejects equality of Revenue and Billings lagged moat coefficients ($\Delta = +0.1534$, $p = 0.005$), mapping calibrated Billings feedback to effective subcritical dynamics ($\hat{\rho} = 0.861$, $G_{\mathrm{eff}} = 0.0875$). In Module B, we examine the November 2022 Generative AI shock over 2021Q1&ndash;2026Q2 (80 issuers with pre-shock coverage) using pre-2022 upfront contract-liability ratios ($M/Q$) as an observable balance-sheet buffer proxy. While unconditional product exposure is null ($\hat{\beta} = -0.0038, p = 0.764$), exposed firms with shallow upfront commitment buffers exhibit decelerating post-2023Q1 Billings ($-2.81\text{ pp}$ per SD, \citealt{webb2023} WCB $p = 0.0090$, BH $q = 0.0234$) and Revenue ($-2.42\text{ pp}$, WCB $p = 0.0305$) with negative coefficients across all 48 specification-curve variants and extensive-margin distress concentrated strictly in the exposed cohort ($3/25$ vs. $0/57$, Fisher $p = 0.026$). Because business-model controls attenuate Billings significance ($p_{\mathrm{WCB}} = 0.132$) and <a class="cite-link" href="#ref-rambachan2023">Rambachan (2023) [76]</a> curvature bounds tolerate negligible trend breaks ($\bar{M}^* \le 10^{-4}$), we interpret Module B strictly as suggestive conditional evidence rather than causal proof.</p>
+<h4 class="para-h">Literature Position and Roadmap.</h4>
+<p>Our framework bridges five strands: (i) switching-cost and dynamic limit-pricing theory <a class="cite-link" href="#ref-beggsklemperer1992">[72]</a>, <a class="cite-link" href="#ref-farrellklemperer2007">[71]</a>, <a class="cite-link" href="#ref-rochet2003">[82]</a>, <a class="cite-link" href="#ref-armstrong2006">[38]</a>; (ii) convex-concave optimal growth, supermodular comparative statics, and viscosity Skiba HJB equations <a class="cite-link" href="#ref-skiba1978">[65]</a>, <a class="cite-link" href="#ref-dechertnishimura1983">[85]</a>, <a class="cite-link" href="#ref-soner1986">[83]</a>, <a class="cite-link" href="#ref-hartl1987">[66]</a>, <a class="cite-link" href="#ref-amir1996">[86]</a>, <a class="cite-link" href="#ref-caputo2005">[67]</a>, <a class="cite-link" href="#ref-barlesimbert2008">[84]</a>; (iii) cooperative dynamical systems and comparison principles <a class="cite-link" href="#ref-kamke1932">[69]</a>, <a class="cite-link" href="#ref-hirsch1985">[70]</a>; (iv) transaction-cost and foreclosure boundaries <a class="cite-link" href="#ref-grossman1986">[6]</a>, <a class="cite-link" href="#ref-hart1990">[7]</a>, <a class="cite-link" href="#ref-harttirole1990">[8]</a>, <a class="cite-link" href="#ref-ordover1990">[9]</a>, <a class="cite-link" href="#ref-rey2007">[10]</a>, <a class="cite-link" href="#ref-zhu2018">[44]</a>; and (v) panel-VAR unit-root-robust inference, wild cluster bootstrap, and DiD sensitivity checks <a class="cite-link" href="#ref-simsstockwatson1990">[88]</a>, <a class="cite-link" href="#ref-todayamamoto1995">[87]</a>, <a class="cite-link" href="#ref-dhaene2015">[73]</a>, <a class="cite-link" href="#ref-cameron2008">[74]</a>, <a class="cite-link" href="#ref-webb2023">[75]</a>, <a class="cite-link" href="#ref-rambachan2023">[76]</a>, <a class="cite-link" href="#ref-benjamini1995">[77]</a>, <a class="cite-link" href="#ref-gelmanstern2006">[89]</a>. Section <a href="#sec:model">2</a> specifies the axioms and optimal pricing HJB; Section <a href="#sec:theorems">3</a> states Lemma 1 and Theorems 1&ndash;3; Section <a href="#sec:numerical">4</a> presents monotone upwind HJB and Richardson extrapolation results; Section <a href="#sec:lean">5</a> audits the Lean 4 formal core; Section <a href="#sec:empirics">6</a> reports SEC EDGAR Module A and Module B findings; Section <a href="#sec:strategy">7</a> draws diagnostic implications and scope limits; and Section <a href="#sec:conclusion">8</a> concludes. Appendices <a href="#app:proofs">?</a>&ndash;<a href="#app:diagnostics">?</a> contain complete proofs, the 87-declaration Lean ledger, and Appendix C log-level <a class="cite-link" href="#ref-phillips2015">Phillips (2015) [78]</a> GSADF (plus pooled Fisher meta-test) and <a class="cite-link" href="#ref-clarkwest2007">Clark (2007) [79]</a> out-of-sample tests.</p>
+<h2 id="sec:model" class="sec-h">2. Model Primitives, Axioms, and Scope</h2>
+<p>Consider a profit-maximizing firm (or product ecosystem) operating in continuous time $t \ge 0$ over a measurable installed-base / customer-capital state $M_t \ge 0$ and realized unit demand flow $Q_t = Q(p_t, M_t) \ge 0$ under posted price $p_t \in [0, \bar{p}]$.</p>
+<h3 id="sub-2-1" class="sub-h">2.1 Foundational Axioms</h3>
+<div class="thm-box thm-axiom"><div class="thm-head">Axiom 2.1 <span class="env-opt">(Ordered-Field Regularity and Flow Positivity (A0&ndash;A1))</span></div><div class="thm-body"><p>All structural parameters $(r, c, \delta, \kappa, \mu_0, \gamma, F_0, g_{\max}, K_M)$ lie in a linearly ordered field $F$ (specialized to $\R$ for differential analysis and verified constructively over any ordered field <code>BGFOrderedField F</code> in Lean 4), with discount rate $r > 0$, marginal unit cost $c \ge 0$, moat depreciation $\delta > 0$, deposition efficiency $\kappa > 0$, standalone demand decay $\mu_0 > 0$, congestion coefficient $\gamma \ge 0$, and baseline autonomous inflow $F_0 \ge 0$.</p></div></div>
+<div class="thm-box thm-axiom"><div class="thm-head">Axiom 2.2 <span class="env-opt">(Switching Asymmetry and Flow-to-Stock Coupling (A2&ndash;A3))</span></div><div class="thm-body"><p>Customer acquisition deposits durable lock-in stock at rate $\kappa Q_t$, while depreciation erodes it at rate $\delta M_t$:
+<div class="eq-row" id="eq:state_M"><div class="eq-math">$$\dot{M}_t = \kappa Q(p_t, M_t) - \delta M_t, \qquad M_0 \ge 0.$$</div><div class="eq-num">(1)</div></div></p></div></div>
+<div class="thm-box thm-axiom"><div class="thm-head">Axiom 2.3 <span class="env-opt">(Non-Negative Cooperative Demand Feedback and Saturation (A4&ndash;A6))</span></div><div class="thm-body"><p>Potential demand at price zero follows a smooth S-shaped Hill response $Q_{\mathrm{pot}}(M) = F_0 + g(M)$, where
+<div class="eq-row" id="eq:hill"><div class="eq-math">$$g(M) = \frac{g_{\max} M^2}{K_M^2 + M^2}, \qquad g_{\max} \ge 0,\ K_M > 0,$$</div><div class="eq-num">(2)</div></div>
+with realized flow $Q(p, M) = Q_{\mathrm{pot}}(M) D(p)$ for a strictly decreasing $C^1$ demand factor $D: [0, \bar{p}] \to (0, 1]$ satisfying $\varepsilon_D(p) := -p D'(p)/D(p)$. For fixed-control linearizations, demand evolves as $\dot{Q}_t = F_0 + g_M M_t - \mu_0 Q_t - \gamma Q_t^2$.</p></div></div>
+<div class="thm-box thm-axiom"><div class="thm-head">Axiom 2.4 <span class="env-opt">(Modular Displacement-Hazard Jump Process (A7))</span></div><div class="thm-body"><p>Technological commoditization or upstream substitution arrives via an independent Poisson process $N_t$ with intensity $\eta \ge 0$. Upon arrival at stopping time $\tau$, the firm's installed-base stock suffers an immediate multiplicative haircut $M_\tau = \theta M_{\tau^-}$ with retention factor $\theta \in [0, 1)$ ($\theta = 0$ corresponds to complete exit / displacement; $0 < \theta < 1$ preserves fraction $\theta$ of switching costs or ecosystem lock-in).</p></div></div>
+<h4 class="para-h">Applicability Boundary.</h4>
+<p>The model is neither restricted to a single calendar decade nor limited to software: it applies to any commercial entity satisfying Axioms A0&ndash;A7, namely positive switching asymmetry (customers accumulate recurring stickiness faster than churn dissipates it) coupled with observable demand feedback. It excludes pure spot-commodity merchants with $\kappa = 0$ or zero switching costs (where $G_0 = 0$ and static pricing holds) and excludes negative cross-feedback ($g_M < 0$, which breaks cooperative Metzler spectral properties, verified by counterexample in <code>independence_neg_gM_breaks_discriminant</code>).</p>
+<h3 id="sub-2-2" class="sub-h">2.2 Optimal Pricing HJB Formulation</h3>
+<p>Under Axioms A0&ndash;A7, normalizing outside exit value $V(0) \equiv 0$ when $\theta = 0$ (or keeping $V(\theta M)$ endogenous for $\theta \in [0, 1)$), the firm maximizes expected discounted net cash flows
+<div class="eq-row"><div class="eq-math">$$V(M_0) = \sup_{\{p_t \ge 0\}} \E_0 \left[ \int_0^{\infty} e^{-r t} (p_t - c) Q(p_t, M_t)\,\dd t \right]$$</div><div class="eq-num">(3)</div></div>
+subject to (<a href="#eq:state_M">1</a>) and jump transitions $M_\tau = \theta M_{\tau^-}$ at Poisson rate $\eta$. By dynamic programming, the stationary Hamilton&ndash;Jacobi&ndash;Bellman (HJB) equation is:
+<div class="eq-row" id="eq:hjb"><div class="eq-math">$$(r + \eta) V(M) = \max_{p \ge 0} \Big\{ (p - c) Q(p, M) + V'(M)\big[\kappa Q(p, M) - \delta M\big] \Big\} + \eta V(\theta M).$$</div><div class="eq-num">(4)</div></div></p>
+<h2 id="sec:theorems" class="sec-h">3. Main Theoretical Results</h2>
+<h3 id="sub-3-1" class="sub-h">3.1 Dynamic Penetration Pricing and Steady-State Costates</h3>
+<div class="thm-box thm-lemma" id="lem:pricing"><div class="thm-head">Lemma 3.1 <span class="env-opt">(Dynamic Lerner&ndash;Jevons Pricing and Hazard-Damped Costate)</span></div><div class="thm-body"><p>Suppose $D(p)$ is $C^1$ and strictly log-concave (e.g., $D(p) = e^{-\alpha p}$) or isoelastic with $\varepsilon_D > 1$. At any differentiable point $M$ where an interior optimal price $p^*(M) > 0$ attains the maximum in (<a href="#eq:hjb">4</a>) with marginal value $\psi = V'(M) \ge 0$:
+<ol><li><strong>Dynamic Markup Identity (<code>dynamic_lerner_jevons_foc_iff</code>):</strong>
+    <div class="eq-row" id="eq:lerner_jevons"><div class="eq-math">$$\frac{p^* - (c - \kappa \psi)}{p^*} = \frac{1}{\varepsilon_D(p^*, M)} \iff p^* - c + \kappa \psi = \frac{p^*}{\varepsilon_D(p^*, M)}.$$</div><div class="eq-num">(5)</div></div></li><li><strong>Dynamic Penetration Pricing Below Cost</strong>\\
+    {(<code>exp_demand_penetration_below_cost_iff</code>; <code>isoelastic_free_pricing_corner_iff</code>)}: Whenever $\kappa \psi > p^*/\varepsilon_D$ (equivalently $\kappa \psi > 1/\alpha$ for exponential demand $D(p) = e^{-\alpha p}$, giving $p^* = \max\{0, c + 1/\alpha - \kappa\psi\}$), optimal pricing satisfies $p^*(M) < c$ (deliberate negative flow margin to subsidize installed-base growth, hitting free-tier $p^*=0$ when $\kappa\psi \ge c + 1/\alpha$); under isoelastic demand ($\varepsilon_D > 1$), $\kappa \psi \ge c$ forces the zero-price free-tier corner ($p^* \le 0$).</li><li><strong>Steady-State Costate Monotonicity</strong> (<code>steady_state_costate_closed_form</code>; <code>steady_state_costate_decreasing_in_hazard</code>): Along any interior steady state with total-exit hazard ($\theta = 0$) and positive demand elasticity with respect to moat $Q_M = \partial Q/\partial M > 0$, the stationary Pontryagin costate satisfies
+    <div class="eq-row"><div class="eq-math">$$\psi^* = \frac{(p^*/\varepsilon_D)\, Q_M}{r + \delta + \eta},$$</div><div class="eq-num">(6)</div></div>
+    which strictly decreases in displacement hazard $\eta$.</li></ol></p></div></div>
+<h3 id="sub-3-2" class="sub-h">3.2 Secant Criticality, Viscosity HJB, and Haircut-Hazard Comparative Statics</h3>
+<p>In purely linear systems without $F_0$ or congestion, local stability around $M = 0$ is governed by $G_0 = \kappa g'(0) / (\delta \mu_0)$. With Hill adoption (<a href="#eq:hill">2</a>), however, $g'(0) = 0$ flattens the origin, eliminating literal local transcritical bifurcations. Re-anchoring the threshold globally yields the <strong>Secant Gravity Number</strong> (formalized in <code>hill_secant_maximum_bound</code> and <code>hill_fold_discriminant_iff</code>):
+<div class="eq-row"><div class="eq-math">$$G_{\mathrm{sec}}(p) := \frac{\kappa g_{\max} D(p)}{2 \delta K_M} \ge 1 \iff \exists\, M > 0 \text{ such that } \frac{\kappa g_{\max} D(p) M^2}{K_M^2 + M^2} \ge \delta M,$$</div><div class="eq-num">(7)</div></div>
+because $\max_{M \ge 0} \frac{M}{K_M^2 + M^2} = \frac{1}{2 K_M}$ is attained uniquely at $M = K_M$.</p>
+<div class="thm-box thm-theorem" id="thm:hjb_skiba"><div class="thm-head">Theorem 3.1 <span class="env-opt">(Viscosity HJB, Total-Exit Skiba Monotonicity, and Partial-Haircut Cushioning)</span></div><div class="thm-body"><p>Under Axioms A0&ndash;A7 with compact trapping domain $[0, M_{\max}]$ ($M_{\max} > \kappa (F_0 + g_{\max})/\delta$) and exponential demand $D(p) = e^{-\alpha p}$:
+<ol><li><strong>Unique Nonlocal Constrained Viscosity Solution:</strong> With $f(p, 0) = \kappa F_0 D(p) > 0$ (strictly inward-pointing velocity at $M=0$) and $f(p, M_{\max}) < 0$ <a class="cite-link" href="#ref-soner1986">[83]</a>, combined with bounded Lipschitz nonlocal jump operator $\eta V(\theta M)$ <a class="cite-link" href="#ref-barlesimbert2008">[84]</a>, Equation (<a href="#eq:hjb">4</a>) admits a unique bounded, Lipschitz-continuous constrained viscosity solution $V(M) \ge 0$, which is monotonically nondecreasing in $M$ and arises as the uniform limit of monotone upwind finite-difference approximations <a class="cite-link" href="#ref-barlessouganidis1991">[68]</a>.</li><li><strong>Total-Exit Equivalence and Skiba Monotonicity ($\theta = 0$):</strong> When a displacement jump zeroes continuation equity beyond a fixed salvage value $V(0)$, (<a href="#eq:hjb">4</a>) reduces algebraically to replacing discount rate $r$ with $r + \eta$ up to additive constant $\eta V(0)/(r+\eta)$. By convex-concave optimal-growth supermodularity on primitives <a class="cite-link" href="#ref-dechertnishimura1983">[85]</a>, <a class="cite-link" href="#ref-amir1996">[86]</a> and the dynamic envelope theorem <a class="cite-link" href="#ref-caputo2005">[67]</a>, any upper optimal trajectory dominates any lower branch from $M_S$ ($M_t^u \ge M_t^l$ with $M_t^u > M_t^l$ for $t>0$), forcing
+    <div class="eq-row"><div class="eq-math">$$\frac{\partial M_S}{\partial \eta} = -\frac{\partial [V_{\mathrm{upper}} - V_{\mathrm{lower}}]/\partial \eta}{V'_+(M_S) - V'_-(M_S)} > 0$$</div><div class="eq-num">(8)</div></div>
+    across regular Skiba indifference thresholds where $V'_+(M_S) > V'_-(M_S)$.</li><li><strong>Partial-Haircut ($\theta \in (0, 1)$) Value Cushioning:</strong> Increasing retained fraction $\theta$ lifts the jump operator $\eta V(\theta M)$ pointwise ($\partial V / \partial \theta \ge 0$ globally by comparison). Under partial retention, the hazard comparative static $\partial M_S(\eta, \theta) / \partial \eta$ depends on whether the discounted difference $V(\theta M_t^u) - V(M_t^u)$ falls faster than $V(\theta M_t^l) - V(M_t^l)$ along coupled jump paths; rather than claiming an unconditional analytical sign theorem for $\theta > 0$, we establish strict positivity ($\partial M_S / \partial \eta > 0$) and substantial downward cushioning ($M_S(\eta, \theta) < M_S(\eta, 0)$) numerically across all calibrated Hill parameterizations in Section <a href="#sec:numerical">4</a>.</li></ol></p></div></div>
+<h3 id="sub-3-3" class="sub-h">3.3 Partial-Haircut Resolvent and Kamke Linear Majorant Dominance</h3>
+<div class="thm-box thm-theorem" id="thm:kamke_resolvent"><div class="thm-head">Theorem 3.2 <span class="env-opt">($\Theta$-Haircut Resolvent Nonnegativity and Kamke Global PV Ceiling)</span></div><div class="thm-body"><p>Consider any linearized two-state growth operator $A = \begin{pmatrix} -\delta & \kappa \\ g_M & -\mu_0 \end{pmatrix}$ with Poisson hazard $\eta \ge 0$ and retention matrix $\Theta = \mathrm{diag}(\theta_M, \theta_Q)$, $\theta_M, \theta_Q \in [0, 1)$, generating effective decay entries $a_{11} = r + \delta + \eta(1-\theta_M) > 0$ and $a_{22} = r + \mu_0 + \eta(1-\theta_Q) > 0$:
+<ol><li><strong>$\Theta$-Resolvent Exact Inversion (<code>theta_haircut_resolvent_exact_iff</code>):</strong> The discounted hazard-adjusted resolvent $[r I - A + \eta(I - \Theta)]^{-1}$ is entrywise nonnegative (finite present-value regime) if and only if
+    <div class="eq-row"><div class="eq-math">$$G_{0,\mathrm{eff}}(\eta, \Theta) := \frac{\kappa g_M}{\big(r + \delta + \eta(1-\theta_M)\big)\big(r + \mu_0 + \eta(1-\theta_Q)\big)} < 1.$$</div><div class="eq-num">(9)</div></div></li><li><strong>Moat-Only Destruction vs. Total Exit (<code>moat_only_haircut_dominates_total_exit</code>, <code>hazard_rate_reverses_effective_gravity</code>):</strong> For $\theta_M = 0, \theta_Q = 1$ (shock hits switching moat directly while demand inertia persists transiently), $G_{0,\mathrm{eff}}$ strictly exceeds the total-exit ($\theta_M = \theta_Q = 0$) ratio whenever $\kappa g_M, \eta > 0$, yet sufficiently large hazard $\eta$ always reverses any finite $G_0 > 1$ back below unity.</li><li><strong>Kamke Linear Majorant Bound (<code>hill_congested_secant_flow_majorant</code>):</strong> Pointwise on all $M, Q \ge 0$, the nonlinear Hill-congested drift satisfies
+    <div class="eq-row"><div class="eq-math">$$\frac{g_{\max} M^2}{K_M^2 + M^2} - \gamma Q^2 \le \frac{g_{\max}}{2 K_M} M.$$</div><div class="eq-num">(10)</div></div>
+    Assume further (as in Axiom A2) that price control $p_t$ affects installed-base accumulation $\dot{M}_t$ exclusively through demand flow $Q(p_t, M_t)$ rather than via an independent non-demand marketing expenditure channel. Then by <a class="cite-link" href="#ref-kamke1932">Kamke (1932) [69]</a> differential inequalities and shadow-price matching, every trajectory $(M_t, Q_t)$ of the nonlinear congested model&mdash;and its HJB value function $V_{\mathrm{HJB}}(M_0)$ whenever the linear secant problem has bounded discounted value&mdash;is bounded above pointwise by the linear majorant solution $V_{\mathrm{Kamke}}(M_0)$.</li></ol></p></div></div>
+<div class="thm-box thm-remark"><div class="thm-head">Remark 3.1 <span class="env-opt">(Non-Demand Spending Channels)</span></div><div class="thm-body"><p>If price cuts or operating expenditure also affect moat deposition directly outside $Q(p, M)$ (e.g., $\dot{M}_t = F_M(Q_t, M_t, S_t)$ with an exogenous acquisition spend control $S_t$ observed empirically as S&amp;M outlays in Section <a href="#sec:empirics">6</a>), the scalar quantity-matching inverse $\tilde{p}_t$ would require matching the multi-input effective inflow rate rather than $Q_t$ alone.</p></div></div>
+<h3 id="sub-3-4" class="sub-h">3.4 Budget-Constrained Two-Layer Spillovers and Cyclic Spectra</h3>
+<p>Now suppose a firm allocates total normalized strategic capital / go-to-market effort $\theta_1 \in [0, 1]$, $\theta_2 = 1 - \theta_1$, across two coupled layers with baseline interaction matrix $A = \begin{pmatrix} g_1 & c_{12} \\ c_{21} & g_2 \end{pmatrix}$, $0 \le g_2 \le g_1$, cross-spillover product $c := c_{12} c_{21} \ge 0$, and geometric spillover strength $s := \sqrt{c}$. Across left scaling $D_\theta A$, right scaling $A D_\theta$, and symmetric scaling $D_\theta^{1/2} A D_\theta^{1/2}$, the matrix shares exact characteristic polynomial $P(G, \theta_1) = G^2 - G[\theta_1 g_1 + (1-\theta_1)g_2] + \theta_1(1-\theta_1)(g_1 g_2 - c)$ (<code>budgetCharPoly</code>) and Perron root $\rho(\theta_1) = \frac{1}{2}[\tau(\theta_1) + \sqrt{q(\theta_1)}]$.</p>
+<div class="thm-box thm-theorem" id="thm:budget_dichotomy"><div class="thm-head">Theorem 3.3 <span class="env-opt">(Global Spillover Dichotomy, Diversified Ignition, and Cyclic Spectral Boundary)</span></div><div class="thm-body"><p>Let $0 \le g_2 \le g_1$ and $s = \sqrt{c_{12} c_{21}} \ge 0$.
+<ol><li><strong>Curvature Determinant Identity (<code>budget_curvature_determinant_identity</code>):</strong> For the discriminant quadratic $q(t) = a t^2 + b t + e$ of $\rho(t)$, $4ae - b^2 = 16c(g_1 g_2 - c)$. Thus $\rho(t)$ is strictly convex on $[0, 1]$ when $c < g_1 g_2$ (pure dilution trap), strictly linear when $c = g_1 g_2$, and strictly concave when $c > g_1 g_2$.</li><li><strong>Global Corner-Focus vs. Interior-Synergy Dichotomy</strong> (<code>budget_focus_beats_diversification</code>; <code>budget_interior_synergy_unique_optimum</code>): Diversification beats corner specialization if and only if $s > \max(g_1, g_2) = g_1$:
+    <ul><li></li><li>If $s \le g_1$, corner focus $\theta_1^* = 1$ maximizes $\rho(\theta_1)$ over $[0, 1]$ with $\rho^* = g_1$ (even on $[g_1 g_2, g_1^2]$ where $\rho(t)$ is locally concave near $t=1$, its boundary slope remains strictly positive).</li><li>If $s > g_1$, a unique interior allocation strictly maximizes $\rho(\theta_1)$ across $[0, 1]$:
+        <div class="eq-row"><div class="eq-math">$$\theta_1^* = \frac{s - g_2}{2s - g_1 - g_2} \in (0, 1), \qquad \rho^* = \rho(\theta_1^*) = \frac{s^2 - g_1 g_2}{2s - g_1 - g_2} > g_1.$$</div><div class="eq-num">(11)</div></div></li></ul></li><li><strong>Diversified Ignition from Subcritical Layers (<code>budget_diversified_ignition_iff</code>, <code>rat_budget_synergy_witness</code>):</strong> When both standalone layers are subcritical ($0 \le g_2 \le g_1 < 1$) and $s > 1$, optimal budget splitting achieves ecosystem supercriticality $\rho^* \ge 1$ if and only if
+    <div class="eq-row"><div class="eq-math">$$(1 - g_1)(1 - g_2) \le (s - 1)^2 \iff \sqrt{c_{12} c_{21}} \ge 1 + \sqrt{(1 - g_1)(1 - g_2)}.$$</div><div class="eq-num">(12)</div></div>
+    For instance, $(g_1, g_2, s) = (1, 1/2, 2)$ yields $\theta_1^* = 3/5$ and $\rho^* = 7/5 > 1$.</li><li><strong>Three-Node Cyclic Non-Real Spectrum</strong> (<code>cyclic_3x3_metzler_factorization</code>; <code>cyclic_3x3_quadratic_discriminant_neg</code>): While every 2-layer cooperative matrix has strictly real eigenvalues (<code>metzler_2x2_excludes_oscillatory_linearization</code>), a 3-node cyclic ecosystem ($x^3 - r^3 = (x-r)(x^2 + rx + r^2)$, $r > 0$) has quadratic discriminant $-3r^2 < 0$, establishing $n = 2$ vs. $n \ge 3$ as an exact boundary for oscillatory non-real subdominant modes.</li></ol></p></div></div>
+<h3 id="sec:classical_reductions" class="sub-h">3.5 Classical Theories as Parametric Special Cases and Explicit Non-Subset Boundaries</h3>
+<p>A foundational enterprise dynamics theory must explicitly state both which canonical results emerge as parametric limiting cases and which rival mathematical structures fall strictly outside its axioms. Proposition <a href="#prop:classical_reductions">3.1</a> and Table <a href="#tab:classical_reductions">1</a> establish seven exact limiting reductions alongside three falsifiable non-subset exclusions.</p>
+<div class="thm-box thm-proposition" id="prop:classical_reductions"><div class="thm-head">Proposition 3.1 <span class="env-opt">(Classical Limiting Reductions and Scope Exclusions)</span></div><div class="thm-body"><p>Under Axioms A0&ndash;A7 and Lean-certified identities in Table <a href="#tab:lean_ledger">?</a>:
+<ol><li><strong>Seven Strict Limiting Reductions:</strong>
+    <ol><li></li><li><em>Static Lerner (1934) Monopoly Pricing:</em> Setting $\kappa = 0$ (<code>static_lerner_limit_zero_deposition</code>), setting demand feedback $Q_M = 0$ (<code>static_lerner_limit_zero_feedback</code>), or sending $\eta \to \infty$ collapses costate shadow value $\psi^* \to 0$, reducing (<a href="#eq:lerner_jevons">5</a>) identically to $(p^* - c)/p^* = 1/\varepsilon_D(p^*, M)$.</li><li><em>Classic Jevons (1865) Rebound Elasticity:</em> Imposing constant marginal cost ($\dot{c} = 0$) collapses the dual-layer pass-through hurdle (<code>margin_rate_pass_through_iff</code>) to classic volume rebound elasticity $\varepsilon > 1$ (<code>revenue_rate_elasticity_iff</code>).</li><li><em>Coase (1937) Firm Boundary &amp; Spot Market Limit:</em> Symmetric internal and external friction ($\Phi_{\mathrm{in}} = \Phi_{\mathrm{out}}$ or $\Phi_{\mathrm{in}} = \Phi_{\mathrm{out}} = 0$) collapses retention asymmetry (<code>symmetric_friction_vulnerable</code>, <code>symmetric_zero_friction_vulnerable</code>), forcing any positive price wedge to defect to spot markets.</li><li><em>Deterministic <a class="cite-link" href="#ref-skiba1978">Skiba (1978) [65]</a> / <a class="cite-link" href="#ref-dechertnishimura1983">Dechert (1983) [85]</a> Growth:</em> Setting Poisson hazard $\eta = 0$ reduces (<a href="#eq:hjb">4</a>) to the deterministic convex-concave Skiba control problem, while total exit ($\theta = 0, \eta > 0$) maps algebraically to elevated discount rate $r \mapsto r + \eta$ (Theorem <a href="#thm:hjb_skiba">3.1</a>(b)).</li><li><em>Network Effects &amp; Economies of Scale:</em> Positive cross-user feedback ($\kappa > 0, g_M > 0$) without overcoming churn/discounting remains globally plateaued whenever $G_0 < 1$ (<code>network_effect_insufficient_when_subcritical</code>), whereas pure cost/decay scale ($\mu_0 \downarrow$ with $\kappa g_M = 0$) scales revenue linearly as $F_0 / \mu_0$ without supercritical bifurcation (<code>scale_reduction_bifurcation_dichotomy</code>).</li><li><em>Verhulst Carrying Capacity &amp; Conditional Lotka&ndash;Volterra Matthew Effect:</em> Setting autonomous inflow $F_0 = 0$ under $G_0 > 1$ and $\gamma > 0$ produces exact logistic carrying capacity $Q^{**} = (\mu_0/\gamma)(G_0 - 1)$ (<code>congestion_supercritical_carrying_capacity</code>); competitive market-share concentration arises iff cross-stealing exceeds own congestion, $(\beta - \gamma)x_1 x_2 > b$ (<code>share_dynamics_uncoupled_vs_coupled</code>).</li><li><em>Static Nash (1950) Bargaining, Coase Core &amp; Vertical Foreclosure:</em> Sending $\kappa \to 0$ or upstream bypass $o_{\mathrm{up}} \to 1$ collapses dynamic BRW bargaining surplus $b_{\mathrm{BRW}}$ to the static exogenous threat-point outcome (<code>threat_point_nash_unique_and_bounds</code>; <code>bargaining_collapse_corollaries</code>), while zero-cost complement entry flips vertical foreclosure deterrence (<code>integration_deterrence_iff</code>; <code>complement_shock_flips_deterrence</code>).</li></ol></li><li><strong>Three Explicit Non-Subset Scope Boundaries:</strong>
+    <ol><li><em>General Non-Cooperative &amp; Incomplete-Information Games:</em> Arbitrary $N$-player mixed-strategy Nash equilibria, Bayesian signaling/auction mechanisms, and repeated-game Folk theorems lie outside Axioms A0&ndash;A7; moreover, <code>metzler_2x2_excludes_oscillatory_linearization</code> proves that cooperative $2\times 2$ firms exclude limit cycles and mixed-strategy cyclic dynamics altogether.</li><li><em>Negative-Feedback Competitive Ecologies ($g_M < 0$):</em> Violation of Axiom A4 ($g_M < 0$) breaks Metzler positivity and the real-discriminant theorem ($\Delta < 0$), verified explicitly by counter-model <code>independence_neg_gM_breaks_discriminant</code>.</li><li><em>Macroeconomic General Equilibrium &amp; Asset Pricing:</em> Single-sector HJB and $2\times 2$ / $3\times 3$ ecosystems hold wages, interest rates $r$, and aggregate consumption exogenous rather than closing general equilibrium.</li></ol></li></ol></p></div></div>
+<div class="table-wrap" id="tab:classical_reductions"><div class="table-caption"><strong>Table 1.</strong> Canonical Economics / Management Theories as Strict Special Cases vs. Excluded Non-Subsets</div><table><thead><tr><th>Theory / Domain</th><th>Exact Parameter Limit / Axiom Status</th><th>Reduced Formula or Counter-Model</th><th>Lean 4 / Proof Anchor</th></tr></thead><tbody><tr><td>Static Lerner (1934) Monopoly</td><td>$\kappa=0$, $Q_M=0$, or $\eta\to\infty \implies \psi^*=0$</td><td>$(p^*-c)/p^* = 1/\varepsilon_D(p^*,M)$</td><td><code>static_lerner_limit_zero_*</code></td></tr>
+<tr><td>Classical <a class="cite-link" href="#ref-jevons1865">Jevons (1865) [1]</a> Rebound</td><td>Unit cost stationary ($\dot{c}=0$)</td><td>$\varepsilon > 1 \implies \dd(pQ)/\dd(-p) > 0$</td><td><code>revenue_rate_elasticity_iff</code></td></tr>
+<tr><td><a class="cite-link" href="#ref-coase1937">Coase (1937) [2]</a> Firm Boundary</td><td>$\Phi_{\mathrm{in}}=\Phi_{\mathrm{out}}$ or $\Phi_{\mathrm{in}}=\Phi_{\mathrm{out}}=0$</td><td>Retention surplus $= 0$; spot defection</td><td><code>retention_asymmetry_necessary</code></td></tr>
+<tr><td>Deterministic <a class="cite-link" href="#ref-skiba1978">Skiba (1978) [65]</a> / DN</td><td>$\eta = 0$ (or $\theta = 0 \implies r_{\mathrm{eff}} = r+\eta$)</td><td>Deterministic convex-concave HJB</td><td>Theorem <a href="#thm:hjb_skiba">3.1</a>(b)</td></tr>
+<tr><td>Network Effects &amp; Scale Economies</td><td>$G_0 < 1$ or $\kappa g_M = 0$</td><td>Bounded $F_0/(\mu_0(1-G_0))$ or $F_0/\mu_0$</td><td><code>network_effect_insufficient_*</code></td></tr>
+<tr><td>Verhulst Logistic &amp; Matthew Share</td><td>$F_0=0, G_0>1$; vs. $b$</td><td>$Q^{**}=(\mu_0/\gamma)(G_0-1)$; $(\beta-\gamma)x_1x_2>b$</td><td><code>congestion_supercritical_*</code>, T2</td></tr>
+<tr><td>Static Coase / Nash / Foreclosure</td><td>$\kappa=0$, $o_{\mathrm{up}}\to 1$, or $C_{\mathrm{rep}}\downarrow 0$</td><td>Static threat point; $b_{\mathrm{BRW}}\to 0$</td><td><code>bargaining_collapse_corollaries</code></td></tr>
+<tr><td>General Non-Cooperative Games</td><td>Outside A0&ndash;A7 (mixed/Bayesian/Folk)</td><td>$2\times 2$ Metzler forbids cycles</td><td><code>metzler_2x2_excludes_*</code></td></tr>
+<tr><td>Negative Feedback ($g_M < 0$)</td><td>Violates Axiom A4 ($g_M \ge 0$)</td><td>Complex roots; $\Delta < 0$ counter-model</td><td><code>independence_neg_gM_*</code></td></tr>
+<tr><td>Macro General Equilibrium</td><td>Exogenous $r, c$, partial equilibrium</td><td>Outside single/multi-layer firm scope</td><td>Section <a href="#sec:model">2</a> Scope</td></tr></tbody></table></div>
+<h2 id="sec:numerical" class="sec-h">4. Numerical HJB Solution and Comparative Statics</h2>
+<p>Because the HJB equation (<a href="#eq:hjb">4</a>) with partial haircut $M \mapsto \theta M$ is a nonlocal differential-difference PDE on $[0, M_{\max}]$, we solve it numerically via a monotone <a class="cite-link" href="#ref-barlessouganidis1991">Barles (1991) [68]</a> upwind finite-difference scheme combined with Howard policy iteration (exact Godunov flux maximization across forward, backward, and zero-drift chattering slopes, and linear interpolation for $V(\theta M)$ preserving $M$-matrix diagonal dominance). Baseline parameters are calibrated inside the bistable Hill regime: $r = 0.04$, $\delta = 0.26$, $\alpha = 0.60$, $c = 1.45$, $F_0 = 0.03$, $g_{\max} = 5.20$, $K_M = 2.60$, $\kappa = 1.15$, $M_{\max} = 26.0$, implying myopic price $p_{\mathrm{myop}} = c + 1/\alpha = 3.1167$ and full-demand secant number $G_{\mathrm{sec}}(0) = 4.4231$ vs. myopic $G_{\mathrm{sec}}(p_{\mathrm{myop}}) = 0.6817$.</p>
+<figure class="paper-figure" id="fig:hjb"><img src="assets/figures/fig1_hjb_skiba_haircut.svg" alt="Figure 1" /><figcaption><strong>Figure 1.</strong> <strong>Numerical Viscosity HJB Solution (Theorem 1 &amp; Theorem 2).</strong> Panel A displays optimal pricing $p^*(M)$, showing sharp downward jumps across the Skiba threshold $M_S$ into negative-margin penetration pricing ($p^*(M) < c = 1.45$, reaching free-tier $p^*=0$ for $\theta=0.5, \eta=0.24$). Panel B plots $M_S(\eta, \theta)$ across $\theta \in \{0.0, 0.3, 0.5, 0.7\}$: critical mass increases monotonically in $\eta$ while higher retained moat $\theta$ cushions $M_S$. Panel C confirms Theorem 2 pointwise Kamke majorant dominance $V_{\mathrm{Kamke}}(M) - V_{\mathrm{HJB}}(M) > 0$ globally.</figcaption></figure>
+<p>Every sweep converges in $5$&ndash;$45$ Howard iterations to a maximum pointwise Bellman residual between $1.3\times 10^{-13}$ and $2.7\times 10^{-12}$. Using subgrid kink-tangent Skiba intersection across $N \in \{400, 800, 1600\}$ confirms clean first-order convergence toward the continuum limit: at $(\eta=0.20, \theta=0.0)$, $M_S \in \{0.7935, 0.7858, 0.7816\}$ (observed order $p = 0.89$, Richardson continuum limit $M_S^\infty = 0.7774$) with attractors $[M_L, M_H] = [0.021, 3.266]$ and $p_{\min}^* = 0.884 < c = 1.45$; at $(\eta=0.24, \theta=0.5)$, $M_S \in \{0.3869, 0.3731, 0.3655\}$ ($p = 0.85$, Richardson limit $M_S^\infty = 0.3578$) with attractors $[0.021, 4.264]$ and free-tier corner $p_{\min}^* = 0.000 < c$. Figure <a href="#fig:hjb">1</a>B documents two key regularities: (i) higher retention $\theta$ substantially reduces the critical mass required to break out ($M_S$ falls from $0.926$ at $\theta=0$ to $0.373$ at $\theta=0.5$ when $\eta=0.24$); and (ii) across every calibrated bistable regime (both baseline and sharp-Hill tests, $\theta \in [0, 0.7]$), $\partial M_S / \partial \eta$ remains strictly positive&mdash;no numerical sign reversal emerges under proportional downward haircuts $M \mapsto \theta M$. Panel C verifies Theorem 2 under contractive majorant parameters ($r=0.18, \delta=0.55, g_{\max}=1.60$): $\min_{M \in [0, 26]} [V_{\mathrm{Kamke}}(M) - V_{\mathrm{HJB}}(M)]$ <em>widens monotonically</em> under grid refinement toward continuum Richardson limits $+3.61\times 10^{-3}$ ($\eta=0$), $+3.40\times 10^{-3}$ ($\eta=0.08$), and $+3.21\times 10^{-3}$ ($\eta=0.16$), confirming positivity is not a discretization artifact.</p>
+<figure class="paper-figure" id="fig:budget"><img src="assets/figures/fig2_budget_spillover_dichotomy.svg" alt="Figure 2" /><figcaption><strong>Figure 2.</strong> <strong>Theorem 3 Budget-Constrained Two-Layer Spillover Phase Diagram.</strong> Panel A partitions $(g_2, s)$ for fixed $g_1 = 0.70 < 1$ into Corner Focus ($s \le g_1$), Interior Subcritical Synergy ($g_1 < s < 1 + \sqrt{(1-g_1)(1-g_2)}$), and Diversified Ignition ($\rho^* \ge 1$ from subcritical layers). Panel B displays $\rho(\theta_1)$ curves across the three convexity/concavity regimes.</figcaption></figure>
+<p>Figure <a href="#fig:budget">2</a> illustrates Theorem 3's sharpest management implication: the dashed convexity-concavity threshold $s = \sqrt{g_1 g_2}$ does <em>not</em> equal the optimal diversification threshold $s = g_1$. Between $\sqrt{g_1 g_2} < s \le g_1$, $\rho(\theta_1)$ is concave near $\theta_1 = 1$, yet its derivative at $\theta_1 = 1$ stays positive, so splitting budget strictly reduces $\rho$. Diversification becomes dominant only once cross-spillover exceeds the strongest standalone layer ($s > g_1$), enabling joint ignition when $s \ge 1 + \sqrt{(1-g_1)(1-g_2)}$.</p>
+<h2 id="sec:lean" class="sec-h">5. Formal Verification in Lean 4</h2>
+<p>To rule out hidden circularities or unstated sign assumptions, we formalize the entire finite-dimensional algebraic and spectral core of Sections <a href="#sec:model">2</a>&ndash;<a href="#sec:theorems">3</a> in <code>lean/BusinessGravityField.lean</code> (3,891 lines, Lean 4.36.0, zero external packages). Every parametric theorem operates over an explicit constructive typeclass <code>BGFOrderedField F</code> rather than classical real axioms.</p>
+<p>Executing <code>verify.sh</code> yields exit code 0 with zero warnings and zero <code>sorry</code>s across 177 declarations and <strong>87 <code>#print axioms</code>-audited theorems</strong>. All 85 parametric declarations depend exclusively on <code>[]</code> or <code>[propext]</code>&mdash;zero <code>Classical.choice</code> and zero <code>Quot.sound</code>. Only the two concrete rational instantiations (<code>instBGFOrderedFieldRat</code> and <code>rat_model_applied_witness</code>) inherit <code>[propext, Classical.choice, Quot.sound]</code> via Lean's core <code>Init.Data.Rat</code>. Table <a href="#tab:lean_summary">2</a> partitions every paper result into its exact verification tier, and Appendix <a href="#app:lean_ledger">?</a> provides the complete 87-declaration matched-hypothesis ledger.</p>
+<div class="table-wrap" id="tab:lean_summary"><div class="table-caption"><strong>Table 2.</strong> Epistemic Classification: Lean 4.36.0 Formal Core vs. Analytical, Numerical, and Empirical Tiers</div><table><thead><tr><th>Paper Result</th><th>Verification Tier</th><th>Audited Thms</th><th>Axioms / Basis</th></tr></thead><tbody><tr><td>Static Jevons, Coase &amp; Retention Chain</td><td>Lean 4 Core (Secs. 1&ndash;2)</td><td>10</td><td><code>[]</code> / <code>[propext]</code></td></tr>
+<tr><td>Metzler Spectra, Ceilings C1&ndash;C5, Diversification</td><td>Lean 4 Core (Secs. 3&ndash;7)</td><td>50</td><td><code>[]</code> / <code>[propext]</code> (Rat: +2)</td></tr>
+<tr><td>Lemma 1: Dynamic Lerner&ndash;Jevons, Costate, Exp. Corner</td><td>Lean 4 Core (Sec. 9)</td><td>5</td><td><code>[]</code> / <code>[propext]</code></td></tr>
+<tr><td>Hill Secant Maximum &amp; Bistable Fold Discriminant</td><td>Lean 4 Core (Sec. 10)</td><td>2</td><td><code>[propext]</code></td></tr>
+<tr><td>Theorem 3: Budget Dichotomy &amp; $3\times 3$ Cyclic</td><td>Lean 4 Core (Sec. 11)</td><td>13</td><td><code>[]</code> / <code>[propext]</code></td></tr>
+<tr><td>Theorem 2 &amp; Prop. 1: $\Theta$-Resolvent, Majorant &amp; Limits</td><td>Lean 4 Core (Sec. 12)</td><td>7</td><td><code>[]</code> / <code>[propext]</code></td></tr>
+<tr><td>Theorem 1(a)&ndash;(b): Constrained HJB &amp; Total-Exit $M_S'(\eta)>0$</td><td>Analytical Proof (App. A)</td><td>&mdash;</td><td>Soner/Barles&ndash;Imbert; Dechert&ndash;Nishimura/Amir</td></tr>
+<tr><td>Theorem 1(c): Partial-Haircut ($\theta>0$) $M_S(\eta,\theta)$ Slope</td><td>Numerical Evidence (Sec. 4)</td><td>&mdash;</td><td>Monotone upwind FD + Richardson ($p \approx 0.85\text{--}0.89$)</td></tr>
+<tr><td>Modules A, B &amp; App. C Dynamics</td><td>Observational Empirics (Sec. 6)</td><td>&mdash;</td><td>82-firm SEC EDGAR TY VAR, HPJ VAR, Suggestive DiD</td></tr></tbody></table></div>
+<h2 id="sec:empirics" class="sec-h">6. Empirical Validation on Post-ASC 606 SEC EDGAR Filings</h2>
+<h3 id="sub-6-1" class="sub-h">6.1 Survivorship-Aware Panel Construction (82 Firms, 2018Q1&ndash;2026Q3)</h3>
+<p>Every US-GAAP public filer adopted ASC 606 (<em>Revenue from Contracts with Customers</em>) for annual periods beginning after December 15, 2017, standardizing Contract Liabilities (deferred revenue, $M_t$) on balance sheets. From a pre-specified candidate universe of 101 US-GAAP enterprise software, cloud infrastructure, cybersecurity, EdTech, and vertical SaaS issuers <a class="cite-link" href="#ref-sec_saas_panel_v5">[80]</a>, we resolve historical SEC CIKs not only for active firms but also for acquired, taken-private, and distressed issuers (<code>SPLK</code>, <code>VMW</code>, <code>ZEN</code>, <code>COUP</code>, <code>PLAN</code>, <code>CTXS</code>, <code>SMAR</code>, <code>SQSP</code>, <code>ANSS</code>, <code>NEWR</code>, <code>AVLR</code>, <code>MNDT</code>, <code>PING</code>, <code>ALTR</code>, <code>MIME</code>, <code>SWI</code>, <code>CHGG</code>, <code>YEXT</code>, <code>VERI</code>). To avoid within-firm tag-switching discontinuities, each firm is assigned a single temporally consistent XBRL $M_t$ series (prioritizing <code>ContractWithCustomerLiabilityCurrent</code> $+$ <code>Noncurrent</code>). Applying strict objective pre-filters ($\ge 12$ common $(Q_t, M_t)$ quarters, median $M_t/Q_t \ge 0.25$, $\ge 10$ consecutive-quarter billings) yields <strong>82 included firms</strong> (<strong>2,317 firm-quarters</strong> across 2018Q1&ndash;2026Q3), including <strong>19 exited or distressed firms</strong>. Standalone Q4 flows missing a 3-month tag are derived algebraically as $\mathrm{FY} - \mathrm{9M\ YTD}$, and fiscal ends are aligned to calendar quarters via $t_{\mathrm{end}} - 45\text{ days}$. Upstream AI hardware and hyperscaler conglomerates are excluded from the SaaS DiD sample.</p>
+<h3 id="sub-6-2" class="sub-h">6.2 Module A: Toda&ndash;Yamamoto Tests, Stationary Growth HPJ VAR, and Accounting Separation</h3>
+<p>Does higher installed-base stock $M_{t-1}$ generate true future customer bookings, or merely reflect ASC 606 deferred-revenue amortization into $Q_t$? We construct consecutive-quarter <strong>Implied Billings</strong> $B_t = Q_t + (M_t - M_{t-1})$ and deploy three complementary estimators: (i) <strong><a class="cite-link" href="#ref-todayamamoto1995">Toda (1995) [87]</a> lag-augmented log-level VAR(2)</strong> (augmenting VAR(1) with an extra lag $d_{\max}=1$ in $(\ln M_{it}, \ln \mathrm{Flow}_{it})$ with firm-clustered SEs so Wald $\chi^2$ inference remains valid under $I(0)$ or $I(1)$ persistence; \citealt{simsstockwatson1990}), paired with a formal firm-cluster bootstrap ($B=1,999$) testing $H_0: g_{M\to Q}^{\mathrm{TY}} = g_{M\to B}^{\mathrm{TY}}$ across the common 81-firm sample to avoid the <a class="cite-link" href="#ref-gelmanstern2006">Gelman (2006) [89]</a> difference-in-significance fallacy; (ii) <strong>stationary YoY log-growth ($\Delta_4 \ln$) <a class="cite-link" href="#ref-dhaene2015">Dhaene (2015) [73]</a> Half-Panel Jackknife VARs</strong> ($\hat{A}_{\mathrm{HPJ}} = 2\hat{A}_{\mathrm{full}} - \frac{1}{2}(\hat{A}_{H_1} + \hat{A}_{H_2})$ with $B=1,999$ empirical bootstraps on both 2018&ndash;2026 and post-ASC-606 transition <code>2019Q1+</code> samples); and (iii) <strong>truly disjoint annual Q4-to-Q4 Within-FE regressions</strong> ($N=403$, 68 firms, averaging $\bar{T}=5.9$ annual observations&mdash;below the horizon needed for $T/2$ half-panel splitting&mdash;reported strictly with firm-clustered SEs).</p>
+<div class="table-wrap" id="tab:mod_a"><div class="table-caption"><strong>Table 3.</strong> Module A: Stationary Growth HPJ VAR ($B=1,999$), Disjoint Annual Within-FE, and Toda&ndash;Yamamoto Log-Level VAR(2)</div><table><thead><tr><th>Estimator &amp; Flow Measure</th><th>Sample / Horizon</th><th>$N$ (Firms)</th><th>$\hat{\kappa}_{F\to M}$ (SE)</th><th>$p$-val</th><th>$\hat{g}_{M\to F}$ (SE)</th><th>$p$-val</th><th>$\hat{\rho}$ [95% CI]</th></tr></thead><tbody><tr><td>YoY Growth HPJ: Revenue ($\Delta_4 \ln Q_t$)</td><td>2018Q1&ndash;2026Q3</td><td>1,873 (82)</td><td>$+0.1805$ (0.058)</td><td>0.0010</td><td>$+0.0850$ (0.070)</td><td>0.1441</td><td>0.9312 [0.872, 0.999]</td></tr>
+<tr><td>YoY Growth HPJ: Billings ($\Delta_4 \ln B_t$)</td><td>2018Q1&ndash;2026Q3</td><td>1,773 (80)</td><td>$+0.0777$ (0.034)</td><td>0.0120</td><td>$+0.0829$ (0.087)</td><td>0.3242</td><td>0.8610 [0.655, 0.966]</td></tr>
+<tr><td>YoY Growth HPJ: Revenue ($\Delta_4 \ln Q_t$)</td><td>2019Q1+ (Post-ASC)</td><td>1,709 (80)</td><td>$+0.1541$ (0.062)</td><td>0.0070</td><td>$+0.0966$ (0.082)</td><td>0.1421</td><td>0.9301 [0.877, 1.004]</td></tr>
+<tr><td>YoY Growth HPJ: Billings ($\Delta_4 \ln B_t$)</td><td>2019Q1+ (Post-ASC)</td><td>1,670 (79)</td><td>$+0.0862$ (0.039)</td><td>0.0100</td><td>$+0.0819$ (0.094)</td><td>0.3782</td><td>0.8542 [0.648, 0.968]</td></tr>
+<tr><td>Disjoint Q4 Annual Within-FE: $\ln Q^{\mathrm{LTM}}$</td><td>Annual (Clustered SE)</td><td>403 (68)</td><td>$-0.1134$ (0.105)</td><td>0.2856</td><td>$+0.1914$ (0.076)</td><td>0.0140</td><td>0.8146</td></tr>
+<tr><td>Disjoint Q4 Annual Within-FE: $\ln B^{\mathrm{LTM}}$</td><td>Annual (Clustered SE)</td><td>403 (68)</td><td>$-0.1525$ (0.200)</td><td>0.4495</td><td>$+0.1159$ (0.088)</td><td>0.1943</td><td>0.8396</td></tr>
+<tr><td>Toda&ndash;Yamamoto VAR(2): $\ln Q_t$ ($\chi^2$)</td><td>Log-level 2018+</td><td>2,122 (82)</td><td>$+0.4325$ (0.062)</td><td>$<10^{-4}$</td><td>$+0.0456$ (0.024)</td><td>0.0522</td><td>Paired $H_0: g_Q^{\mathrm{TY}}=g_B^{\mathrm{TY}}$</td></tr>
+<tr><td>Toda&ndash;Yamamoto VAR(2): $\ln B_t$ ($\chi^2$)</td><td>Log-level 2018+</td><td>2,025 (81)</td><td>$+0.3140$ (0.108)</td><td>0.0035</td><td>$-0.0538$ (0.057)</td><td>0.3478</td><td>$\Delta = +0.1534$ ($p=0.005$)</td></tr>
+<tr><td>Toda&ndash;Yamamoto VAR(2): $\ln B_t$ ($\chi^2$)</td><td>Log-level 2019+</td><td>1,929 (81)</td><td>$+0.3143$ (0.102)</td><td>0.0021</td><td>$-0.0877$ (0.052)</td><td>0.0921</td><td>Common $N=2,025$ (81)</td></tr></tbody></table></div>
+<p>Table <a href="#tab:mod_a">3</a> and Figure <a href="#fig:mod_a">3</a> yield three empirical regularities bridging Section <a href="#sec:model">2</a> to GAAP filings. First, the flow-to-moat deposition channel $\hat{\kappa}_{F \to M}$ is positive and strongly significant across both stationary quarterly growth ($+0.1805, p=0.001$ in Revenue; $+0.0777, p=0.012$ in Billings; unchanged in <code>2019Q1+</code>) and Toda&ndash;Yamamoto log-levels ($\chi^2=48.48, p<10^{-4}$ in Revenue; $\chi^2=8.52, p=0.0035$ in Billings). Second, separating baseline amortization changes inference in levels: Toda&ndash;Yamamoto lagged $M_{t-1}$ predicts marginal Revenue expansion ($\hat{g}=+0.0456, p=0.052$) and significant annual Within-FE Revenue feedback ($+0.1914, p=0.014$), yet drops in Implied Billings ($\hat{g}_{\mathrm{TY}}=-0.0538, p=0.348$; annual Within-FE $+0.1159, p=0.194$). Crucially, the paired bootstrap on the common 81-firm sample formally rejects $H_0: g_{M\to Q}^{\mathrm{TY}} = g_{M\to B}^{\mathrm{TY}}$ ($\Delta = +0.1534$, 95% CI $[0.0895, 1.1124]$, $p=0.005$), whereas stationary YoY growth removes baseline carry-over so $g_Q \approx g_B$ ($p=0.955$). Third, our <strong>Model-to-Data Calibration Bridge</strong> maps the stationary YoY-growth Billings HPJ parameters directly onto Theorem 2's system ratio: implied $\hat{\rho}_{\mathrm{HPJ}} = 0.8610$ $[0.655, 0.966]$ and effective quarterly feedback gravity $G_{\mathrm{eff}} = \frac{\max(\hat{\kappa},0)\max(\hat{g},0)}{(1-\hat{a}_{MM})(1-\hat{a}_{FF})} = 0.0875$ $[0.000, 0.321]$, placing the average post-ASC-606 enterprise software issuer squarely inside the globally stable subcritical regime ($G_{\mathrm{eff}} < 1$).</p>
+<figure class="paper-figure" id="fig:mod_a"><img src="assets/figures/fig3_sec_panel_var_accounting_null.svg" alt="Figure 3" /><figcaption><strong>Figure 3.</strong> <strong>Module A: Growth/Toda&ndash;Yamamoto Comparison &amp; Pre-2022 Upfront Contract-Liability Buffers.</strong> Panel A compares YoY-growth HPJ $\hat{g}_{M\to F}$ (bars, 95% $B=1,999$ CI) with Toda&ndash;Yamamoto log-level $\hat{g}_1$ (diamonds, paired difference $p=0.005$). Panel B plots pre-Nov-2022 median contract-liability buffer $M/Q$ across all 80 issuers with pre-shock coverage, highlighting acquired exits and all 3 distressed exits (<code>CHGG, YEXT, VERI</code>) concentrated in the $+1$ exposed cohort.</figcaption></figure>
+<h3 id="sub-6-3" class="sub-h">6.3 Module B: Upfront Contract-Liability Buffers and Suggestive GenAI DiD Evidence</h3>
+<p>We next use the November 2022 release of ChatGPT to inspect Theorem 1's cross-sectional prediction: modular displacement ($\eta > 0$) disproportionately compresses shallow-moat exposed tools while deep upfront commitments cushion shocks. Because GAAP Contract Liabilities measure <em>upfront customer prepayment and billing duration</em> ($M/Q$, an observable balance-sheet buffer proxy rather than a pure measure of switching costs independent of usage-based or monthly billing schedules), we test pre-2022 product classifications ($\mathrm{ProductExp}_i \in \{+1, 0, -1\}$: $+1$ Exposed Tools [25], $0$ Systems of Record [28], $-1$ AI-Complement Infra/Security [29]) strictly over 2021Q1&ndash;2026Q2 (excluding <code>NCNO</code> and <code>TEAM</code>, whose SEC EDGAR XBRL history in the panel starts after Nov 2022, yielding exact pre-shock reconciliation: $82 \text{ total} \to 80 \text{ pre-shock} = 61 \text{ active} + 16 \text{ acquired} + 3 \text{ distressed}$).</p>
+<figure class="paper-figure" id="fig:event_study"><img src="assets/figures/fig4_genai_did_event_study.svg" alt="Figure 4" /><figcaption><strong>Figure 4.</strong> <strong>Module B: Quarterly Event Study of $\mathrm{ProductExp}_i \times z_{\mathrm{LowMoat},i}$ (2021Q1&ndash;2026Q2, Ref. 2022Q3).</strong> Conditional on exposure and pre-shock buffer main paths, shallow-moat exposed firms display flat pre-trends before November 2022 (Wald $p = 0.377$ on Billings; $p = 0.741$ on Revenue), null 2022 rate-shock placebos ($p = 0.651$, $p = 0.798$), and progressive post-2023Q1 deceleration.</figcaption></figure>
+<div class="table-wrap" id="tab:mod_b"><div class="table-caption"><strong>Table 4.</strong> Module B: Nov 2022 GenAI DiD, Business-Model Controls, Leave-3-Out, and Exit Tests (2021Q1&ndash;2026Q2, $N_{\mathrm{firms}}=80$)</div><table><thead><tr><th>Specification / Robustness</th><th>YoY Billings ($\Delta_4 \ln B$)</th><th>YoY Revenue ($\Delta_4 \ln Q$)</th><th>$\mathrm{S\&M}/Q$</th><th>$M/Q$</th></tr></thead><tbody><tr><td>Uncond. $\mathrm{Exp}\times\mathrm{Post}$</td><td>$-0.0038$ ($p=0.747$; WCB $0.764$)</td><td>$-0.0157$ ($p=0.185$; WCB $0.210$)</td><td>$+0.0108$ ($p=0.316$)</td><td>$+0.0452$ ($p=0.226$)</td></tr>
+<tr><td><strong>Base Triple ($\mathrm{Exp}\times z_{\mathrm{LowMoat}}\times\mathrm{Post}$)</strong></td><td><strong>$-0.0281$</strong> (0.0105)</td><td><strong>$-0.0242$</strong> (0.0094)</td><td>$+0.0091$ (0.0091)</td><td>$-0.0362$ (0.0412)</td></tr>
+<tr><td>\quad Cluster $p$; Webb WCB $p$ ($B=1,999$)</td><td>$p=0.0090$; <strong>WCB $0.0090$</strong></td><td>$p=0.0117$; <strong>WCB $0.0305$</strong></td><td>$p=0.323$; WCB $0.339$</td><td>$p=0.383$; WCB $0.412$</td></tr>
+<tr><td>\quad BH FDR $q$-value (4-outcome family)</td><td><strong>0.0234</strong></td><td><strong>0.0234</strong></td><td>0.3830</td><td>0.3830</td></tr>
+<tr><td>+Usage / SMB / OpMargin $\times\mathrm{Post}$</td><td>$-0.0171$ ($p=0.068$; WCB $0.132$)</td><td>$-0.0255$ ($p=0.019$; WCB $0.106$)</td><td>$+0.0146$ ($p=0.097$)</td><td>$-0.0278$ ($p=0.487$)</td></tr>
+<tr><td>ASU 2021-08 M&amp;A Jump Filter</td><td>$-0.0281$ ($p=0.009$)</td><td>$-0.0224$ ($p=0.012$)</td><td>$+0.0087$ ($p=0.333$)</td><td>$-0.0362$ ($p=0.381$)</td></tr>
+<tr><td>Leave-3-Out (-<code>CHGG,YEXT,VERI</code>, $N=77$)</td><td>$-0.0182$ ($p=0.034$; WCB $0.075$)</td><td>$-0.0093$ ($p=0.177$; WCB $0.231$)</td><td>$-0.0034$ ($p=0.660$)</td><td>$-0.0441$ ($p=0.327$)</td></tr>
+<tr><td>Active-Only Survivors ($N=61$)</td><td>$-0.0182$ ($p=0.038$)</td><td>$-0.0096$ ($p=0.168$)</td><td>$-0.0046$ ($p=0.568$)</td><td>$-0.0473$ ($p=0.303$)</td></tr>
+<tr><td>2022 Rate-Shock Placebo (2022Q1&ndash;Q3)</td><td>$+0.0106$ ($p=0.651$)</td><td>$-0.0034$ ($p=0.798$)</td><td>$+0.0052$ ($p=0.302$)</td><td>$-0.0072$ ($p=0.673$)</td></tr>
+<tr><td>Event-Study Pre-trend Wald $p$ ($\mathrm{df}=6$)</td><td>0.3767</td><td>0.7413</td><td>0.0096</td><td>&mdash;</td></tr>
+<tr><td>Rambachan&ndash;Roth ATT; $\bar{M}^*$ (14Q)</td><td>$-0.0354$; $0.00008$</td><td>$-0.0267$; $0.0000$</td><td>$+0.0009$; $0.0000$</td><td>&mdash;</td></tr>
+<tr><td>\multicolumn{5}{@{}l@{}}{<em>Summary Checks:</em> 48-Cell Spec Curve (2 outcomes $\times$ 3 starts $\times$ 2 Post dates $\times$ 4 controls): <strong>48/48 negative</strong>, <strong>32/48 $p<0.05$</strong>, <strong>42/48 $p<0.10$</strong>. Extensive-margin Fisher distress: <strong>3/25</strong> in $+1$ vs. <strong>0/57</strong> in $0/-1$ ($p=0.0260$). $N_{\mathrm{obs}}$ ($80$ firms): $1,461$ (B), $1,495$ (Q), $1,386$ (S&amp;M, 75 firms).}</td></tr></tbody></table></div>
+<p>Table <a href="#tab:mod_b">4</a> and Figures <a href="#fig:event_study">4</a>&ndash;<a href="#fig:did_het">5</a> document both supportive cross-sectional patterns and their exact sensitivity boundaries:
+<ol><li><strong>COVID Exclusion vs. Buffer Conditioning:</strong> Starting in 2021Q1 removes the 2020&ndash;2021 WFH software pull-forward, leaving unconditional $\mathrm{Exp}\times\mathrm{Post}$ null ($-0.0038$, WCB $p=0.764$ in Billings). Conditioning on pre-shock upfront contract-liability depth ($\mathrm{Exp}\times z_{\mathrm{LowMoat}}\times\mathrm{Post}$), a 1-SD thinner buffer corresponds to $-2.81\text{ pp}$ in Billings (WCB $p=0.0090$, BH $q=0.0234$) and $-2.42\text{ pp}$ in Revenue (WCB $p=0.0305$, $q=0.0234$), with flat event-study pre-trends ($p=0.377$, $p=0.741$) and null 2022 rate placebos ($p=0.651$, $p=0.798$). Across all 48 variants in our specification curve (varying start dates <code>2020Q1/2021Q1/2021Q3</code>, Post cutoffs <code>2022Q4/2023Q1</code>, M&amp;A jump filters, and controls), $48/48$ estimates are negative ($32/48$ at $p<0.05$, $42/48$ at $p<0.10$).</li><li><strong>Extensive-Margin Distress &amp; Leave-3-Out Sensitivity:</strong> All three severely distressed issuers (<code>CHGG, YEXT, VERI</code>) lie inside the $+1$ exposed cohort ($3/25 = 12\%$ vs. $0/57$ in $0/-1$, exact one-sided Fisher $p = 0.0260$). Excluding those three distressed exits preserves significance on Implied Billings ($-0.0182$, $p_{\mathrm{CR1}}=0.034$, WCB $p=0.075$) but shrinks Revenue to $-0.0093$ ($p=0.177$), confirming that post-shock top-line divergence operates substantially through tail distress and Billings lead-lag rather than uniform incumbent collapse.</li><li><strong>Honest Limits on Causal Claims:</strong> Adding business-model controls ($\mathrm{UsageBased}$, $\mathrm{SMBHeavy}$, pre-shock $\mathrm{OpMargin}$ interacted with $\mathrm{Post}$) attenuates Triple-DiD Billings to $-0.0171$ ($p_{\mathrm{CR1}}=0.068$, WCB $p=0.132$), $\mathrm{S\&M}/Q$ and $M/Q$ levels show null triple-DiD shifts ($q=0.383$), and <a class="cite-link" href="#ref-rambachan2023">Rambachan (2023) [76]</a> worst-case curvature bounds remain fragile ($\bar{M}^* = 0.00008$ on Billings given ATT $-0.0354, \mathrm{SE}=0.0165$). Consequently, we report Module B strictly as <strong>suggestive conditional balance-sheet evidence</strong> consistent with Theorem 1, not standalone causal proof.</li></ol></p>
+<figure class="paper-figure" id="fig:did_het"><img src="assets/figures/fig5_chained_threshold_heterogeneity.svg" alt="Figure 5" /><figcaption><strong>Figure 5.</strong> <strong>Module B Sensitivity Curve Diagnostics and Survivorship Attrition.</strong> Panel A contrasts the unconditional null ($-0.0038$), 2022 Rate Placebo ($+0.0106$), Leave-3-Out, and Usage/SMB/Margin controls against the baseline Low-Moat Triple-DiD on Billings ($-0.0281$) and Revenue ($-0.0242$) across the 48-cell specification curve ($48/48 < 0$). Panel B shows exit concentration across the 82 SEC firms (exact Fisher distress $p=0.026$).</figcaption></figure>
+<h2 id="sec:strategy" class="sec-h">7. Strategic Decision Rules and Scope Boundaries</h2>
+<p>Our analytical and empirical findings translate directly into disciplined capital allocation and investment rules:
+<ul><li><strong>Diagnose Above vs. Below $M_S(\eta, \theta)$ Before Subsidizing:</strong> By Lemma 1 and Theorem 1, below-cost penetration pricing ($p^*(M) < c$) is value-maximizing <em>only</em> for $M > M_S(\eta, \theta)$ where discounted upper-branch cash flows justify acquisition burn, or to propel a borderline ecosystem over $M_S$. Raising displacement hazard $\eta$ expands the low-trap basin, turning yesterday's viable growth subsidy into value destruction unless partial retention $\theta$ is high (e.g., deep system-of-record integration).</li><li><strong>Separate Contract-Liability Amortization from Net Bookings:</strong> Tracking GAAP revenue alone lags structural vulnerability; Implied Billings $B_t = Q_t + \Delta M_t$ provides the non-amortized demand signal (Module A) and reacts first in shallow-moat cohorts under modular shocks (Module B).</li><li><strong>Corner Focus Until Cross-Layer Spillover Beats Standalone Growth:</strong> By Theorem 3, adjacent expansion into Layer 2 lowers total ecosystem spectral radius whenever $\sqrt{c_{12} c_{21}} \le \max(g_1, g_2)$. Management should concentrate 100% on Layer 1 until verified bidirectional cross-spillover crosses both $\max(g_1, g_2)$ and the ignition frontier $1 + \sqrt{(1-g_1)(1-g_2)}$.</li></ul></p>
+<figure class="paper-figure" id="fig:oos_lean"><img src="assets/figures/fig6_lean4_architecture_and_oos.svg" alt="Figure 6" /><figcaption><strong>Figure 6.</strong> <strong>Appendix C Out-of-Sample Predictive Gains and Formal Architecture.</strong> Panel A displays <a class="cite-link" href="#ref-clarkwest2007">Clark (2007) [79]</a> nested OOS MSPE-adjusted $t$-statistics across 10 landmark series (plus the 66-firm SEC summary: $53.0\%$ reject constant growth at $p<0.10$, median $t=1.53$). Panel B reports corrected log-level PSY GSADF statistics alongside 95% finite-sample Monte Carlo thresholds.</figcaption></figure>
+<h2 id="sec:conclusion" class="sec-h">8. Conclusion</h2>
+<p>This paper integrates dynamic pricing under installed-base feedback, Poisson moat-haircut HJB control, cooperative majorant bounds, classical limiting reductions, and exact two-layer spillover allocation into a unified framework backed by an <strong>87-declaration</strong> (177 total) Lean 4.36.0 algebraic core. Calibrated monotone HJB solutions verify below-cost penetration regions and partial-retention cushioning toward Richardson grid limits; Toda&ndash;Yamamoto and stationary YoY-growth HPJ panel VARs on 82 SEC EDGAR issuers confirm flow-to-moat deposition while statistically separating ASC 606 revenue amortization from net Implied Billings ($p=0.005$); and post-2022 GenAI DiD analysis documents suggestive conditional deceleration in shallow upfront-buffer exposed tools ($-2.81\text{ pp}$ in Billings, $p=0.0090$) alongside distressed exit concentration ($3/25$ vs. $0/57$, Fisher $p=0.026$).</p>
+<h2 id="sec-acknowledgments" class="sec-h">Acknowledgments</h2>
+<p>I thank Antigravity and Gemini 4 Neon for research engineering, numerical verification, and Lean 4 formalization assistance, and acknowledge adversarial theoretical and econometric review rounds conducted with Claude Opus 5.5 High. All remaining errors are my own.</p>
+<h2 id="sec-references" class="sec-h">References</h2>
+<ol class="bib-list">
+<li id="ref-jevons1865"><strong>Jevons, William Stanley</strong> (1865). “The Coal Question: An Inquiry Concerning the Progress of the Nation, and the Probable Exhaustion of Our Coal-Mines.” <em>Macmillan</em>.</li>
+<li id="ref-coase1937"><strong>Coase, Ronald H.</strong> (1937). “The Nature of the Firm.” <em>Economica</em>, 4(16), pp. 386–405.</li>
+<li id="ref-williamson1975"><strong>Williamson, Oliver E.</strong> (1975). “Markets and Hierarchies: Analysis and Antitrust Implications.” <em>Free Press</em>.</li>
+<li id="ref-williamson1985"><strong>Williamson, Oliver E.</strong> (1985). “The Economic Institutions of Capitalism.” <em>Free Press</em>.</li>
+<li id="ref-klein1978"><strong>Klein, Benjamin, Crawford, Robert G., Alchian, Armen A.</strong> (1978). “Vertical Integration, Appropriable Rents, and the Competitive Contracting Process.” <em>The Journal of Law and Economics</em>, 21(2), pp. 297–326.</li>
+<li id="ref-grossman1986"><strong>Grossman, Sanford J., Hart, Oliver D.</strong> (1986). “The Costs and Benefits of Ownership: A Theory of Vertical and Lateral Integration.” <em>Journal of Political Economy</em>, 94(4), pp. 691–719.</li>
+<li id="ref-hart1990"><strong>Hart, Oliver, Moore, John</strong> (1990). “Property Rights and the Nature of the Firm.” <em>Journal of Political Economy</em>, 98(6), pp. 1119–1158.</li>
+<li id="ref-harttirole1990"><strong>Hart, Oliver, Tirole, Jean</strong> (1990). “Vertical Integration and Market Foreclosure.” <em>Brookings Papers on Economic Activity: Microeconomics</em>, pp. 205–286.</li>
+<li id="ref-ordover1990"><strong>Ordover, Janusz A., Saloner, Garth, Salop, Steven C.</strong> (1990). “Equilibrium Vertical Foreclosure.” <em>American Economic Review</em>, 80(1), pp. 127–142.</li>
+<li id="ref-rey2007"><strong>Rey, Patrick, Tirole, Jean</strong> (2007). “A Primer on Foreclosure.” <em>Handbook of Industrial Organization</em>, 3, pp. 2145–2220.</li>
+<li id="ref-arthur1989"><strong>Arthur, W. Brian</strong> (1989). “Competing Technologies, Increasing Returns, and Lock-In by Historical Events.” <em>The Economic Journal</em>, 99(394), pp. 116–131.</li>
+<li id="ref-katz1985"><strong>Katz, Michael L., Shapiro, Carl</strong> (1985). “Network Externalities, Competition, and Compatibility.” <em>American Economic Review</em>, 75(3), pp. 424–440.</li>
+<li id="ref-katz1994"><strong>Katz, Michael L., Shapiro, Carl</strong> (1994). “Systems Competition and Network Effects.” <em>Journal of Economic Perspectives</em>, 8(2), pp. 93–115.</li>
+<li id="ref-farrell1985"><strong>Farrell, Joseph, Saloner, Garth</strong> (1985). “Standardization, Compatibility, and Innovation.” <em>The RAND Journal of Economics</em>, 16(1), pp. 70–83.</li>
+<li id="ref-klemperer1987"><strong>Klemperer, Paul</strong> (1987). “Markets with Consumer Switching Costs.” <em>The Quarterly Journal of Economics</em>, 102(2), pp. 375–394.</li>
+<li id="ref-spence1977"><strong>Spence, A. Michael</strong> (1977). “Entry, Capacity, Investment and Oligopolistic Pricing.” <em>The Bell Journal of Economics</em>, 8(2), pp. 534–544.</li>
+<li id="ref-tirole1988"><strong>Tirole, Jean</strong> (1988). “The Theory of Industrial Organization.” <em>MIT Press</em>.</li>
+<li id="ref-porter1980"><strong>Porter, Michael E.</strong> (1980). “Competitive Strategy: Techniques for Analyzing Industries and Competitors.” <em>Free Press</em>.</li>
+<li id="ref-christensen1997"><strong>Christensen, Clayton M.</strong> (1997). “The Innovator&#x27;s Dilemma: When New Technologies Cause Great Firms to Fail.” <em>Harvard Business School Press</em>.</li>
+<li id="ref-shapiro1998"><strong>Shapiro, Carl, Varian, Hal R.</strong> (1998). “Information Rules: A Strategic Guide to the Network Economy.” <em>Harvard Business School Press</em>.</li>
+<li id="ref-anderson1979"><strong>Anderson, James E.</strong> (1979). “A Theoretical Foundation for the Gravity Equation.” <em>American Economic Review</em>, 69(1), pp. 106–116.</li>
+<li id="ref-metzler1945"><strong>Metzler, Lloyd A.</strong> (1945). “Stability of Multiple Markets: The Hicks Conditions.” <em>Econometrica</em>, 13(4), pp. 277–292.</li>
+<li id="ref-berman1994"><strong>Berman, Abraham, Plemmons, Robert J.</strong> (1994). “Nonnegative Matrices in the Mathematical Sciences.” <em>SIAM</em>.</li>
+<li id="ref-hirsch1982"><strong>Hirsch, Morris W.</strong> (1982). “Systems of Differential Equations Which Are Competitive or Cooperative I: Limit Sets.” <em>SIAM Journal on Mathematical Analysis</em>, 13(2), pp. 167–179.</li>
+<li id="ref-smith1995"><strong>Smith, Hal L.</strong> (1995). “Monotone Dynamical Systems: An Introduction to the Theory of Competitive and Cooperative Systems.” <em>American Mathematical Society</em>, 41.</li>
+<li id="ref-vdw2002"><strong>van den Driessche, P., Watmough, James</strong> (2002). “Reproduction Numbers and Sub-Threshold Endemic Equilibria for Compartmental Models of Disease Transmission.” <em>Mathematical Biosciences</em>, 180(1–2), pp. 29–48.</li>
+<li id="ref-roberts2003"><strong>Roberts, M. G., Heesterbeek, J. A. P.</strong> (2003). “A New Method for Calculating the Basic Reproduction Ratio.” <em>Proceedings of the Royal Society of London B</em>, 270(1522), pp. 1359–1364.</li>
+<li id="ref-nash1950"><strong>Nash, John F.</strong> (1950). “The Bargaining Problem.” <em>Econometrica</em>, 18(2), pp. 155–162.</li>
+<li id="ref-binmore1986"><strong>Binmore, Ken, Rubinstein, Ariel, Wolinsky, Asher</strong> (1986). “The Nash Bargaining Solution in Economic Modelling.” <em>The RAND Journal of Economics</em>, 17(2), pp. 176–188.</li>
+<li id="ref-shaked1984"><strong>Shaked, Avner, Sutton, John</strong> (1984). “Involuntary Unemployment as a Perfect Equilibrium in a Bargaining Model.” <em>Econometrica</em>, 52(6), pp. 1351–1364.</li>
+<li id="ref-brandenburger1996"><strong>Brandenburger, Adam M., Stuart, Harborne W.</strong> (1996). “Value-Based Business Strategy.” <em>Journal of Economics \&amp; Management Strategy</em>, 5(1), pp. 5–24.</li>
+<li id="ref-brandenburger2007"><strong>Brandenburger, Adam, Stuart, Harborne</strong> (2007). “Biform Games.” <em>Management Science</em>, 53(4), pp. 537–549.</li>
+<li id="ref-dockner2000"><strong>Dockner, Engelbert, J\orgensen, Steffen, Long, Ngo Van, Sorger, Gerhard</strong> (2000). “Differential Games in Economics and Management Science.” <em>Cambridge University Press</em>.</li>
+<li id="ref-ericson1995"><strong>Ericson, Richard, Pakes, Ariel</strong> (1995). “Markov-Perfect Industry Dynamics: A Framework for Empirical Work.” <em>The Review of Economic Studies</em>, 62(1), pp. 53–82.</li>
+<li id="ref-besanko2010"><strong>Besanko, David, Doraszelski, Ulrich, Kryukov, Yaroslav, Satterthwaite, Mark</strong> (2010). “Learning-by-Doing, Organizational Forgetting, and Industry Dynamics.” <em>Econometrica</em>, 78(2), pp. 453–508.</li>
+<li id="ref-halaburda2020"><strong>Halaburda, Hanna, Jullien, Bruno, Yehezkel, Yaron</strong> (2020). “Dynamic Competition with Network Externalities: How History Matters.” <em>The RAND Journal of Economics</em>, 51(1), pp. 3–31.</li>
+<li id="ref-caillaud2003"><strong>Caillaud, Bernard, Jullien, Bruno</strong> (2003). “Chicken \&amp; Egg: Competition Among Intermediation Service Providers.” <em>The RAND Journal of Economics</em>, 34(2), pp. 309–328.</li>
+<li id="ref-armstrong2006"><strong>Armstrong, Mark</strong> (2006). “Competition in Two-Sided Markets.” <em>The RAND Journal of Economics</em>, 37(3), pp. 668–691.</li>
+<li id="ref-eisenmann2006"><strong>Eisenmann, Thomas, Parker, Geoffrey, Van Alstyne, Marshall W.</strong> (2006). “Strategies for Two-Sided Markets.” <em>Harvard Business Review</em>, 84(10), pp. 92–101.</li>
+<li id="ref-eisenmann2011"><strong>Eisenmann, Thomas, Parker, Geoffrey, Van Alstyne, Marshall</strong> (2011). “Platform Envelopment.” <em>Strategic Management Journal</em>, 32(12), pp. 1270–1285.</li>
+<li id="ref-gawer2007"><strong>Gawer, Annabelle, Henderson, Rebecca</strong> (2007). “Platform Owner Entry and Innovation in Complementary Markets: Evidence from Intel.” <em>Journal of Economics \&amp; Management Strategy</em>, 16(1), pp. 1–34.</li>
+<li id="ref-gawer2014"><strong>Gawer, Annabelle</strong> (2014). “Bridging Differing Perspectives on Technological Platforms: Toward an Integrative Framework.” <em>Research Policy</em>, 43(7), pp. 1239–1249.</li>
+<li id="ref-bresnahan1999"><strong>Bresnahan, Timothy F., Greenstein, Shane</strong> (1999). “Technological Competition and the Structure of the Computer Industry.” <em>The Journal of Industrial Economics</em>, 47(1), pp. 1–40.</li>
+<li id="ref-zhu2018"><strong>Zhu, Feng, Liu, Qihong</strong> (2018). “Competing with Complementors: An Empirical Look at Amazon.com.” <em>Strategic Management Journal</em>, 39(10), pp. 2618–2642.</li>
+<li id="ref-milgrom1990"><strong>Milgrom, Paul, Roberts, John</strong> (1990). “The Economics of Modern Manufacturing: Technology, Strategy, and Organization.” <em>American Economic Review</em>, 80(3), pp. 511–528.</li>
+<li id="ref-arrow1962"><strong>Arrow, Kenneth J.</strong> (1962). “The Economic Implications of Learning by Doing.” <em>The Review of Economic Studies</em>, 29(3), pp. 155–173.</li>
+<li id="ref-bass1969"><strong>Bass, Frank M.</strong> (1969). “A New Product Growth for Model Consumer Durables.” <em>Management Science</em>, 15(5), pp. 215–227.</li>
+<li id="ref-sutton1991"><strong>Sutton, John</strong> (1991). “Sunk Costs and Market Structure: Price Competition, Advertising, and the Evolution of Concentration.” <em>MIT Press</em>.</li>
+<li id="ref-sutton1997"><strong>Sutton, John</strong> (1997). “Gibrat&#x27;s Legacy.” <em>Journal of Economic Literature</em>, 35(1), pp. 40–59.</li>
+<li id="ref-fieller1954"><strong>Fieller, E. C.</strong> (1954). “Some Problems in Interval Estimation.” <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, 16(2), pp. 175–185.</li>
+<li id="ref-andrews1993"><strong>Andrews, Donald W. K.</strong> (1993). “Tests for Parameter Instability and Structural Change With Unknown Change Point.” <em>Econometrica</em>, 61(4), pp. 821–856.</li>
+<li id="ref-demoura2021"><strong>de Moura, Leonardo, Ullrich, Sebastian</strong> (2021). “The Lean 4 Theorem Prover and Programming Language.” <em>Automated Deduction – CADE 28</em>, 12699, pp. 625–635.</li>
+<li id="ref-sec_nvda"><strong>NVIDIA Corporation</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0001045810).” U.S. Securities and Exchange Commission EDGAR. (Retrieved from data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json).</li>
+<li id="ref-sec_msft"><strong>Microsoft Corporation</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0000789019).” U.S. Securities and Exchange Commission EDGAR. (FY2026 Form 10-K Accession 0001193125-26-323660).</li>
+<li id="ref-sec_aapl"><strong>Apple Inc.</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0000320193).” U.S. Securities and Exchange Commission EDGAR. (FY2026 Form 10-K Accession 0000320193-26-000026).</li>
+<li id="ref-sec_amzn"><strong>Amazon.com, Inc.</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0001018724).” U.S. Securities and Exchange Commission EDGAR. (FY2025 Form 10-K Accession 0001018724-26-000004).</li>
+<li id="ref-sec_meta"><strong>Meta Platforms, Inc.</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0001326801).” U.S. Securities and Exchange Commission EDGAR. (Retrieved from data.sec.gov/api/xbrl/companyfacts/CIK0001326801.json).</li>
+<li id="ref-sec_tsm"><strong>Taiwan Semiconductor Manufacturing Company Limited</strong> (2026). “Form 20-F IFRS Filings (SEC CIK 0001046179).” U.S. Securities and Exchange Commission EDGAR. (FY2025 Form 20-F Accession 0001628280-26-025362).</li>
+<li id="ref-sec_asml"><strong>ASML Holding N.V.</strong> (2026). “Form 20-F US GAAP Filings (SEC CIK 0000937966).” U.S. Securities and Exchange Commission EDGAR. (Retrieved from data.sec.gov/api/xbrl/companyfacts/CIK0000937966.json).</li>
+<li id="ref-sec_intc"><strong>Intel Corporation</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0000050863).” U.S. Securities and Exchange Commission EDGAR. (Retrieved from data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json).</li>
+<li id="ref-sec_zm"><strong>Zoom Communications, Inc.</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0001585521).” U.S. Securities and Exchange Commission EDGAR. (Retrieved from data.sec.gov/api/xbrl/companyfacts/CIK0001585521.json).</li>
+<li id="ref-sec_dbx"><strong>Dropbox, Inc.</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0001467623).” U.S. Securities and Exchange Commission EDGAR. (Retrieved from data.sec.gov/api/xbrl/companyfacts/CIK0001467623.json).</li>
+<li id="ref-sec_chgg"><strong>Chegg, Inc.</strong> (2026). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0001364954).” U.S. Securities and Exchange Commission EDGAR. (Retrieved from data.sec.gov/api/xbrl/companyfacts/CIK0001364954.json).</li>
+<li id="ref-sec_anss"><strong>ANSYS, Inc.</strong> (2025). “Form 10-K and Form 10-Q XBRL Filings (SEC CIK 0001013462).” U.S. Securities and Exchange Commission EDGAR. (Final standalone filings prior to July 2025 Synopsys acquisition).</li>
+<li id="ref-skiba1978"><strong>Skiba, A. K.</strong> (1978). “Optimal Growth with a Convex-Concave Production Function.” <em>Econometrica</em>, 46(3), pp. 527–539.</li>
+<li id="ref-hartl1987"><strong>Hartl, Richard F.</strong> (1987). “A Simple Proof of the Monotonicity of the State Trajectories in Autonomous Control Problems.” <em>Journal of Economic Theory</em>, 41(1), pp. 211–215.</li>
+<li id="ref-caputo2005"><strong>Caputo, Michael R.</strong> (2005). “Foundations of Dynamic Economic Analysis: Optimal Control Theory and Applications.” <em>Cambridge University Press</em>.</li>
+<li id="ref-barlessouganidis1991"><strong>Barles, Guy, Souganidis, Panagiotis E.</strong> (1991). “Convergence of Approximation Schemes for Fully Nonlinear Second Order Equations.” <em>Asymptotic Analysis</em>, 4(3), pp. 271–283.</li>
+<li id="ref-kamke1932"><strong>Kamke, Erich</strong> (1932). “Zur Theorie der Systeme gew\&quot;ohnlicher Differentialgleichungen. II.” <em>Acta Mathematica</em>, 58, pp. 57–85.</li>
+<li id="ref-hirsch1985"><strong>Hirsch, Morris W.</strong> (1985). “Systems of Differential Equations That Are Competitive or Cooperative II: Convergence Almost Everywhere.” <em>SIAM Journal on Mathematical Analysis</em>, 16(3), pp. 423–439.</li>
+<li id="ref-farrellklemperer2007"><strong>Farrell, Joseph, Klemperer, Paul</strong> (2007). “Coordination and Lock-In: Competition with Switching Costs and Network Effects.” <em>Handbook of Industrial Organization</em>, 3, pp. 1967–2072.</li>
+<li id="ref-beggsklemperer1992"><strong>Beggs, Alan, Klemperer, Paul</strong> (1992). “Multi-Period Competition with Switching Costs.” <em>Econometrica</em>, 60(3), pp. 651–666.</li>
+<li id="ref-dhaene2015"><strong>Dhaene, Geert, Jochmans, Koen</strong> (2015). “Split-Panel Jackknife Estimation of Fixed-Effect Models.” <em>The Review of Economic Studies</em>, 82(3), pp. 991–1030.</li>
+<li id="ref-cameron2008"><strong>Cameron, A. Colin, Gelbach, Jonah B., Miller, Douglas L.</strong> (2008). “Bootstrap-Based Improvements for Inference with Clustered Errors.” <em>The Review of Economics and Statistics</em>, 90(3), pp. 414–427.</li>
+<li id="ref-webb2023"><strong>Webb, Matthew D.</strong> (2023). “Reworking Wild Bootstrap-Based Inference for Clustered Errors.” <em>Canadian Journal of Economics</em>, 56(3), pp. 839–858.</li>
+<li id="ref-rambachan2023"><strong>Rambachan, Ashesh, Roth, Jonathan</strong> (2023). “A More Credible Approach to Parallel Trends.” <em>The Review of Economic Studies</em>, 90(5), pp. 2555–2591.</li>
+<li id="ref-benjamini1995"><strong>Benjamini, Yoav, Hochberg, Yosef</strong> (1995). “Controlling the False Discovery Rate: A Practical and Powerful Approach to Multiple Testing.” <em>Journal of the Royal Statistical Society: Series B (Methodological)</em>, 57(1), pp. 289–300.</li>
+<li id="ref-phillips2015"><strong>Phillips, Peter C. B., Shi, Shuping, Yu, Jun</strong> (2015). “Testing for Multiple Bubbles: Historical Episodes of Exuberance and Collapse in the S\&amp;P 500.” <em>International Economic Review</em>, 56(4), pp. 1043–1078.</li>
+<li id="ref-clarkwest2007"><strong>Clark, Todd E., West, Kenneth D.</strong> (2007). “Approximately Normal Tests for Equal Predictive Accuracy in Nested Models.” <em>Journal of Econometrics</em>, 138(1), pp. 291–311.</li>
+<li id="ref-sec_saas_panel_v5"><strong>U.S. Securities, Exchange Commission</strong> (2026). “EDGAR XBRL Company Facts API: Post-ASC~606 Enterprise Software and Cloud Panel (82 Issuers, 2018Q1–2026Q3).” data.sec.gov/api/xbrl/companyfacts. (Includes active and historically acquired or distressed filers resolved via exact SEC CIKs).</li>
+<li id="ref-hill1910"><strong>Hill, Archibald Vivian</strong> (1910). “The Possible Effects of the Aggregation of the Molecules of Haemoglobin on its Dissociation Curves.” <em>The Journal of Physiology</em>, 40, pp. iv–vii.</li>
+<li id="ref-rochet2003"><strong>Rochet, Jean-Charles, Tirole, Jean</strong> (2003). “Platform Competition in Two-Sided Markets.” <em>Journal of the European Economic Association</em>, 1(4), pp. 990–1029.</li>
+<li id="ref-soner1986"><strong>Soner, Halil Mete</strong> (1986). “Optimal Control with State-Space Constraint I.” <em>SIAM Journal on Control and Optimization</em>, 24(3), pp. 552–561.</li>
+<li id="ref-barlesimbert2008"><strong>Barles, Guy, Imbert, Cyril</strong> (2008). “Second-Order Elliptic Integro-Differential Equations: Viscosity Solutions&#x27; Theory Revisited.” <em>Annales de l&#x27;Institut Henri Poincar\&#x27;e C, Analyse non lin\&#x27;eaire</em>, 25(3), pp. 567–585.</li>
+<li id="ref-dechertnishimura1983"><strong>Dechert, W. Davis, Nishimura, Kazuo</strong> (1983). “A Complete Characterization of Optimal Growth Paths in an Aggregated Model with a Non-Concave Production Function.” <em>Journal of Economic Theory</em>, 31(2), pp. 332–354.</li>
+<li id="ref-amir1996"><strong>Amir, Rabah</strong> (1996). “Sensitivity Analysis of Multisector Optimal Economic Dynamics.” <em>Journal of Mathematical Economics</em>, 25(1), pp. 123–141.</li>
+<li id="ref-todayamamoto1995"><strong>Toda, Hiro Y., Yamamoto, Taku</strong> (1995). “Statistical Inference in Vector Autoregressions with Possibly Integrated Processes.” <em>Journal of Econometrics</em>, 66(1–2), pp. 225–250.</li>
+<li id="ref-simsstockwatson1990"><strong>Sims, Christopher A., Stock, James H., Watson, Mark W.</strong> (1990). “Inference in Linear Time Series Models with Some Unit Roots.” <em>Econometrica</em>, 58(1), pp. 113–144.</li>
+<li id="ref-gelmanstern2006"><strong>Gelman, Andrew, Stern, Hal</strong> (2006). “The Difference Between ``Significant&#x27;&#x27; and ``Not Significant&#x27;&#x27; is not Itself Statistically Significant.” <em>The American Statistician</em>, 60(4), pp. 328–331.</li>
+</ol>
+      <div class="bibtex-card">@article{shan2026installedbase,
+  author  = {Qingyuan Shan},
+  institution = {Maniphys Inc.},
+  title   = {Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence},
+  journal = {Working Paper (Business Gravity Field Repository)},
+  year    = {2026},
+  note    = {Code, SEC EDGAR 82-firm panel, HJB solver, and Lean 4.36.0 proofs at https://github.com/qshan2170/business-gravity-field}
+}</div>
+    </article>
+  </main>
+  <script>
+    window.__katexReady = false;
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          macros: {
+            "\\R": "\\mathbb{R}",
+            "\\Q": "\\mathbb{Q}",
+            "\\E": "\\mathbb{E}",
+            "\\dd": "\\mathrm{d}"
+          },
+          ignoredClasses: ["no-math"],
+          throwOnError: false
+        });
+      }
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      window.__katexReady = true;
+    });
+  </script>
+</body>
+</html>

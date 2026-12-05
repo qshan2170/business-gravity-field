@@ -15,105 +15,105 @@ Business Gravity Field Theory solves both via HJB critical mass, two-layer spect
 Customers deposit durable installed-base stock M, driving S-shaped Hill demand Q under Poisson displacement risk eta.
 
 5
-00:00:26,669 --> 00:00:34,206
+00:00:26,669 --> 00:00:33,100
 Dynamic Lerner-Jevons Lemma one proves pricing p below marginal cost c is optimal whenever kappa psi beats one over alpha.
 
 6
-00:00:34,206 --> 00:00:40,111
+00:00:33,100 --> 00:00:39,005
 Total exit shifts discount rate r to r plus eta, strictly raising the Skiba critical-mass threshold M_S.
 
 7
-00:00:40,111 --> 00:00:48,048
+00:00:39,005 --> 00:00:46,942
 Partial moat retention theta lifts post-shock value and cushions critical mass downward in monotone upwind HJB checks.
 
 8
-00:00:48,048 --> 00:00:56,275
+00:00:46,942 --> 00:00:55,169
 Zero sedimentation F zero caps at a finite linear plateau; Hill secant G_sec above one unlocks bistable takeoff.
 
 9
-00:00:56,275 --> 00:01:03,195
+00:00:55,169 --> 00:01:02,089
 Customer retention requires asymmetric Coase friction, keeping inside cost strictly below outside reconstruction friction.
 
 10
-00:01:03,195 --> 00:01:11,372
+00:01:02,089 --> 00:01:10,266
 Theorem two characterizes the theta-haircut resolvent: finite value requires effective gravity G0_eff below one.
 
 11
-00:01:11,372 --> 00:01:17,935
+00:01:10,266 --> 00:01:16,828
 Destroying switching moats before demand inertia leaves higher effective risk, yet steep eta reverses every finite gain.
 
 12
-00:01:17,935 --> 00:01:23,245
+00:01:16,828 --> 00:01:22,138
 Kamke comparison bounds congested nonlinear value pointwise above by the linear secant majorant solution.
 
 13
-00:01:23,245 --> 00:01:30,494
+00:01:22,138 --> 00:01:29,388
 Upstream deterrence and Nash bargaining hinge on replication cost plus persistent proprietary lock-in keeping bypass below one.
 
 14
-00:01:30,494 --> 00:01:36,332
-Multi-layer platforms with cross-layer commerce cash flows clear higher Skiba thresholds than single-layer software.
+00:01:29,388 --> 00:01:35,207
+ByteDance pairs Douyin short video with live commerce, clearing higher Skiba thresholds than single-layer software.
 
 15
-00:01:36,332 --> 00:01:42,851
-Stateless AI coding wrappers face steep displacement eta as frontier labs ship native coding agents downstream.
+00:01:35,207 --> 00:01:42,743
+AI coding shells like Cursor face steep displacement eta as Anthropic Claude Code and Codex ship natively downstream.
 
 16
-00:01:42,851 --> 00:01:48,220
-Because repositories stay local, switching friction nears zero, driving upstream bypass o_up toward one.
+00:01:42,743 --> 00:01:48,587
+Because Git repositories stay local on disk, switching friction nears zero, driving upstream bypass o_up toward one.
 
 17
-00:01:48,220 --> 00:01:53,012
+00:01:48,587 --> 00:01:53,379
 Multi-model routing adds zero leverage when shallow upfront buffers cannot deter upstream replication.
 
 18
-00:01:53,012 --> 00:01:58,596
+00:01:53,379 --> 00:01:58,964
 NVIDIA pairs shrinking compute cost per flop with CUDA software ecosystem lock-in.
 
 19
-00:01:58,596 --> 00:02:04,781
+00:01:58,964 --> 00:02:05,148
 Over ten years, NVIDIA compounded gross profit thirty-two fold across developer stacks.
 
 20
-00:02:04,781 --> 00:02:11,401
+00:02:05,148 --> 00:02:11,768
 Apple anchors deterrence on billions of active devices, keeping upstream supplier bypass near zero.
 
 21
-00:02:11,401 --> 00:02:16,966
+00:02:11,768 --> 00:02:17,334
 Open-source Android slashed replication cost in 2009, flipping upstream deterrence across handsets.
 
 22
-00:02:16,966 --> 00:02:23,535
+00:02:17,334 --> 00:02:23,903
 In generative video and three-D simulation, stateless wrappers compress while persistent compliance state endures.
 
 23
-00:02:23,535 --> 00:02:29,866
+00:02:23,903 --> 00:02:30,234
 Theorem three solves budget splitting: diversification beats focus iff cross-spillover s exceeds max g1, g2.
 
 24
-00:02:29,866 --> 00:02:34,812
+00:02:30,234 --> 00:02:35,179
 Between geometric mean sqrt g1 g2 and g1, local concavity masks a global dilution trap.
 
 25
-00:02:34,812 --> 00:02:41,222
-Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth from subcritical layers.
+00:02:35,179 --> 00:02:45,028
+Strong coupling s above one plus sqrt one minus g1 times one minus g2 ignites supercritical growth, while n equals three introduces cycles.
 
 26
-00:02:41,222 --> 00:02:48,212
-Whereas two-layer matrices stay strictly real, three-node cycles trigger complex oscillations, unifying classic scale and share limits.
+00:02:45,028 --> 00:02:52,628
+Lerner, Jevons, Coase, Skiba, logistic scale, and Nash bargaining emerge as strict limits, while general games and negative feedback lie outside.
 
 27
-00:02:48,212 --> 00:02:56,447
-One hundred seventy-one Lean declarations with eighty-four audited theorems verify all finite propositions without sorry.
+00:02:52,628 --> 00:02:59,567
+One hundred seventy-seven Lean declarations with eighty-seven audited theorems verify all finite propositions and reductions without sorry.
 
 28
-00:02:56,447 --> 00:03:03,009
+00:02:59,567 --> 00:03:06,129
 Across eighty-two SEC EDGAR software issuers, Implied Billings strips mechanical ASC 606 amortization from GAAP revenue, p=0.005.
 
 29
-00:03:03,009 --> 00:03:11,226
+00:03:06,129 --> 00:03:14,346
 Suggestive GenAI DiD shows exposed shallow-buffer firms lag two point eight points in Billings, housing all three distressed exits.
 
 30
-00:03:11,226 --> 00:03:19,709
+00:03:14,346 --> 00:03:22,828
 Durable moats clear critical mass via retained state theta and expand layers only when spillover s beats g1.

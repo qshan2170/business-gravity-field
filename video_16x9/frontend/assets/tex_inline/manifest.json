@@ -830,5 +830,45 @@
     "ascent": 106.6,
     "descent": 7.4,
     "em": 150.0
+  },
+  "Gsec_gg1": {
+    "file": "Gsec_gg1.png",
+    "w": 493,
+    "h": 130,
+    "ascent": 107.6,
+    "descent": 22.4,
+    "em": 150.0
+  },
+  "bBRW_to0": {
+    "file": "bBRW_to0.png",
+    "w": 580,
+    "h": 131,
+    "ascent": 107.6,
+    "descent": 23.4,
+    "em": 150.0
+  },
+  "Crep_dn": {
+    "file": "Crep_dn.png",
+    "w": 431,
+    "h": 152,
+    "ascent": 106.6,
+    "descent": 45.4,
+    "em": 150.0
+  },
+  "kappa": {
+    "file": "kappa.png",
+    "w": 76,
+    "h": 76,
+    "ascent": 69.6,
+    "descent": 6.4,
+    "em": 150.0
+  },
+  "gM_lt0": {
+    "file": "gM_lt0.png",
+    "w": 394,
+    "h": 141,
+    "ascent": 105.6,
+    "descent": 35.4,
+    "em": 150.0
   }
 }

@@ -88,6 +88,9 @@ LEAN_CATALOG = [
     ("moat_only_haircut_dominates_total_exit", "Thm. 2(b)", "hjb", "Moat-only haircut (&theta;_M = 0, &theta;_Q = 1) dominates total exit G_0,eff", "propext"),
     ("hazard_rate_reverses_effective_gravity", "Thm. 2(b)", "hjb", "High displacement hazard &eta; pushes supercritical G_0 &gt; 1 below 1", "propext"),
     ("hill_congested_secant_flow_majorant", "Thm. 2(c)", "hjb", "Pointwise Hill-congested flow bounded above by linear secant majorant", "propext"),
+    ("static_lerner_limit_zero_deposition", "Prop. 1a(i)", "hjb", "Zero flow deposition (&kappa; = 0) reduces Lemma 1 to static Lerner (1934)", "propext"),
+    ("static_lerner_limit_zero_feedback", "Prop. 1a(i)", "hjb", "Zero moat feedback (Q_M = 0) forces &psi; = 0 and recovers static Lerner", "propext"),
+    ("theta_resolvent_reduces_to_classic_G0", "Prop. 1a(v)", "hjb", "Static limit r = 0, &eta; = 0 reduces &Theta;-resolvent G_0,eff to G_0 = &kappa;g_M / (&delta;&mu;_0)", "Kernel only"),
     # Sec. 11: Theorem 3 Budget Spillover Dichotomy & 3x3 Cyclic Spectra (13)
     ("sub_eq_iff_eq_add", "Sec. 11", "budget", "Constructive ordered-field subtraction-addition equivalence helper", "Kernel only"),
     ("sub_add_cancel_right", "Sec. 11", "budget", "Constructive ordered-field (a &minus; b) + b = a identity", "Kernel only"),
@@ -113,7 +116,7 @@ LEAN_CATALOG = [
     ("rat_model_applied_witness", "Witness 7F", "witness", "Concrete BGFModel Rat verification confirming non-vacuity", "propext, choice, Quot"),
 ]
 
-assert len(LEAN_CATALOG) == 84, f"Expected 84 audited Lean decls, got {len(LEAN_CATALOG)}"
+assert len(LEAN_CATALOG) == 87, f"Expected 87 audited Lean decls, got {len(LEAN_CATALOG)}"
 
 FIGURES = [
     (
@@ -397,6 +400,7 @@ def main() -> None:
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#explainer-video">Video</a>
         <a href="#framework">Theory</a>
+        <a href="#reductions">Classical Limits</a>
         <a href="#lean-verification">Lean 4 Proofs</a>
         <a href="#empirical">SEC Data</a>
         <a href="#figures">Figures</a>
@@ -409,9 +413,9 @@ def main() -> None:
   <section class="hero">
     <div class="container">
       <div class="hero-tag-row">
-        <span class="pill-tag">Preprint &middot; 21 Pages &middot; ArXiv Tarball Available</span>
+        <span class="pill-tag">Preprint &middot; 23 Pages &middot; ArXiv Tarball Available</span>
         <span class="pill-tag">arXiv: econ.TH / cs.GT / math.DS / cs.LO &middot; JEL: C61, C62, C63, D21, L12, L22, O33</span>
-        <span class="pill-tag sage">Lean 4.36.0 &middot; 171 Declarations (84 Audited Theorems) &middot; Zero sorry</span>
+        <span class="pill-tag sage">Lean 4.36.0 &middot; 177 Declarations (87 Audited Theorems) &middot; Zero sorry</span>
       </div>
       <h1>Installed-Base Pricing, Critical Mass, and Displacement Risk in Multi-Layer Ecosystems: Analytical Dynamics, Lean 4 Verification, and SEC EDGAR Evidence</h1>
       <div class="author-block">
@@ -420,10 +424,10 @@ def main() -> None:
         <span class="author-meta">Correspondence: <code>shanqingyuan@manifold-s.com</code> &middot; December 2026 &middot; Toolkit: <em>Business Gravity Field</em></span>
       </div>
       <p class="hero-lead">
-        Under Axioms <strong>A0&ndash;A7</strong>, we study optimal penetration pricing $p^*(M)$ over accumulated customer installed base $M_t \\ge 0$ subject to S-shaped Hill feedback, carrying-capacity congestion, and Poisson displacement shocks $(\\eta, \\theta)$ shrinking $M_t \\mapsto \\theta M_t$. <strong>Theorem 1</strong> establishes unique constrained viscosity HJB solutions, below-cost pricing near Skiba critical mass $M_S$, exact $\\partial M_S/\\partial\\eta &gt; 0$ under total exit ($\\theta=0$), and partial-haircut cushioning ($\\theta&gt;0$) via monotone Barles&ndash;Souganidis upwind finite differences. <strong>Theorem 2</strong> proves exact $\\Theta$-resolvent nonnegativity and pointwise Kamke linear majorants, while <strong>Theorem 3</strong> derives the sharp two-layer budget dichotomy: diversification beats corner specialization iff cross-spillover $s = \\sqrt{{c_{{12}} c_{{21}}}} &gt; \\max(g_1, g_2)$. A <strong>171-declaration</strong> (<strong>84</strong> audited) Lean 4.36.0 core machine-checks all finite-dimensional propositions, tested empirically across <strong>{n_firms_tot} US-GAAP SEC EDGAR SaaS/cloud issuers</strong> (2,317 firm-quarters, 2018Q1&ndash;2026Q3, incl. 19 exits).
+        Under Axioms <strong>A0&ndash;A7</strong>, we study optimal penetration pricing $p^*(M)$ over accumulated customer installed base $M_t \\ge 0$ subject to S-shaped Hill feedback, carrying-capacity congestion, and Poisson displacement shocks $(\\eta, \\theta)$ shrinking $M_t \\mapsto \\theta M_t$. <strong>Theorem 1</strong> establishes unique constrained viscosity HJB solutions, below-cost pricing near Skiba critical mass $M_S$, exact $\\partial M_S/\\partial\\eta &gt; 0$ under total exit ($\\theta=0$), and partial-haircut cushioning ($\\theta&gt;0$) via monotone Barles&ndash;Souganidis upwind finite differences. <strong>Theorem 2</strong> proves exact $\\Theta$-resolvent nonnegativity and pointwise Kamke linear majorants, while <strong>Theorem 3</strong> derives the sharp two-layer budget dichotomy: diversification beats corner specialization iff cross-spillover $s = \\sqrt{{c_{{12}} c_{{21}}}} &gt; \\max(g_1, g_2)$. A <strong>177-declaration</strong> (<strong>87</strong> audited) Lean 4.36.0 core machine-checks all finite-dimensional propositions and limiting reductions, tested empirically across <strong>{n_firms_tot} US-GAAP SEC EDGAR SaaS/cloud issuers</strong> (2,317 firm-quarters, 2018Q1&ndash;2026Q3, incl. 19 exits).
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="business_gravity_field_paper.pdf">Download ArXiv PDF (21 Pages)</a>
+        <a class="btn btn-primary" href="business_gravity_field_paper.pdf">Download ArXiv PDF (23 Pages)</a>
         <a class="btn" href="paper.html">Read Interactive HTML Paper</a>
         <a class="btn btn-sage" href="{GH_REPO}" target="_blank" rel="noopener">GitHub Repo (Code, HJB, Data, Simulator &amp; Lean)</a>
         <a class="btn" href="{GH_REPO}/raw/main/paper/arxiv_submission.tar.gz" target="_blank" rel="noopener">ArXiv Source Tarball</a>
@@ -431,8 +435,8 @@ def main() -> None:
       </div>
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-num">84 / 171</div>
-          <div class="stat-label">Audited / total Lean 4.36.0 decls; 0 <code>Classical.choice</code> across 82 parametric proofs</div>
+          <div class="stat-num">87 / 177</div>
+          <div class="stat-label">Audited / total Lean 4.36.0 decls; 0 <code>Classical.choice</code> across 85 parametric proofs</div>
         </div>
         <div class="stat-card">
           <div class="stat-num">{n_firms_tot} Issuers &middot; 2,317 Qtrs</div>
@@ -514,13 +518,95 @@ def main() -> None:
     </div>
   </section>
 
+  <section id="reductions" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-kicker">Proposition 1 &middot; Strict Special Cases vs. Scope Exclusions</div>
+        <h2 class="section-title">Which Classical Theories Emerge as Special Cases (and What Falls Outside)</h2>
+        <p class="section-desc">
+          Proposition 1 in Section 3.5 proves exact parameter reductions recovering seven canonical economics and strategy results as special cases under Axioms A0&ndash;A7, while separating three domains excluded by our cooperative positivity and partial-equilibrium premises.
+        </p>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Classical Theory / Result</th>
+              <th>Exact Parameter Limit</th>
+              <th>Reduced Equation / Property</th>
+              <th>Lean 4 / Paper Verification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Static Lerner (1934) Monopoly Pricing</strong></td>
+              <td>$\\kappa = 0$, $Q_M = 0$, or $\\eta \\to \\infty$ ($\\psi^* \\to 0$)</td>
+              <td>$\\frac{{p^* - c}}{{p^*}} = \\frac{{1}}{{\\varepsilon_D(p^*, M)}}$</td>
+              <td><code>static_lerner_limit_zero_deposition</code>, <code>static_lerner_limit_zero_feedback</code></td>
+            </tr>
+            <tr>
+              <td><strong>Classic Jevons (1865) Rebound</strong></td>
+              <td>Constant unit cost ($\\dot{{c}} = 0$)</td>
+              <td>Elasticity threshold collapses to $\\varepsilon &gt; 1$</td>
+              <td><code>revenue_rate_elasticity_iff</code>, <code>margin_rate_pass_through_iff</code></td>
+            </tr>
+            <tr>
+              <td><strong>Coase (1937) Firm Boundary &amp; Spot Market</strong></td>
+              <td>Symmetric or zero friction ($\\Phi_{{\\mathrm{{in}}}} = \\Phi_{{\\mathrm{{out}}}}$ or $0$)</td>
+              <td>Zero retention wedge; spot defection for any $\\Delta p &gt; 0$</td>
+              <td><code>symmetric_friction_vulnerable</code>, <code>retention_asymmetry_necessary</code></td>
+            </tr>
+            <tr>
+              <td><strong>Deterministic Skiba (1978) / DN Growth</strong></td>
+              <td>$\\eta = 0$ (or $\\theta = 0 \\implies r_{{\\mathrm{{eff}}}} = r + \\eta$)</td>
+              <td>Standard deterministic convex-concave optimal growth HJB</td>
+              <td>Theorem 1(b) (Appendix A)</td>
+            </tr>
+            <tr>
+              <td><strong>Network Effects &amp; Scale Economies</strong></td>
+              <td>$G_0 &lt; 1$ or $\\kappa g_M = 0$ ($r = \\eta = 0 \\implies G_{{0,\\mathrm{{eff}}}} = G_0$)</td>
+              <td>Plateau $F_0/(\\mu_0(1-G_0))$ or linear scale $F_0/\\mu_0$</td>
+              <td><code>network_effect_insufficient_when_subcritical</code>, <code>theta_resolvent_reduces_to_classic_G0</code></td>
+            </tr>
+            <tr>
+              <td><strong>Verhulst Logistic &amp; Matthew Share Effect</strong></td>
+              <td>$F_0 = 0, G_0 &gt; 1$; cross-stealing vs. $b$</td>
+              <td>$Q^{{**}} = (\\mu_0/\\gamma)(G_0 - 1)$; share diverges iff $(\\beta-\\gamma)x_1x_2 &gt; b$</td>
+              <td><code>congestion_supercritical_carrying_capacity</code>, <code>share_dynamics_uncoupled_vs_coupled</code></td>
+            </tr>
+            <tr>
+              <td><strong>Static Nash (1950) / Coase Core &amp; Foreclosure</strong></td>
+              <td>$\\kappa = 0$, $o_{{\\mathrm{{up}}}} \\to 1$, or $C_{{\\mathrm{{rep}}}} \\downarrow 0$</td>
+              <td>Bargaining surplus $b_{{\\mathrm{{BRW}}}} \\to 0$; static threat point</td>
+              <td><code>bargaining_collapse_corollaries</code>, <code>complement_shock_flips_deterrence</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cards-3" style="margin-top: 1.4rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+        <article class="card vermilion">
+          <h3>Not Covered: General Non-Cooperative Games</h3>
+          <p>Mixed-strategy Nash cycles, incomplete-information Bayesian games, auctions, and Folk theorems lie outside Axioms A0&ndash;A7; <code>metzler_2x2_excludes_oscillatory_linearization</code> explicitly rules out cyclic oscillatory games in cooperative $2\\times 2$ firms.</p>
+        </article>
+        <article class="card vermilion">
+          <h3>Not Covered: Negative Feedback ($g_M &lt; 0$)</h3>
+          <p>Predator/cannibalistic $g_M &lt; 0$ violates Axiom A4 and destroys cooperative Metzler positivity and real eigenvalues, proved via <code>independence_neg_gM_breaks_discriminant</code> ($\\Delta &lt; 0$).</p>
+        </article>
+        <article class="card vermilion">
+          <h3>Not Covered: Macro General Equilibrium</h3>
+          <p>Wages, discount rates $r$, and aggregate consumption remain exogenous partial-equilibrium inputs rather than economy-wide market-clearing prices.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section id="lean-verification" class="section section-alt">
     <div class="container">
       <div class="section-header">
         <div class="section-kicker">1-to-1 Mechanized Formalization</div>
-        <h2 class="section-title">Lean 4.36.0 Verification Ledger ({len(LEAN_CATALOG)} Audited / 171 Total Declarations)</h2>
+        <h2 class="section-title">Lean 4.36.0 Verification Ledger ({len(LEAN_CATALOG)} Audited / 177 Total Declarations)</h2>
         <p class="section-desc">
-          Every finite-dimensional theorem in Sections 2&ndash;5 links directly to its exact line inside <a href="{GH_REPO}/blob/main/lean/BusinessGravityField.lean" target="_blank" rel="noopener"><code>BusinessGravityField.lean</code></a> (3,842 lines, zero Mathlib). All 82 parametric declarations depend exclusively on <code>[]</code> or <code>[propext]</code> (zero <code>Classical.choice</code>); only the two <code>Rat</code> instantiations inherit <code>[propext, choice, Quot]</code> via <code>Init.Data.Rat</code>.
+          Every finite-dimensional theorem in Sections 2&ndash;5 links directly to its exact line inside <a href="{GH_REPO}/blob/main/lean/BusinessGravityField.lean" target="_blank" rel="noopener"><code>BusinessGravityField.lean</code></a> (3,891 lines, zero Mathlib). All 85 parametric declarations depend exclusively on <code>[]</code> or <code>[propext]</code> (zero <code>Classical.choice</code>); only the two <code>Rat</code> instantiations inherit <code>[propext, choice, Quot]</code> via <code>Init.Data.Rat</code>.
         </p>
       </div>
       <div class="filter-bar" role="group" aria-label="Filter formal declarations">
